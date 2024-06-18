@@ -1,0 +1,113 @@
+package com.anafthdev.mathbrainiac
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.core.view.WindowCompat
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.anafthdev.data.Destination
+import com.anafthdev.home.HomeScreen
+import com.anafthdev.ui.theme.MathBrainiacTheme
+import dagger.hilt.android.AndroidEntryPoint
+
+@AndroidEntryPoint
+class MainActivity: ComponentActivity() {
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+
+        setContent {
+            MathBrainiacTheme(
+                darkTheme = false,
+                dynamicColor = false
+            ) {
+                MathBrainiac()
+            }
+        }
+    }
+
+}
+
+@Composable
+private fun MathBrainiac() {
+
+    val navController = rememberNavController()
+
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+
+    Scaffold(
+        bottomBar = {
+            if (navBackStackEntry?.destination?.route in navBarRoute) {
+                NavigationBar {
+                    for (route in navBarRoute) {
+                        NavigationBarItem(
+                            selected = navBackStackEntry?.destination?.route == route,
+                            label = {
+                                Text(
+                                    when (route) {
+                                        Destination.Home.toString() -> stringResource(R.string.home)
+                                        Destination.Leaderboard.toString() -> stringResource(R.string.leaderboard)
+                                        Destination.Settings.toString() -> stringResource(R.string.settings)
+                                        else -> "Invalid route"
+                                    }
+                                )
+                            },
+                            icon = {
+                                Icon(
+                                    painter = painterResource(
+                                        when (route) {
+                                            Destination.Home.toString() -> R.drawable.ic_home
+                                            Destination.Leaderboard.toString() -> R.drawable.ic_leaderboard
+                                            Destination.Settings.toString() -> R.drawable.ic_setting
+                                            else -> R.drawable.ic_launcher_foreground
+                                        }
+                                    ),
+                                    contentDescription = null
+                                )
+                            },
+                            onClick = { navController.navigate(route) }
+                        )
+                    }
+                }
+            }
+        }
+    ) { scaffoldPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = Destination.Home,
+            modifier = Modifier
+                .padding(scaffoldPadding)
+        ) {
+            composable<Destination.Home> { backEntry ->
+                HomeScreen(
+                    viewModel = hiltViewModel(backEntry)
+                )
+            }
+        }
+    }
+}
+
+private val navBarRoute = listOf(
+    Destination.Home.toString(),
+    Destination.Leaderboard.toString(),
+    Destination.Settings.toString()
+)
