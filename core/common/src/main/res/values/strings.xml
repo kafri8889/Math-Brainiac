@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="random">Random</string>
+    <string name="fraction_simplification">Fraction Simplification</string>
+    <string name="balanced_equations">Balanced Equations</string>
+    <string name="sequence_patterns">Sequence Patterns</string>
+    <string name="rapid_calculations">Rapid Calculations</string>
+    <string name="trigonometry">Trigonometry</string>
+
+    <string name="short_desc_random">Randomize different game categories for a variety of challenges</string>
+    <string name="short_desc_fraction_simplification">Simplify fractions to their simplest form</string>
+    <string name="short_desc_balanced_equations">Find the value that makes both sides of the equation equal</string>
+    <string name="short_desc_sequence_patterns">Continuing the series of numbers based on the existing pattern</string>
+    <string name="short_desc_rapid_calculations">Quickly complete basic math operations</string>
+    <string name="short_desc_trigonometry">Find the value of sine, cosine, tangent, or complete a triangle</string>
+
+    <string name="long_desc_random">In this category, you will get a mix of questions from various categories
+existing games. Each session will present questions from different categories such as Quick Math, True or False,
+Arithmetic Sequences, and others. This challenge is designed to test and hone a variety of math skills
+you are random and profound.</string>
+    <string name="long_desc_fraction_simplification">In this category, you will be faced with various fractions
+which needs to be simplified to its simplest form. This challenge involves subtracting fractions
+by dividing the numerator and denominator by the greatest common factor. This is a practice
+perfect for improving your understanding of fractions and arithmetic skills. Every question
+will help you become more adept at simplifying fractions quickly and accurately.</string>
+    <string name="long_desc_balanced_equations">A balanced equation is an equation in which both sides have the same value.
+You will learn how to solve algebraic equations by finding the values of the variables that create them
+both sides of the equation are equal.</string>
+    <string name="long_desc_sequence_patterns">A series pattern is a sequence of numbers that follows certain rules. You will learn
+identify patterns in arithmetic and geometric series and determine the next term or
+earlier in the series. The questions will cover simple sequences, Fibonacci sequences,
+and series that involve more complex mathematical operations such as addition and multiplication.</string>
+    <string name="long_desc_rapid_calculations">Quick calculation is an exercise in performing basic mathematical operations quickly and
+accurate. You will practice adding, subtracting, multiplying, and dividing numbers within limits
+certain time. The questions will be designed to increase speed and accuracy in calculations,
+and involves numbers from low to high difficulty levels.</string>
+    <string name="long_desc_trigonometry">In this category, you will be asked to find the sin, cos, and tan values ​​of
+certain angles, as well as converting from sin, cos, or tan. Each question is designed to
+deepen your understanding of trigonometry.</string>
+</resources>

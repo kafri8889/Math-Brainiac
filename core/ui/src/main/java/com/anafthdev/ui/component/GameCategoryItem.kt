@@ -1,0 +1,135 @@
+package com.anafthdev.ui.component
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.anafthdev.common.GameCategory
+import com.anafthdev.ui.mb_component.MbButton3D
+import com.anafthdev.ui.theme.MathBrainiacTheme
+import com.anafthdev.ui.theme.MbTheme
+
+@Preview(showSystemUi = false)
+@Composable
+private fun GameCategoryItemPreview() {
+    MathBrainiacTheme {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            GameCategoryItem(
+                category = GameCategory.Trigonometry,
+                onClick = {},
+                modifier = Modifier
+                    .fillMaxWidth()
+            )
+
+            GameCategoryItem(
+                category = GameCategory.BalancedEquations,
+                onClick = {},
+                icon = {
+
+                    TextGameCategoryIcon(text = "2 + x = 8 - x")
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+            )
+        }
+    }
+}
+
+@Composable
+fun GameCategoryItem(
+    category: GameCategory,
+    modifier: Modifier = Modifier,
+    titleMinLine: Int = 2,
+    shortDescMinLine: Int = 3,
+    icon: @Composable () -> Unit = {
+        Icon(
+            painter = painterResource(id = category.icon),
+            contentDescription = null,
+            tint = MbTheme.colorScheme.textDark,
+            modifier = Modifier
+                .size(32.dp)
+        )
+    },
+    onClick: () -> Unit
+) {
+    
+    MbButton3D(
+        onClick = onClick,
+        modifier = modifier
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp)
+        ) {
+            when (category) {
+                GameCategory.BalancedEquations -> TextGameCategoryIcon(text = "2 + x = 8 - x")
+                GameCategory.SequencePatterns -> TextGameCategoryIcon(text = "2, 4, 8, 6, x")
+                else -> icon()
+            }
+
+            Text(
+                text = stringResource(id = category.localizedName),
+                minLines = titleMinLine,
+                style = MaterialTheme.typography.titleSmall,
+                color = MbTheme.colorScheme.textDark,
+                textAlign = TextAlign.Center,
+                fontWeight = FontWeight.SemiBold,
+                overflow = TextOverflow.Ellipsis
+            )
+
+            Text(
+                text = stringResource(id = category.shortDescription),
+                minLines = shortDescMinLine,
+                color = MbTheme.colorScheme.textDark,
+                textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Normal,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Composable
+private fun TextGameCategoryIcon(
+    text: String
+) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .height(32.dp)
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.titleSmall,
+            color = MbTheme.colorScheme.textDark,
+            textAlign = TextAlign.Center,
+            fontWeight = FontWeight.Bold,
+            fontSize = with(LocalDensity.current) {
+                MaterialTheme.typography.titleSmall.fontSize.value.dp.toSp() // Prevent font scaling
+            }
+        )
+    }
+}

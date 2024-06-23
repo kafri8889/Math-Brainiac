@@ -3,6 +3,7 @@ buildscript {
     dependencies {
         classpath(libs.jetbrains.kotlin.serialization)
         classpath(libs.google.dagger.hilt.agp)
+        classpath(libs.squareup.wire.gradle.plugin)
     }
 }
 // Top-level build file where you can add configuration options common to all sub-projects/modules.

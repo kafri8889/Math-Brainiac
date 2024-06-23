@@ -1,5 +1,5 @@
 [versions]
-agp = "8.4.1"
+agp = "8.4.2"
 ksp = "2.0.0-1.0.22"
 kotlin = "2.0.0"
 coreKtx = "1.13.1"
@@ -8,12 +8,13 @@ junitVersion = "1.1.5"
 espressoCore = "3.5.1"
 lifecycleRuntimeKtx = "2.8.2"
 constraintLayoutCompose = "1.1.0-alpha13"
-datastorePreference = "1.1.1"
+datastore = "1.1.1"
 navigationCompose = "2.8.0-beta03"
 activityCompose = "1.9.0"
 splashScreen = "1.0.1"
 composeBom = "2024.06.00"
 appcompat = "1.7.0"
+material3 = "1.3.0-beta03"
 material = "1.12.0"
 room = "2.6.1"
 hiltAndroidx = "1.2.0"
@@ -21,6 +22,7 @@ hilt = "2.51.1"
 jetbrainsKotlinJvm = "2.0.0"
 multidex = "2.0.1"
 glideCompose = "1.0.0-beta01"
+wire = "4.9.2"
 
 [libraries]
 kotlinx-coroutines-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version = "1.7.3" }
@@ -34,7 +36,8 @@ androidx-activity-compose = { group = "androidx.activity", name = "activity-comp
 androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }
 androidx-core-splashscreen = { group = "androidx.core", name = "core-splashscreen", version.ref = "splashScreen" }
 
-androidx-material3 = { group = "androidx.compose.material3", name = "material3" }
+androidx-material3 = { group = "androidx.compose.material3", name = "material3", version.ref = "material3" }
+androidx-material3-windowsizeclass = { group = "androidx.compose.material3", name = "material3-window-size-class", version.ref = "material3" }
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }
 
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
@@ -63,7 +66,11 @@ google-dagger-hilt-agp = { group = "com.google.dagger", name = "hilt-android-gra
 google-dagger-hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
 google-dagger-hilt-compiler = { group = "com.google.dagger", name = "hilt-compiler", version.ref = "hilt" }
 
-androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastorePreference" }
+androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }
+androidx-datastore-datastore = { group = "androidx.datastore", name = "datastore", version.ref = "datastore" }
+
+squareup-wire-gradle-plugin = { group = "com.squareup.wire", name = "wire-gradle-plugin", version.ref = "wire" }
+squareup-wire-runtime = { group = "com.squareup.wire", name = "wire-runtime", version.ref = "wire" }
 
 androidx-multidex = { group = "androidx.multidex", name = "multidex", version.ref = "multidex" }
 
@@ -77,6 +84,12 @@ glide-compose = { group = "com.github.bumptech.glide", name = "compose", version
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
 androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
+androidx-arch-core-testing = { group = "androidx.arch.core", name = "core-testing", version = "2.2.0" }
+androidx-test-core = { group = "androidx.test", name = "core", version = "1.5.0" }
+androidx-test-runner = { group = "androidx.test", name = "runner", version = "1.5.2" }
+androidx-test-rules = { group = "androidx.test", name = "rules", version = "1.5.0" }
+
+kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version = "1.8.1-Beta" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

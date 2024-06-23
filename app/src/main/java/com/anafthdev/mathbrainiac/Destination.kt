@@ -1,4 +1,4 @@
-package com.anafthdev.data
+package com.anafthdev.mathbrainiac
 
 import kotlinx.serialization.Serializable
 

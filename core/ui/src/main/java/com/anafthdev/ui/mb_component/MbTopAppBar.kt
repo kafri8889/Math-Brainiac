@@ -1,4 +1,4 @@
-package com.anafthdev.ui.component
+package com.anafthdev.ui.mb_component
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box

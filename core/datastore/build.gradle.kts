@@ -1,9 +1,10 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.jetbrains.kotlin.android)
-    id("com.google.devtools.ksp")
+    id("kotlin-kapt")
     id("dagger.hilt.android.plugin")
     id("org.jetbrains.kotlin.plugin.serialization")
+    id("com.squareup.wire")
 }
 
 android {
@@ -39,15 +40,34 @@ android {
     }
 }
 
+wire {
+    kotlin {
+        android = true
+    }
+}
+
 dependencies {
 
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.datastore.datastore)
+    implementation(libs.androidx.datastore.preferences)
 
     implementation(libs.google.dagger.hilt.android)
-    ksp(libs.google.dagger.hilt.compiler)
-    ksp(libs.androidx.hilt.compiler)
+    kapt(libs.google.dagger.hilt.compiler)
+    kapt(libs.androidx.hilt.compiler)
 
+    implementation(libs.squareup.wire.runtime)
+    
     testImplementation(libs.junit)
+    androidTestImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(libs.androidx.arch.core.testing)
+    androidTestImplementation(libs.androidx.test.core)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.rules)
     androidTestImplementation(libs.androidx.espresso.core)
+}
+
+tasks.withType<Test> {
+    useJUnitPlatform()
 }

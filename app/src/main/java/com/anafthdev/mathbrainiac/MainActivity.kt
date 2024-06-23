@@ -21,8 +21,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.anafthdev.data.Destination
 import com.anafthdev.home.HomeScreen
+import com.anafthdev.home.HomeViewModel
 import com.anafthdev.ui.theme.MathBrainiacTheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -99,7 +99,7 @@ private fun MathBrainiac() {
         ) {
             composable<Destination.Home> { backEntry ->
                 HomeScreen(
-                    viewModel = hiltViewModel(backEntry)
+                    viewModel = hiltViewModel<HomeViewModel>(backEntry)
                 )
             }
         }

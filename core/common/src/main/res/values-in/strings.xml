@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="random">Random</string>
+    <string name="fraction_simplification">Penyederhanaan Pecahan</string>
+    <string name="balanced_equations">Persamaan Seimbang</string>
+    <string name="sequence_patterns">Pola Deret</string>
+    <string name="rapid_calculations">Hitung Cepat</string>
+    <string name="trigonometry">Trigonometri</string>
+
+    <string name="short_desc_random">Mengacak berbagai kategori game untuk tantangan yang beragam</string>
+    <string name="short_desc_fraction_simplification">Sederhanakan pecahan menjadi bentuk paling sederhana</string>
+    <string name="short_desc_balanced_equations">Temukan nilai yang membuat kedua sisi persamaan sama</string>
+    <string name="short_desc_sequence_patterns">Melanjutkan rangkaian angka berdasarkan pola yang ada</string>
+    <string name="short_desc_rapid_calculations">Selesaikan operasi matematika dasar dengan cepat</string>
+    <string name="short_desc_trigonometry">Mencari nilai sinus, cosinus, tangen, atau segitiga sempurna</string>
+
+    <string name="long_desc_random">Dalam kategori ini, kamu akan mendapatkan campuran soal dari berbagai kategori
+game yang ada. Setiap sesi akan menyajikan soal-soal dari kategori berbeda seperti Quick Math, True or False,
+Arithmetic Sequences, dan lainnya. Tantangan ini dirancang untuk menguji dan mengasah berbagai kemampuan matematika
+kamu secara acak dan mendalam.</string>
+    <string name="long_desc_fraction_simplification">Dalam kategori ini, kamu akan dihadapkan dengan berbagai pecahan
+yang perlu disederhanakan menjadi bentuk paling sederhana. Tantangan ini melibatkan pengurangan pecahan
+dengan membagi pembilang dan penyebut dengan faktor persekutuan terbesar. Ini adalah latihan yang
+sempurna untuk meningkatkan pemahaman kamu tentang pecahan dan keterampilan aritmatika. Setiap soal
+akan membantu kamu menjadi lebih mahir dalam menyederhanakan pecahan dengan cepat dan akurat.</string>
+    <string name="long_desc_balanced_equations">Persamaan seimbang adalah persamaan di mana kedua sisi memiliki nilai yang sama.
+Kamu akan belajar cara menyelesaikan persamaan aljabar dengan menemukan nilai variabel yang membuat
+kedua sisi persamaan sama.</string>
+    <string name="long_desc_sequence_patterns">Pola deret adalah urutan angka yang mengikuti aturan tertentu. Kamu akan belajar
+mengidentifikasi pola dalam deret aritmatika dan geometri serta menentukan suku berikutnya atau
+sebelumnya dalam deret tersebut. Soal-soal akan mencakup deret sederhana, deret Fibonacci,
+dan deret yang melibatkan operasi matematika lebih kompleks seperti penjumlahan dan perkalian.</string>
+    <string name="long_desc_rapid_calculations">Hitung kilat adalah latihan dalam melakukan operasi matematika dasar dengan cepat dan
+akurat. Kamu akan berlatih menjumlahkan, mengurangkan, mengalikan, dan membagi angka dalam batasan
+waktu tertentu. Soal-soal akan dirancang untuk meningkatkan kecepatan dan ketepatan dalam perhitungan,
+serta melibatkan angka-angka dari tingkat kesulitan rendah hingga tinggi.</string>
+    <string name="long_desc_trigonometry">Dalam kategori ini, kamu akan diminta untuk menemukan nilai sin, cos, dan tan dari
+sudut-sudut tertentu, serta melakukan konversi dari sin, cos, atau tan. Setiap soal dirancang untuk
+memperdalam pemahaman kamu tentang trigonometri.</string>
+</resources>

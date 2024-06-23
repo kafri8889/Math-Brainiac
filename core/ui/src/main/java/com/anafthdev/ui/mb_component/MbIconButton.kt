@@ -1,4 +1,4 @@
-package com.anafthdev.ui.component
+package com.anafthdev.ui.mb_component
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource

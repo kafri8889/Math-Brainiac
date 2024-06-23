@@ -56,9 +56,8 @@ android {
 
 dependencies {
 
-    implementation(project(":core:common"))
-    implementation(project(":core:data"))
     implementation(project(":core:ui"))
+    implementation(project(":core:common")) // need to implement, if removed cause error ClassCastException java.lang.Object cannot be cast to androidx.lifecycle.ViewModel
     implementation(project(":feature:home"))
 
     implementation(libs.kotlinx.metadata.jvm)
