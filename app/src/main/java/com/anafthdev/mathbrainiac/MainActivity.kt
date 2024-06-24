@@ -4,17 +4,25 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.NavHost
@@ -24,6 +32,7 @@ import androidx.navigation.compose.rememberNavController
 import com.anafthdev.home.HomeScreen
 import com.anafthdev.home.HomeViewModel
 import com.anafthdev.ui.theme.MathBrainiacTheme
+import com.anafthdev.ui.theme.MbTheme
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -57,35 +66,52 @@ private fun MathBrainiac() {
     Scaffold(
         bottomBar = {
             if (navBackStackEntry?.destination?.route in navBarRoute) {
-                NavigationBar {
-                    for (route in navBarRoute) {
-                        NavigationBarItem(
-                            selected = navBackStackEntry?.destination?.route == route,
-                            label = {
-                                Text(
-                                    when (route) {
-                                        Destination.Home.toString() -> stringResource(R.string.home)
-                                        Destination.Leaderboard.toString() -> stringResource(R.string.leaderboard)
-                                        Destination.Settings.toString() -> stringResource(R.string.settings)
-                                        else -> "Invalid route"
-                                    }
-                                )
-                            },
-                            icon = {
-                                Icon(
-                                    painter = painterResource(
+                Column {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(1.5.dp)
+                            .background(MbTheme.colorScheme.primary)
+                    )
+
+                    NavigationBar(
+                        containerColor = Color.Transparent,
+                        contentColor = MbTheme.colorScheme.textLight
+                    ) {
+                        for (route in navBarRoute) {
+                            NavigationBarItem(
+                                selected = navBackStackEntry?.destination?.route == route,
+                                colors = NavigationBarItemDefaults.colors(
+                                    indicatorColor = MbTheme.colorScheme.primary
+                                ),
+                                label = {
+                                    Text(
                                         when (route) {
-                                            Destination.Home.toString() -> R.drawable.ic_home
-                                            Destination.Leaderboard.toString() -> R.drawable.ic_leaderboard
-                                            Destination.Settings.toString() -> R.drawable.ic_setting
-                                            else -> R.drawable.ic_launcher_foreground
+                                            navBarRoute[0] -> stringResource(R.string.home)
+                                            navBarRoute[1] -> stringResource(R.string.leaderboard)
+                                            navBarRoute[2] -> stringResource(R.string.settings)
+                                            else -> "Invalid route"
                                         }
-                                    ),
-                                    contentDescription = null
-                                )
-                            },
-                            onClick = { navController.navigate(route) }
-                        )
+                                    )
+                                },
+                                icon = {
+                                    Icon(
+                                        painter = painterResource(
+                                            when (route) {
+                                                navBarRoute[0] -> R.drawable.ic_home
+                                                navBarRoute[1] -> R.drawable.ic_leaderboard
+                                                navBarRoute[2] -> R.drawable.ic_setting
+                                                else -> R.drawable.ic_launcher_foreground
+                                            }
+                                        ),
+                                        contentDescription = null
+                                    )
+                                },
+                                onClick = {
+                                    navController.navigate(route)
+                                }
+                            )
+                        }
                     }
                 }
             }
@@ -107,7 +133,7 @@ private fun MathBrainiac() {
 }
 
 private val navBarRoute = listOf(
-    Destination.Home.toString(),
-    Destination.Leaderboard.toString(),
-    Destination.Settings.toString()
+    Destination.Home::class.qualifiedName ?: "",
+    Destination.Leaderboard::class.qualifiedName ?: "",
+    Destination.Settings::class.qualifiedName ?: ""
 )

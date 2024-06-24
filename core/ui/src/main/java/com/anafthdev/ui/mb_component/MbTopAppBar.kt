@@ -67,8 +67,8 @@ fun MbTopAppBar(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(2.dp)
-                .background(MbTheme.colorScheme.secondary.copy(alpha = 0.36f))
+                .height(1.5.dp)
+                .background(MbTheme.colorScheme.primary)
         )
     }
 }
