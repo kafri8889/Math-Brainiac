@@ -25,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.layout.SubcomposeLayout
@@ -75,6 +76,8 @@ private fun MbButton3DPreview() {
 fun MbButton3D(
     modifier: Modifier = Modifier,
     frontModifier: Modifier = Modifier,
+    containerColor: Color = MbTheme.colorScheme.primary,
+    shadowColor: Color = MbTheme.colorScheme.primary2,
     shape: Shape = CardDefaults.shape,
     shadowOffset: Dp = 4.dp,
     animationSpec: AnimationSpec<Float> = spring(stiffness = Spring.StiffnessHigh),
@@ -98,7 +101,7 @@ fun MbButton3D(
             content = content,
             modifier = frontModifier,
             colors = CardDefaults.cardColors(
-                containerColor = MbTheme.colorScheme.primary
+                containerColor = containerColor
             ),
             onClick = {
                 coroutineScope.launch {
@@ -129,7 +132,7 @@ fun MbButton3D(
                     height = size.height
                 )
                 .background(
-                    color = MbTheme.colorScheme.primary2,
+                    color = shadowColor,
                     shape = shape
                 )
         )

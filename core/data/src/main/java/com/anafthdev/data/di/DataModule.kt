@@ -1,7 +1,9 @@
 package com.anafthdev.data.di
 
+import com.anafthdev.data.repository.SettingPreferenceRepository
 import com.anafthdev.data.repository.UserCredentialRepository
 import com.anafthdev.data.repository.UserPreferenceRepository
+import com.anafthdev.data.repository.impl.SettingPreferenceRepositoryImpl
 import com.anafthdev.data.repository.impl.UserCredentialRepositoryImpl
 import com.anafthdev.data.repository.impl.UserPreferenceRepositoryImpl
 import dagger.Binds
@@ -22,5 +24,10 @@ abstract class DataModule {
     abstract fun bindUserCredentialRepository(
         repository: UserCredentialRepositoryImpl
     ): UserCredentialRepository
+
+    @Binds
+    abstract fun bindSettingPreferenceRepository(
+        repository: SettingPreferenceRepositoryImpl
+    ): SettingPreferenceRepository
 
 }

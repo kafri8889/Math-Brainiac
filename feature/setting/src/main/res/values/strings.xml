@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="input_method">Input Method</string>
+    <string name="sound">Sound</string>
+    <string name="vibration">Vibration</string>
+    <string name="use_system_font">Use System Font</string>
+
+    <string name="select_the_input_method">Select the input method to answer the questions</string>
+    <string name="enable_or_disable_sound">Enable or disable sound in the game</string>
+    <string name="enable_or_disable_vibration">Enable or disable vibration in the game</string>
+    <string name="enable_or_disable_system_font">If enabled, this app will use the system font</string>
+
+    <string name="numpad">Numpad</string>
+    <string name="multiple_choice">Multiple Choice</string>
+</resources>

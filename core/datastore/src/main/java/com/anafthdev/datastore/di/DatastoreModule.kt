@@ -4,8 +4,10 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.DataStoreFactory
 import androidx.datastore.dataStoreFile
+import com.anafthdev.datastore.ProtoSettingPreference
 import com.anafthdev.datastore.ProtoUserCredential
 import com.anafthdev.datastore.ProtoUserPreference
+import com.anafthdev.datastore.SettingPreferenceSerializer
 import com.anafthdev.datastore.UserCredentialSerializer
 import com.anafthdev.datastore.UserPreferenceSerializer
 import dagger.Module
@@ -37,6 +39,16 @@ class DatastoreModule {
         serializer = UserCredentialSerializer,
         corruptionHandler = UserCredentialSerializer.corruptionHandler,
         produceFile = { context.dataStoreFile("user_credential.pb") }
+    )
+
+    @Provides
+    @Singleton
+    fun provideSettingPreferenceDatastore(
+        @ApplicationContext context: Context,
+    ): DataStore<ProtoSettingPreference> = DataStoreFactory.create(
+        serializer = SettingPreferenceSerializer,
+        corruptionHandler = SettingPreferenceSerializer.corruptionHandler,
+        produceFile = { context.dataStoreFile("setting_preference.pb") }
     )
 
 }

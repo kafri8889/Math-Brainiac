@@ -38,12 +38,14 @@ dependencies {
 
 	implementation(project(":core:common"))
 	implementation(project(":core:model"))
+	implementation(project(":core:data"))
 	implementation(project(":core:ui"))
 
 	implementation(libs.kotlinx.metadata.jvm)
 
 	implementation(platform(libs.androidx.compose.bom))
 	implementation(libs.androidx.core.ktx)
+	implementation(libs.androidx.constraintlayout.compose)
 
 	implementation(libs.androidx.lifecycle.runtime.compose)
 	implementation(libs.androidx.lifecycle.viewmodel.compose)

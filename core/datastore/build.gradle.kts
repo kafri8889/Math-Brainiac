@@ -48,6 +48,8 @@ wire {
 
 dependencies {
 
+    implementation(project(":core:common"))
+
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.datastore.datastore)
     implementation(libs.androidx.datastore.preferences)

@@ -1,0 +1,11 @@
+syntax = "proto3";
+option java_package = "com.anafthdev.datastore";
+option java_generate_equals_and_hash = true;
+option java_multiple_files = true;
+
+message ProtoSettingPreference {
+  bool soundEnabled = 1;
+  bool vibrationEnabled = 2;
+  bool useSystemFontEnabled = 3;
+  int32 gameInputMethod = 4;
+}

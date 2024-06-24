@@ -44,6 +44,7 @@ dependencies {
 
     implementation(project(":core:datastore"))
     implementation(project(":core:model"))
+    implementation(project(":core:common"))
 
     implementation(libs.androidx.core.ktx) {
         exclude(group = "androidx.annotation")
