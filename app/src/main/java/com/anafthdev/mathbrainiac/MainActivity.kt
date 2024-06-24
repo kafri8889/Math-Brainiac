@@ -31,6 +31,10 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.anafthdev.home.HomeScreen
 import com.anafthdev.home.HomeViewModel
+import com.anafthdev.leaderboard.LeaderboardScreen
+import com.anafthdev.leaderboard.LeaderboardViewModel
+import com.anafthdev.setting.SettingScreen
+import com.anafthdev.setting.SettingViewModel
 import com.anafthdev.ui.theme.MathBrainiacTheme
 import com.anafthdev.ui.theme.MbTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -108,7 +112,9 @@ private fun MathBrainiac() {
                                     )
                                 },
                                 onClick = {
-                                    navController.navigate(route)
+                                    navController.navigate(route) {
+                                        popUpTo(Destination.Home)
+                                    }
                                 }
                             )
                         }
@@ -126,6 +132,18 @@ private fun MathBrainiac() {
             composable<Destination.Home> { backEntry ->
                 HomeScreen(
                     viewModel = hiltViewModel<HomeViewModel>(backEntry)
+                )
+            }
+
+            composable<Destination.Leaderboard> { backEntry ->
+                LeaderboardScreen(
+                    viewModel = hiltViewModel<LeaderboardViewModel>(backEntry)
+                )
+            }
+
+            composable<Destination.Settings> { backEntry ->
+                SettingScreen(
+                    viewModel = hiltViewModel<SettingViewModel>(backEntry)
                 )
             }
         }
