@@ -1,14 +1,15 @@
 package com.anafthdev.ui.theme
 
 import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 
@@ -268,9 +269,9 @@ object MbTheme {
 
 @Composable
 fun MathBrainiacTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = false,
     // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    dynamicColor: Boolean = false,
     useSystemFont: Boolean = false,
     content: @Composable () -> Unit
 ) {
@@ -288,11 +289,43 @@ fun MathBrainiacTheme(
         LocalMbColorScheme provides mbLightColorScheme
     ) {
         MaterialTheme(
+            content = content,
             colorScheme = colorScheme,
-            typography = if (useSystemFont) systemFontTypography else Typography,
-            content = content
+            typography = getTypography(
+                useSystemFont = useSystemFont,
+                darkTheme = darkTheme
+            )
         )
     }
+}
+
+@Composable
+private fun getTypography(useSystemFont: Boolean, darkTheme: Boolean): Typography {
+    return if (useSystemFont) {
+        systemFontTypography.updateTypographyColors(darkTheme, MbTheme.colorScheme.textLight, MbTheme.colorScheme.textDark)
+    } else Typography.updateTypographyColors(darkTheme, MbTheme.colorScheme.textLight, MbTheme.colorScheme.textDark)
+}
+
+private fun Typography.updateTypographyColors(darkTheme: Boolean, textLight: Color, textDark: Color): Typography = run {
+    val color = if (darkTheme) textLight else textDark
+
+    copy(
+        displayLarge = displayLarge.copy(color = color),
+        displayMedium = displayMedium.copy(color = color),
+        displaySmall = displaySmall.copy(color = color),
+        headlineLarge = headlineLarge.copy(color = color),
+        headlineMedium = headlineMedium.copy(color = color),
+        headlineSmall = headlineSmall.copy(color = color),
+        titleLarge = titleLarge.copy(color = color),
+        titleMedium = titleMedium.copy(color = color),
+        titleSmall = titleSmall.copy(color = color),
+        labelLarge = labelLarge.copy(color = color),
+        bodyLarge = bodyLarge.copy(color = color),
+        bodyMedium = bodyMedium.copy(color = color),
+        bodySmall = bodySmall.copy(color = color),
+        labelMedium = labelMedium.copy(color = color),
+        labelSmall = labelSmall.copy(color = color),
+    )
 }
 
 private val systemFontTypography = Typography.run {

@@ -137,6 +137,7 @@ fun SettingScreen(
 		onUseSystemFontChange = viewModel::setUseSystemFontEnabled,
 		onGameInputMethodChange = viewModel::setGameInputMethod,
 		modifier = modifier
+			.background(MaterialTheme.colorScheme.background)
 			.padding(16.dp)
 			.fillMaxSize()
 	)

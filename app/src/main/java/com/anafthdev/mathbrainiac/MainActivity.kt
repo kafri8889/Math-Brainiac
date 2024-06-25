@@ -2,9 +2,14 @@ package com.anafthdev.mathbrainiac
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,6 +35,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.anafthdev.game_overview.GameOverviewScreen
+import com.anafthdev.game_overview.GameOverviewViewModel
 import com.anafthdev.home.HomeScreen
 import com.anafthdev.home.HomeViewModel
 import com.anafthdev.leaderboard.LeaderboardScreen
@@ -39,6 +46,7 @@ import com.anafthdev.setting.SettingViewModel
 import com.anafthdev.ui.theme.MathBrainiacTheme
 import com.anafthdev.ui.theme.MbTheme
 import dagger.hilt.android.AndroidEntryPoint
+import timber.log.Timber
 
 @AndroidEntryPoint
 class MainActivity: ComponentActivity() {
@@ -46,8 +54,17 @@ class MainActivity: ComponentActivity() {
     private val viewModel: MainViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.light(
+                scrim = android.graphics.Color.TRANSPARENT,
+                darkScrim = android.graphics.Color.TRANSPARENT
+            ),
+            navigationBarStyle = SystemBarStyle.light(
+                scrim = android.graphics.Color.TRANSPARENT,
+                darkScrim = android.graphics.Color.TRANSPARENT
+            )
+        )
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
 
         WindowCompat.setDecorFitsSystemWindows(window, false)
 
@@ -70,6 +87,7 @@ private fun MathBrainiac() {
     val navController = rememberNavController()
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
+    Timber.i("current route: ${navBackStackEntry?.destination?.route}")
 
     Scaffold(
         bottomBar = {
@@ -116,8 +134,12 @@ private fun MathBrainiac() {
                                     )
                                 },
                                 onClick = {
-                                    navController.navigate(route) {
-                                        popUpTo(Destination.Home)
+                                    if (route != navBackStackEntry?.destination?.route) {
+                                        navController.navigate(route) {
+                                            popUpTo(Destination.Home)
+
+                                            launchSingleTop = true
+                                        }
                                     }
                                 }
                             )
@@ -130,12 +152,31 @@ private fun MathBrainiac() {
         NavHost(
             navController = navController,
             startDestination = Destination.Home,
+            enterTransition = {
+                slideIntoContainer(
+                    towards = AnimatedContentTransitionScope.SlideDirection.Start,
+                    animationSpec = tween(512)
+                )
+            },
+            exitTransition = { fadeOut(targetAlpha = 1f) },
+            popEnterTransition = { fadeIn(initialAlpha = 1f) },
+            popExitTransition = {
+                slideOutOfContainer(
+                    towards = AnimatedContentTransitionScope.SlideDirection.End,
+                    animationSpec = tween(512)
+                )
+            },
             modifier = Modifier
                 .padding(scaffoldPadding)
         ) {
             composable<Destination.Home> { backEntry ->
                 HomeScreen(
-                    viewModel = hiltViewModel<HomeViewModel>(backEntry)
+                    viewModel = hiltViewModel<HomeViewModel>(backEntry),
+                    onCategoryClicked = { category ->
+                        navController.navigate(Destination.GameOverview(category.ordinal)) {
+                            launchSingleTop = true
+                        }
+                    }
                 )
             }
 
@@ -148,6 +189,13 @@ private fun MathBrainiac() {
             composable<Destination.Settings> { backEntry ->
                 SettingScreen(
                     viewModel = hiltViewModel<SettingViewModel>(backEntry)
+                )
+            }
+
+            composable<Destination.GameOverview> { backEntry ->
+                GameOverviewScreen(
+                    viewModel = hiltViewModel<GameOverviewViewModel>(backEntry),
+                    onNavigationIconClicked = navController::popBackStack
                 )
             }
         }

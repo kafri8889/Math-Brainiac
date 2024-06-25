@@ -2,6 +2,7 @@ package com.anafthdev.home
 
 import android.app.Activity
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -61,6 +62,7 @@ private fun HomeScreenPreview() {
             windowSizeClass = WindowSizeClass.calculateFromSize(
                 DpSize(config.screenWidthDp.dp, config.screenHeightDp.dp)
             ),
+            onCategoryClicked = {},
             modifier = Modifier
                 .fillMaxSize()
         )
@@ -71,7 +73,8 @@ private fun HomeScreenPreview() {
 @Composable
 fun HomeScreen(
     viewModel: HomeViewModel,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onCategoryClicked: (GameCategory) -> Unit
 ) {
 
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -80,7 +83,9 @@ fun HomeScreen(
     HomeScreenContent(
         state = state,
         windowSizeClass = windowSizeClass,
+        onCategoryClicked = onCategoryClicked,
         modifier = modifier
+            .background(MaterialTheme.colorScheme.background)
             .fillMaxSize()
     )
 
@@ -91,7 +96,8 @@ fun HomeScreen(
 private fun HomeScreenContent(
     state: HomeState,
     windowSizeClass: WindowSizeClass,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onCategoryClicked: (GameCategory) -> Unit
 ) {
     Column(modifier) {
         MbTopAppBar(
@@ -133,9 +139,7 @@ private fun HomeScreenContent(
 
         LazyGridGameCategory(
             col = if (windowSizeClass.widthSizeClass == WindowWidthSizeClass.Expanded) 3 else 2,
-            onCategoryClicked = { category ->
-
-            },
+            onCategoryClicked = onCategoryClicked,
             modifier = Modifier
                 .padding(8.dp)
         )

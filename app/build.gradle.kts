@@ -63,6 +63,7 @@ dependencies {
     implementation(project(":feature:home"))
     implementation(project(":feature:setting"))
     implementation(project(":feature:leaderboard"))
+    implementation(project(":feature:game_overview"))
 
     implementation(libs.kotlinx.metadata.jvm)
 
