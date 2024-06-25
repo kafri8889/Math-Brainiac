@@ -10,6 +10,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
 
 private val lightScheme = lightColorScheme(
     primary = primaryLight,
@@ -270,6 +271,7 @@ fun MathBrainiacTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     // Dynamic color is available on Android 12+
     dynamicColor: Boolean = true,
+    useSystemFont: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
@@ -287,8 +289,28 @@ fun MathBrainiacTheme(
     ) {
         MaterialTheme(
             colorScheme = colorScheme,
-            typography = Typography,
+            typography = if (useSystemFont) systemFontTypography else Typography,
             content = content
         )
     }
+}
+
+private val systemFontTypography = Typography.run {
+    copy(
+        displayLarge = displayLarge.copy(fontFamily = FontFamily.Default),
+        displayMedium = displayMedium.copy(fontFamily = FontFamily.Default),
+        displaySmall = displaySmall.copy(fontFamily = FontFamily.Default),
+        headlineLarge = headlineLarge.copy(fontFamily = FontFamily.Default),
+        headlineMedium = headlineMedium.copy(fontFamily = FontFamily.Default),
+        headlineSmall = headlineSmall.copy(fontFamily = FontFamily.Default),
+        titleLarge = titleLarge.copy(fontFamily = FontFamily.Default),
+        titleMedium = titleMedium.copy(fontFamily = FontFamily.Default),
+        titleSmall = titleSmall.copy(fontFamily = FontFamily.Default),
+        labelLarge = labelLarge.copy(fontFamily = FontFamily.Default),
+        bodyLarge = bodyLarge.copy(fontFamily = FontFamily.Default),
+        bodyMedium = bodyMedium.copy(fontFamily = FontFamily.Default),
+        bodySmall = bodySmall.copy(fontFamily = FontFamily.Default),
+        labelMedium = labelMedium.copy(fontFamily = FontFamily.Default),
+        labelSmall = labelSmall.copy(fontFamily = FontFamily.Default),
+    )
 }

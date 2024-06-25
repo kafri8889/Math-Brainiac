@@ -281,6 +281,7 @@ private fun SwitchSettingItem(
 ) {
 	BaseSettingItem(modifier) {
 		Row(
+			horizontalArrangement = Arrangement.spacedBy(8.dp),
 			modifier = Modifier
 				.padding(12.dp)
 		) {
