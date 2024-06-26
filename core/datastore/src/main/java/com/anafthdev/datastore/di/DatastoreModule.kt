@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.DataStoreFactory
 import androidx.datastore.dataStoreFile
+import com.anafthdev.datastore.HighScoreSerializer
+import com.anafthdev.datastore.ProtoHighScore
 import com.anafthdev.datastore.ProtoSettingPreference
 import com.anafthdev.datastore.ProtoUserCredential
 import com.anafthdev.datastore.ProtoUserPreference
@@ -49,6 +51,16 @@ class DatastoreModule {
         serializer = SettingPreferenceSerializer,
         corruptionHandler = SettingPreferenceSerializer.corruptionHandler,
         produceFile = { context.dataStoreFile("setting_preference.pb") }
+    )
+
+    @Provides
+    @Singleton
+    fun provideHighScoreDatastore(
+        @ApplicationContext context: Context,
+    ): DataStore<ProtoHighScore> = DataStoreFactory.create(
+        serializer = HighScoreSerializer,
+        corruptionHandler = HighScoreSerializer.corruptionHandler,
+        produceFile = { context.dataStoreFile("high_score.pb") }
     )
 
 }

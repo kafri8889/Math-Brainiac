@@ -1,8 +1,10 @@
 package com.anafthdev.data.di
 
+import com.anafthdev.data.repository.HighScoreRepository
 import com.anafthdev.data.repository.SettingPreferenceRepository
 import com.anafthdev.data.repository.UserCredentialRepository
 import com.anafthdev.data.repository.UserPreferenceRepository
+import com.anafthdev.data.repository.impl.HighScoreRepositoryImpl
 import com.anafthdev.data.repository.impl.SettingPreferenceRepositoryImpl
 import com.anafthdev.data.repository.impl.UserCredentialRepositoryImpl
 import com.anafthdev.data.repository.impl.UserPreferenceRepositoryImpl
@@ -29,5 +31,10 @@ abstract class DataModule {
     abstract fun bindSettingPreferenceRepository(
         repository: SettingPreferenceRepositoryImpl
     ): SettingPreferenceRepository
+
+    @Binds
+    abstract fun bindHighScoreRepository(
+        repository: HighScoreRepositoryImpl
+    ): HighScoreRepository
 
 }

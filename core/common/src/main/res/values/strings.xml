@@ -37,4 +37,8 @@ and involves numbers from low to high difficulty levels.</string>
     <string name="long_desc_trigonometry">In this category, you will be asked to find the sin, cos, and tan values ​​of
 certain angles, as well as converting from sin, cos, or tan. Each question is designed to
 deepen your understanding of trigonometry.</string>
+
+    <string name="easy">Easy</string>
+    <string name="medium">Medium</string>
+    <string name="hard">Hard</string>
 </resources>

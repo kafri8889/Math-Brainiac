@@ -8,12 +8,14 @@ import javax.inject.Inject
 class MbPreferenceDataSource @Inject constructor(
     private val userPreferenceDataStore: DataStore<ProtoUserPreference>,
     private val userCredentialDataStore: DataStore<ProtoUserCredential>,
-    private val settingPreferenceDataStore: DataStore<ProtoSettingPreference>
+    private val settingPreferenceDataStore: DataStore<ProtoSettingPreference>,
+    private val highScoreDataStore: DataStore<ProtoHighScore>,
 ) {
 
     val userPreference: Flow<ProtoUserPreference> = userPreferenceDataStore.data
     val userCredential: Flow<ProtoUserCredential> = userCredentialDataStore.data
     val settingPreference: Flow<ProtoSettingPreference> = settingPreferenceDataStore.data
+    val highScore: Flow<ProtoHighScore> = highScoreDataStore.data
 
     suspend fun setXp(xp: Long) {
         userPreferenceDataStore.updateData {
@@ -75,6 +77,46 @@ class MbPreferenceDataSource @Inject constructor(
         settingPreferenceDataStore.updateData {
             it.copy(
                 gameInputMethod = inputMethod.ordinal
+            )
+        }
+    }
+
+    suspend fun setFractionSimplificationHighScore(score: Int) {
+        highScoreDataStore.updateData {
+            it.copy(
+                fractionSimplification = score
+            )
+        }
+    }
+
+    suspend fun setBalancedEquationsHighScore(score: Int) {
+        highScoreDataStore.updateData {
+            it.copy(
+                balancedEquations = score
+            )
+        }
+    }
+
+    suspend fun setSequencePatternsHighScore(score: Int) {
+        highScoreDataStore.updateData {
+            it.copy(
+                sequencePatterns = score
+            )
+        }
+    }
+
+    suspend fun setRapidCalculationsHighScore(score: Int) {
+        highScoreDataStore.updateData {
+            it.copy(
+                rapidCalculations = score
+            )
+        }
+    }
+
+    suspend fun setTrigonometryHighScore(score: Int) {
+        highScoreDataStore.updateData {
+            it.copy(
+                trigonometry = score
             )
         }
     }

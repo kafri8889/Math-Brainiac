@@ -5,6 +5,13 @@ enum class GameDifficulty {
 	Medium,
 	Hard;
 
+	val localizedName: Int
+		get() = when (this) {
+			Easy -> R.string.easy
+			Medium -> R.string.medium
+			Hard -> R.string.hard
+		}
+
 	val xpMultiplier: Int
 		get() = when (this) {
 			Easy -> 1

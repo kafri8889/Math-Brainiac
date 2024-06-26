@@ -10,5 +10,6 @@ import kotlinx.parcelize.Parcelize
 @Immutable
 data class GameOverviewState(
 	val gameCategory: GameCategory = GameCategory.Random,
-	val gameDifficulty: GameDifficulty = GameDifficulty.Easy
+	val gameDifficulty: GameDifficulty = GameDifficulty.Easy,
+	val highScore: Int = 0
 ): Parcelable

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="high_score">Skor tertinggi</string>
+    <string name="select_difficulty">Pilih tingkat kesulitan</string>
+    <string name="easy">Mudah</string>
+    <string name="medium">Sedang</string>
+    <string name="hard">Sulit</string>
+    <string name="start">Mulai</string>
+</resources>

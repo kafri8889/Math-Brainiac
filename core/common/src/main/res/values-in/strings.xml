@@ -37,4 +37,8 @@ serta melibatkan angka-angka dari tingkat kesulitan rendah hingga tinggi.</strin
     <string name="long_desc_trigonometry">Dalam kategori ini, kamu akan diminta untuk menemukan nilai sin, cos, dan tan dari
 sudut-sudut tertentu, serta melakukan konversi dari sin, cos, atau tan. Setiap soal dirancang untuk
 memperdalam pemahaman kamu tentang trigonometri.</string>
+
+    <string name="easy">Mudah</string>
+    <string name="medium">Sedang</string>
+    <string name="hard">Sulit</string>
 </resources>
