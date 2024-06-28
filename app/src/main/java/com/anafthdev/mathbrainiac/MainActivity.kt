@@ -31,10 +31,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.anafthdev.common.GameCategory
+import com.anafthdev.common.GameDifficulty
+import com.anafthdev.game.GameScreen
+import com.anafthdev.game.GameViewModel
 import com.anafthdev.game_overview.GameOverviewScreen
 import com.anafthdev.game_overview.GameOverviewViewModel
 import com.anafthdev.home.HomeScreen
@@ -47,6 +52,7 @@ import com.anafthdev.ui.theme.MathBrainiacTheme
 import com.anafthdev.ui.theme.MbTheme
 import dagger.hilt.android.AndroidEntryPoint
 import timber.log.Timber
+import kotlin.reflect.typeOf
 
 @AndroidEntryPoint
 class MainActivity: ComponentActivity() {
@@ -173,7 +179,7 @@ private fun MathBrainiac() {
                 HomeScreen(
                     viewModel = hiltViewModel<HomeViewModel>(backEntry),
                     onCategoryClicked = { category ->
-                        navController.navigate(Destination.GameOverview(category.ordinal)) {
+                        navController.navigate(Destination.GameOverview(category)) {
                             launchSingleTop = true
                         }
                     }
@@ -192,9 +198,32 @@ private fun MathBrainiac() {
                 )
             }
 
-            composable<Destination.GameOverview> { backEntry ->
+            composable<Destination.GameOverview>(
+                typeMap = mapOf(
+                    typeOf<GameCategory>() to NavType.EnumType(GameCategory::class.java)
+                )
+            ) { backEntry ->
                 GameOverviewScreen(
                     viewModel = hiltViewModel<GameOverviewViewModel>(backEntry),
+                    onNavigationIconClicked = navController::popBackStack,
+                    onStartClicked = { difficulty, category ->
+                        navController.navigate(
+                            Destination.Game(category, difficulty)
+                        ) {
+                            launchSingleTop = true
+                        }
+                    }
+                )
+            }
+
+            composable<Destination.Game>(
+                typeMap = mapOf(
+                    typeOf<GameCategory>() to NavType.EnumType(GameCategory::class.java),
+                    typeOf<GameDifficulty>() to NavType.EnumType(GameDifficulty::class.java)
+                )
+            ) { backEntry ->
+                GameScreen(
+                    viewModel = hiltViewModel<GameViewModel>(backEntry),
                     onNavigationIconClicked = navController::popBackStack
                 )
             }

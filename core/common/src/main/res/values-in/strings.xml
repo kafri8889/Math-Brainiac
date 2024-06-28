@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="random">Random</string>
+    <string name="random">Acak</string>
     <string name="fraction_simplification">Penyederhanaan Pecahan</string>
     <string name="balanced_equations">Persamaan Seimbang</string>
     <string name="sequence_patterns">Pola Deret</string>
     <string name="rapid_calculations">Hitung Cepat</string>
     <string name="trigonometry">Trigonometri</string>
+    <string name="true_or_false">Benar atau Salah</string>
 
     <string name="short_desc_random">Mengacak berbagai kategori game untuk tantangan yang beragam</string>
     <string name="short_desc_fraction_simplification">Sederhanakan pecahan menjadi bentuk paling sederhana</string>
@@ -13,6 +14,7 @@
     <string name="short_desc_sequence_patterns">Melanjutkan rangkaian angka berdasarkan pola yang ada</string>
     <string name="short_desc_rapid_calculations">Selesaikan operasi matematika dasar dengan cepat</string>
     <string name="short_desc_trigonometry">Mencari nilai sinus, cosinus, tangen, atau segitiga sempurna</string>
+    <string name="short_desc_true_or_false">Tentukan apakah persamaan yang diberikan benar atau salah</string>
 
     <string name="long_desc_random">Dalam kategori ini, kamu akan mendapatkan campuran soal dari berbagai kategori
 game yang ada. Setiap sesi akan menyajikan soal-soal dari kategori berbeda seperti Quick Math, True or False,
@@ -37,6 +39,11 @@ serta melibatkan angka-angka dari tingkat kesulitan rendah hingga tinggi.</strin
     <string name="long_desc_trigonometry">Dalam kategori ini, kamu akan diminta untuk menemukan nilai sin, cos, dan tan dari
 sudut-sudut tertentu, serta melakukan konversi dari sin, cos, atau tan. Setiap soal dirancang untuk
 memperdalam pemahaman kamu tentang trigonometri.</string>
+    <string name="long_desc_true_or_false">Kamu akan dihadapkan dengan berbagai pernyataan matematika yang harus dinilai
+sebagai benar atau salah. Setiap soal akan menyajikan operasi matematika, seperti penjumlahan, pengurangan,
+perkalian, atau pembagian, dan kamu harus cepat menentukan apakah hasilnya benar atau salah.
+Kategori ini dirancang untuk meningkatkan kecepatan dan ketepatan kamu dalam mengevaluasi perhitungan
+matematika, serta melatih kemampuan dalam membuat keputusan cepat.</string>
 
     <string name="easy">Mudah</string>
     <string name="medium">Sedang</string>

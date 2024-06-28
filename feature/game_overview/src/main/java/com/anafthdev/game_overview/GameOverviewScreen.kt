@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -45,7 +46,7 @@ private fun GameOverviewScreenPreview() {
 			state = state,
 			onGameDifficultyChanged = { state = state.copy(gameDifficulty = it) },
 			onNavigationIconClicked = {},
-			onStartClicked = {},
+			onStartClicked = { _, _ -> },
 			onInfoClicked = {}
 		)
 	}
@@ -55,7 +56,8 @@ private fun GameOverviewScreenPreview() {
 fun GameOverviewScreen(
 	viewModel: GameOverviewViewModel,
 	modifier: Modifier = Modifier,
-	onNavigationIconClicked: () -> Unit
+	onNavigationIconClicked: () -> Unit,
+	onStartClicked: (difficulty: GameDifficulty, category: GameCategory) -> Unit
 ) {
 
 	val state by viewModel.state.collectAsStateWithLifecycle()
@@ -64,7 +66,7 @@ fun GameOverviewScreen(
 		state = state,
 		onGameDifficultyChanged = viewModel::setGameDifficulty,
 		onNavigationIconClicked = onNavigationIconClicked,
-		onStartClicked = {},
+		onStartClicked = onStartClicked,
 		onInfoClicked = {},
 		modifier = modifier
 			.background(MaterialTheme.colorScheme.background)
@@ -78,7 +80,7 @@ private fun GameOverviewScreenContent(
 	modifier: Modifier = Modifier,
 	onGameDifficultyChanged: (GameDifficulty) -> Unit,
 	onNavigationIconClicked: () -> Unit,
-	onStartClicked: () -> Unit,
+	onStartClicked: (difficulty: GameDifficulty, category: GameCategory) -> Unit,
 	onInfoClicked: () -> Unit
 ) {
 	LazyColumn(
@@ -90,7 +92,9 @@ private fun GameOverviewScreenContent(
 			MbTopAppBar(
 				title = {
 					Text(
-						text = stringResource(state.gameCategory.localizedName)
+						text = stringResource(state.gameCategory.localizedName),
+						style = MaterialTheme.typography.titleLarge,
+						fontWeight = FontWeight.SemiBold
 					)
 				},
 				navigationIcon = {
@@ -202,7 +206,9 @@ private fun GameOverviewScreenContent(
 
 		item {
 			MbButton(
-				onClick = onStartClicked,
+				onClick = {
+					onStartClicked(state.gameDifficulty, state.gameCategory)
+				},
 				modifier = Modifier
 					.fillParentMaxWidth(0.92f)
 			) {

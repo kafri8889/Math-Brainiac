@@ -7,9 +7,7 @@ import com.anafthdev.common.GameDifficulty
 import com.anafthdev.common.base.BaseViewModel
 import com.anafthdev.data.repository.HighScoreRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -22,10 +20,7 @@ class GameOverviewViewModel @Inject constructor(
 	defaultState = GameOverviewState()
 ) {
 
-	@OptIn(ExperimentalCoroutinesApi::class)
-	private val argGameCategory = savedStateHandle.getStateFlow("gameCategory", 0).mapLatest {
-		GameCategory.entries[it]
-	}
+	private val argGameCategory = savedStateHandle.getStateFlow("gameCategory", GameCategory.Random)
 
 	init {
 		viewModelScope.launch {

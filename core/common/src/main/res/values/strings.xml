@@ -6,6 +6,7 @@
     <string name="sequence_patterns">Sequence Patterns</string>
     <string name="rapid_calculations">Rapid Calculations</string>
     <string name="trigonometry">Trigonometry</string>
+    <string name="true_or_false">True or False</string>
 
     <string name="short_desc_random">Randomize different game categories for a variety of challenges</string>
     <string name="short_desc_fraction_simplification">Simplify fractions to their simplest form</string>
@@ -13,6 +14,7 @@
     <string name="short_desc_sequence_patterns">Continuing the series of numbers based on the existing pattern</string>
     <string name="short_desc_rapid_calculations">Quickly complete basic math operations</string>
     <string name="short_desc_trigonometry">Find the value of sine, cosine, tangent, or complete a triangle</string>
+    <string name="short_desc_true_or_false">Determine whether the given equation is true or false</string>
 
     <string name="long_desc_random">In this category, you will get a mix of questions from various categories
 existing games. Each session will present questions from different categories such as Quick Math, True or False,
@@ -37,6 +39,11 @@ and involves numbers from low to high difficulty levels.</string>
     <string name="long_desc_trigonometry">In this category, you will be asked to find the sin, cos, and tan values ​​of
 certain angles, as well as converting from sin, cos, or tan. Each question is designed to
 deepen your understanding of trigonometry.</string>
+    <string name="long_desc_true_or_false">You will be faced with various mathematical statements that must be assessed
+as right or wrong. Each question will present mathematical operations, such as addition, subtraction,
+multiplication, or division, and you have to quickly determine whether the result is right or wrong.
+This category is designed to increase your speed and accuracy in evaluating calculations
+mathematics, as well as training the ability to make quick decisions.</string>
 
     <string name="easy">Easy</string>
     <string name="medium">Medium</string>
