@@ -25,11 +25,11 @@ import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
 import com.anafthdev.common.GameCategory
 import com.anafthdev.common.extension.asSp
-import com.anafthdev.ui.R
 import com.anafthdev.ui.mb_component.MbButton3D
 import com.anafthdev.ui.theme.MathBrainiacTheme
 import com.anafthdev.ui.theme.MbTheme
 import com.anafthdev.common.R as CommonR
+import com.anafthdev.ui.R as UiR
 
 private class GameCategoryPreviewParameterProvider : PreviewParameterProvider<GameCategory> {
     override val values: Sequence<GameCategory>
@@ -96,10 +96,10 @@ fun GameCategoryItem(
                 else -> Icon(
                     painter = painterResource(
                         id = when (category) {
-                            GameCategory.FractionSimplification -> R.drawable.ic_frac_simple
-                            GameCategory.RapidCalculations -> R.drawable.ic_flash_circle
-                            GameCategory.Trigonometry -> R.drawable.ic_trigonometry
-                            GameCategory.Random -> R.drawable.ic_shuffle
+                            GameCategory.FractionSimplification -> UiR.drawable.ic_frac_simple
+                            GameCategory.RapidCalculations -> UiR.drawable.ic_flash_circle
+                            GameCategory.Trigonometry -> UiR.drawable.ic_trigonometry
+                            GameCategory.Random -> UiR.drawable.ic_shuffle
                             else -> throw UnsupportedOperationException("The ${category.name} category has no icon, create your own icon with composable!")
                         }
                     ),

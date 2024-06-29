@@ -27,13 +27,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.anafthdev.common.extension.toast
 import com.anafthdev.game.component.MultipleChoicePad
 import com.anafthdev.game.component.TrueOrFalsePad
 import com.anafthdev.game.data.GamePad
@@ -46,6 +44,7 @@ import com.anafthdev.ui.mb_component.MbTopAppBar
 import com.anafthdev.ui.mb_component.rememberMbMathState
 import com.anafthdev.ui.theme.MathBrainiacTheme
 import com.anafthdev.ui.theme.MbTheme
+import timber.log.Timber
 
 @Preview(showSystemUi = true)
 @Composable
@@ -61,7 +60,9 @@ private fun GameScreenPreview() {
 				questions = LocalQuestionDataProvider.TrueOrFalse.values,
 				currentQuestionIndex = 2
 			),
-			onNavigationIconClicked = {}
+			onNavigationIconClicked = {},
+			onAnswerClicked = {},
+			onStartTimer = {}
 		)
 	}
 }
@@ -84,19 +85,41 @@ fun GameScreen(
 		state = state,
 		gameSessionState = gameSessionState,
 		onNavigationIconClicked = onNavigationIconClicked,
+		onAnswerClicked = viewModel::checkAnswer,
+		onStartTimer = {
+			viewModel.startTimer()
+		},
 		modifier = modifier
 			.background(MaterialTheme.colorScheme.background)
 			.fillMaxSize()
 	)
 }
 
+/**
+ * @param state The current state of the game
+ * @param gameSessionState The current state of the game session
+ * @param onNavigationIconClicked A function that is called when the navigation icon is clicked.
+ * @param onStartTimer A function that is called when the timer should be started.
+ */
 @Composable
 private fun GameScreenContent(
 	state: GameState,
 	gameSessionState: GameSessionState,
 	modifier: Modifier = Modifier,
+	onAnswerClicked: (String) -> Unit,
 	onNavigationIconClicked: () -> Unit,
+	onStartTimer: () -> Unit
 ) {
+
+	var questionRendered by remember { mutableStateOf(false) }
+	var answerRendered by remember { mutableStateOf(false) }
+
+	LaunchedEffect(questionRendered, answerRendered) {
+		if (questionRendered && answerRendered) onStartTimer()
+
+		Timber.d("questionRendered: $questionRendered, answerRendered: $answerRendered")
+	}
+
 	Column(
 		horizontalAlignment = Alignment.CenterHorizontally,
 		verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -138,7 +161,6 @@ private fun GameScreenContent(
 			modifier = Modifier
 				.fillMaxWidth(0.92f)
 		)
-		val context = LocalContext.current
 
 		QuestionBar(
 			modifier = Modifier
@@ -148,7 +170,7 @@ private fun GameScreenContent(
 			MathView(
 				formula = gameSessionState.currentQuestion?.question ?: "",
 				onRenderComplete = {
-					context.toast("Todo start timer")
+					questionRendered = true
 				},
 				modifier = Modifier
 					.fillMaxSize()
@@ -160,8 +182,9 @@ private fun GameScreenContent(
 		when (state.gamePad) {
 			GamePad.MultipleChoice -> MultipleChoicePad(
 				answers = gameSessionState.currentQuestion?.answers ?: emptyList(),
-				onAnswerClicked = { answer ->
-
+				onAnswerClicked = onAnswerClicked,
+				onAllPadRendered = {
+					answerRendered = true
 				},
 				modifier = Modifier
 					.fillMaxWidth(0.92f)

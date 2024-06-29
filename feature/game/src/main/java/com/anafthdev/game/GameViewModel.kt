@@ -9,6 +9,7 @@ import com.anafthdev.game.session.GameSession
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+import timber.log.Timber
 import javax.inject.Inject
 
 @HiltViewModel
@@ -22,7 +23,7 @@ class GameViewModel @Inject constructor(
 	private val argGameDifficulty = savedStateHandle.getStateFlow("GameDifficulty", GameDifficulty.Easy)
 	private val argGameCategory = savedStateHandle.getStateFlow("gameCategory", GameCategory.Random)
 
-	private val gameSession = GameSession()
+	private val gameSession = GameSession(viewModelScope)
 
 	val gameSessionState = gameSession.gameSessionState
 
@@ -42,15 +43,40 @@ class GameViewModel @Inject constructor(
 				}
 			}
 		}
+
+		gameSession.setSessionListener(
+			object : GameSession.SessionListener {
+				override fun onTimeChanged(timeLeftInMillis: Long) {}
+				override fun onTimeFinished() {
+					nextQuestion()
+				}
+
+				override fun onGameFinished() {
+					Timber.d("Game finished")
+				}
+			}
+		)
+	}
+
+	fun checkAnswer(answer: String) {
+		// TODO: Check answer
+
+		nextQuestion()
 	}
 
 	fun startSession() {
-		viewModelScope.launch {
-			gameSession.start(
-				gameDifficulty = state.value.gameDifficulty,
-				gameCategory = state.value.gameCategory
-			)
-		}
+		gameSession.start(
+			gameDifficulty = state.value.gameDifficulty,
+			gameCategory = state.value.gameCategory
+		)
+	}
+
+	fun startTimer() {
+		gameSession.startTimer()
+	}
+
+	fun nextQuestion() {
+		gameSession.nextQuestion()
 	}
 
 }

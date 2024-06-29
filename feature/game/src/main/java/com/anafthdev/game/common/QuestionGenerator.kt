@@ -96,7 +96,6 @@ private class FractionSimplificationQuestionGenerator {
 					.RandomMultiplierRule()
 					.getRule(gameDifficulty)
 
-				// TODO: Bug infiniti loop kalo pake while fractions.size < 4
 				while (fractions.size < 4) {
 					val fraction = generateNumeratorAndDenominator(
 						multiplier = multiplier,
@@ -118,7 +117,7 @@ private class FractionSimplificationQuestionGenerator {
 					}
 				}
 
-				// First answer is the question and correct answer
+				// First fraction is the question and the simplifiedFraction is the correct answer
 				val questionLatex = QuestionModels.FractionSimplificationModel.ProperFractionModel(
 					numerator = fractions[0].numerator * multiplier,
 					denominator = fractions[0].denominator * multiplier
@@ -132,7 +131,9 @@ private class FractionSimplificationQuestionGenerator {
 					id = id,
 					question = questionLatex,
 					correctAnswer = correctAnswer,
-					answers = fractions.map { it.toLatex() }
+					answers = simplifiedFractions
+						.map { it.toLatex() }
+						.shuffled() // Shuffle the answers
 				)
 			}
 			else -> throw UnsupportedOperationException("Unsupported model: $model")

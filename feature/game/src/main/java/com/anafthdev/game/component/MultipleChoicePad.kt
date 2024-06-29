@@ -13,6 +13,11 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,8 +53,16 @@ private fun MultipleChoicePadPreview() {
 fun MultipleChoicePad(
 	answers: List<String>,
 	modifier: Modifier = Modifier,
+	onAllPadRendered: () -> Unit = {},
 	onAnswerClicked: (String) -> Unit
 ) {
+
+	var renderedAnswer by remember { mutableIntStateOf(0) }
+
+	LaunchedEffect(renderedAnswer) {
+		if (renderedAnswer >= answers.size) onAllPadRendered()
+	}
+
 	LazyVerticalGrid(
 		columns = GridCells.Fixed(2),
 		userScrollEnabled = false,
@@ -58,6 +71,19 @@ fun MultipleChoicePad(
 		modifier = modifier
 	) {
 		items(answers) { answer ->
+
+			val mathState = rememberMbMathState(
+				initialFormula = answer,
+				initialTextSize = "72px",
+				onRenderComplete = {
+					renderedAnswer++
+				}
+			)
+
+			LaunchedEffect(answer) {
+				mathState.updateFormula(answer)
+			}
+
 			Box(
 				contentAlignment = Alignment.TopStart,
 				modifier = Modifier
@@ -72,10 +98,7 @@ fun MultipleChoicePad(
 			) {
 				MbMathView(
 					containerColor = MbTheme.colorScheme.primary,
-					state = rememberMbMathState(
-						initialFormula = answer,
-						initialTextSize = "72px"
-					),
+					state = mathState,
 					modifier = Modifier
 						.matchParentSize()
 						.padding(8.dp)

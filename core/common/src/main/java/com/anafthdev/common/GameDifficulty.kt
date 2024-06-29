@@ -18,4 +18,14 @@ enum class GameDifficulty {
 			Medium -> 2
 			Hard -> 3
 		}
+
+	/**
+	 * Time per question in seconds
+	 */
+	val timePerQuestion: Int
+		get() = when (this) {
+			Easy -> 35
+			Medium -> 25
+			Hard -> 15
+		}
 }
