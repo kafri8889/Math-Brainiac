@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -18,6 +19,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -25,15 +27,23 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.anafthdev.common.extension.toast
+import com.anafthdev.game.component.MultipleChoicePad
+import com.anafthdev.game.component.TrueOrFalsePad
+import com.anafthdev.game.data.GamePad
+import com.anafthdev.game.data.LocalQuestionDataProvider
 import com.anafthdev.game.session.GameSessionState
 import com.anafthdev.ui.mb_component.MbIconButton
+import com.anafthdev.ui.mb_component.MbMathView
 import com.anafthdev.ui.mb_component.MbProgressBar
 import com.anafthdev.ui.mb_component.MbTopAppBar
+import com.anafthdev.ui.mb_component.rememberMbMathState
 import com.anafthdev.ui.theme.MathBrainiacTheme
 import com.anafthdev.ui.theme.MbTheme
 
@@ -48,8 +58,8 @@ private fun GameScreenPreview() {
 			gameSessionState = GameSessionState(
 				timeLeft = 16,
 				maxTime = 30,
-				questionCount = 10,
-				currentQuestion = 2
+				questions = LocalQuestionDataProvider.TrueOrFalse.values,
+				currentQuestionIndex = 2
 			),
 			onNavigationIconClicked = {}
 		)
@@ -65,6 +75,10 @@ fun GameScreen(
 
 	val state by viewModel.state.collectAsStateWithLifecycle()
 	val gameSessionState by viewModel.gameSessionState.collectAsStateWithLifecycle()
+
+	LaunchedEffect(Unit) {
+		viewModel.startSession()
+	}
 
 	GameScreenContent(
 		state = state,
@@ -106,7 +120,7 @@ private fun GameScreenContent(
 			},
 			actions = {
 				Text(
-					text = "${gameSessionState.currentQuestion}/${gameSessionState.questionCount}",
+					text = "${gameSessionState.currentQuestionIndex + 1}/${gameSessionState.questions.size}",
 					style = MaterialTheme.typography.bodyMedium
 				)
 
@@ -124,13 +138,48 @@ private fun GameScreenContent(
 			modifier = Modifier
 				.fillMaxWidth(0.92f)
 		)
+		val context = LocalContext.current
 
 		QuestionBar(
 			modifier = Modifier
 				.fillMaxWidth(0.92f)
+				.heightIn(max = 128.dp)
 		) {
-			Text(text = "1 + 1 = ?")
+			MathView(
+				formula = gameSessionState.currentQuestion?.question ?: "",
+				onRenderComplete = {
+					context.toast("Todo start timer")
+				},
+				modifier = Modifier
+					.fillMaxSize()
+			)
 		}
+
+		Spacer(modifier = Modifier.weight(1f))
+
+		when (state.gamePad) {
+			GamePad.MultipleChoice -> MultipleChoicePad(
+				answers = gameSessionState.currentQuestion?.answers ?: emptyList(),
+				onAnswerClicked = { answer ->
+
+				},
+				modifier = Modifier
+					.fillMaxWidth(0.92f)
+			)
+			GamePad.TrueOrFalse -> TrueOrFalsePad(
+				onFalseClicked = {
+
+				},
+				onTrueClicked = {
+
+				},
+				modifier = Modifier
+					.fillMaxWidth(0.92f)
+			)
+			GamePad.Num -> {}
+		}
+
+		Spacer(modifier = Modifier.height(24.dp))
 	}
 }
 
@@ -173,5 +222,25 @@ private fun QuestionBar(
 			.clip(RoundedCornerShape(16.dp))
 			.background(MbTheme.colorScheme.primaryContainer)
 			.padding(16.dp)
+	)
+}
+
+@Composable
+private fun MathView(
+	formula: String,
+	modifier: Modifier = Modifier,
+	onRenderComplete: () -> Unit
+) {
+	val mathState = rememberMbMathState(
+		onRenderComplete = { onRenderComplete() }
+	)
+
+	LaunchedEffect(formula) {
+		mathState.updateFormula(formula)
+	}
+
+	MbMathView(
+		state = mathState,
+		modifier = modifier
 	)
 }

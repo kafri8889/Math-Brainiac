@@ -1,0 +1,94 @@
+package com.anafthdev.game.component
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.anafthdev.ui.mb_component.MbMathView
+import com.anafthdev.ui.mb_component.rememberMbMathState
+import com.anafthdev.ui.theme.MathBrainiacTheme
+import com.anafthdev.ui.theme.MbTheme
+
+@Preview(device = "spec:width=392.7dp,height=850.9dp,dpi=440")
+@Composable
+private fun MultipleChoicePadPreview() {
+	MathBrainiacTheme {
+		MultipleChoicePad(
+			answers = listOf(
+				"\\frac{1}{2}",
+				"1",
+				"\\frac{2}{3}",
+				"\\frac{5}{4}",
+			),
+			onAnswerClicked = {},
+			modifier = Modifier
+				.fillMaxWidth()
+		)
+	}
+}
+
+/**
+ * @param answers The list of answers as LaTeX string
+ */
+@Composable
+fun MultipleChoicePad(
+	answers: List<String>,
+	modifier: Modifier = Modifier,
+	onAnswerClicked: (String) -> Unit
+) {
+	LazyVerticalGrid(
+		columns = GridCells.Fixed(2),
+		userScrollEnabled = false,
+		verticalArrangement = Arrangement.spacedBy(8.dp),
+		horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+		modifier = modifier
+	) {
+		items(answers) { answer ->
+			Box(
+				contentAlignment = Alignment.TopStart,
+				modifier = Modifier
+					.sizeIn(
+						minWidth = ANSWER_PAD_MIN_WIDTH,
+						minHeight = ANSWER_PAD_MIN_HEIGHT,
+						maxWidth = ANSWER_PAD_MAX_WIDTH
+					)
+					.clip(RoundedCornerShape(8.dp))
+					.clickable { onAnswerClicked(answer) }
+					.background(MbTheme.colorScheme.primary)
+					.border(1.dp, MbTheme.colorScheme.secondary, RoundedCornerShape(8.dp))
+			) {
+				MbMathView(
+					containerColor = MbTheme.colorScheme.primary,
+					state = rememberMbMathState(
+						initialFormula = answer
+					),
+					modifier = Modifier
+						.matchParentSize()
+				)
+//				Text(
+//					text = answer.answer,
+//					style = MaterialTheme.typography.bodyLarge,
+//					fontWeight = FontWeight.Medium,
+//					fontSize = MaterialTheme.typography.bodyLarge.fontSize.asSp(true),
+//				)
+			}
+		}
+	}
+}
+
+private val ANSWER_PAD_MAX_WIDTH = 72.dp
+private val ANSWER_PAD_MIN_WIDTH = 56.dp
+private val ANSWER_PAD_MIN_HEIGHT = 56.dp

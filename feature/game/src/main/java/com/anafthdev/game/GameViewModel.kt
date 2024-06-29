@@ -5,10 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.anafthdev.common.GameCategory
 import com.anafthdev.common.GameDifficulty
 import com.anafthdev.common.base.BaseViewModel
-import com.anafthdev.game.session.GameSessionState
+import com.anafthdev.game.session.GameSession
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -24,9 +22,9 @@ class GameViewModel @Inject constructor(
 	private val argGameDifficulty = savedStateHandle.getStateFlow("GameDifficulty", GameDifficulty.Easy)
 	private val argGameCategory = savedStateHandle.getStateFlow("gameCategory", GameCategory.Random)
 
-	// TODO: Migrate to explicit backing field feature in kotlin 2.0.0
-	private val _gameSessionState = MutableStateFlow(GameSessionState())
-	val gameSessionState: StateFlow<GameSessionState> = _gameSessionState
+	private val gameSession = GameSession()
+
+	val gameSessionState = gameSession.gameSessionState
 
 	init {
 		viewModelScope.launch {
@@ -43,6 +41,15 @@ class GameViewModel @Inject constructor(
 					)
 				}
 			}
+		}
+	}
+
+	fun startSession() {
+		viewModelScope.launch {
+			gameSession.start(
+				gameDifficulty = state.value.gameDifficulty,
+				gameCategory = state.value.gameCategory
+			)
 		}
 	}
 
