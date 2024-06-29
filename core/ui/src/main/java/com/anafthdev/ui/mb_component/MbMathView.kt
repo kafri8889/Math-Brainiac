@@ -48,16 +48,19 @@ fun MbMathView(
 
 				// Disable text selection and interaction
 				setOnTouchListener { _, _ -> true }
+
+				// Load initial HTML
+				loadDataWithBaseURL(
+					"file:///android_asset/",
+					MbMathHelper.buildHtml(state.formula, state.textSize),
+					"text/html",
+					"UTF-8",
+					null
+				)
 			}
 		},
 		update = { webView ->
-			webView.loadDataWithBaseURL(
-				"file:///android_asset/",
-				MbMathHelper.buildHtml(state.formula, state.textSize),
-				"text/html",
-				"UTF-8",
-				null
-			)
+			webView.evaluateJavascript("updateFormula('${state.formula.replace("\\", "\\\\").replace("'", "\\'")}')", null)
 		},
 		modifier = modifier
 	)
@@ -74,10 +77,6 @@ fun rememberMbMathState(
 	}
 }
 
-/**
- * @param initialFormula The initial formula to be rendered
- * @param initialTextSize The initial text size in px of the formula
- */
 @Stable
 class MbMathState(
 	initialFormula: String,
@@ -108,7 +107,6 @@ private class LatexRenderCompleteCallback(private val callback: () -> Unit) {
 	}
 }
 
-
 private object MbMathHelper {
 
 	fun buildHtml(formula: String, textSize: String): String {
@@ -116,9 +114,11 @@ private object MbMathHelper {
         <!DOCTYPE html>
         <html>
         <head>
-            <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1">
-            <link rel="stylesheet" href="file:///android_asset/katex/katex.css">
-            <script src="file:///android_asset/katex/katex.js"></script>
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <script type="text/javascript" async
+                src="file:///android_asset/katex/katex.js">
+            </script>
+            <link rel="stylesheet" type="text/css" href="file:///android_asset/katex/katex.css">
             <style>
                 body, html {
                     height: 100%;
@@ -127,12 +127,8 @@ private object MbMathHelper {
                     display: flex;
                     justify-content: center;
                     align-items: center;
-					font-size: $textSize;
+                    font-size: $textSize;
                     overflow: hidden;
-					-webkit-user-select: none; /* Safari */
-					-moz-user-select: none; /* Firefox */
-					-ms-user-select: none; /* Internet Explorer/Edge */
-					user-select: none; /* Standard */
                 }
                 .container {
                     display: flex;
@@ -145,7 +141,6 @@ private object MbMathHelper {
                 }
                 .formula {
                     text-align: center;
-                    visibility: hidden; /* Start as hidden */
                 }
             </style>
         </head>
@@ -154,15 +149,14 @@ private object MbMathHelper {
                 <div class="formula" id="formula"></div>
             </div>
             <script>
-                function renderFormula() {
+                function updateFormula(newFormula) {
                     var formulaElement = document.getElementById('formula');
-                    katex.render(String.raw`${formula}`, formulaElement, {
-                        throwOnError: false
-                    });
-                    adjustFontSize(); // Adjust font size after rendering
-                    formulaElement.style.visibility = 'visible'; // Make the formula visible after rendering
+                    formulaElement.innerHTML = ""; // Clear existing content
+                    katex.render(newFormula, formulaElement);
+                    adjustFontSize();
                     MbMathView.onRenderComplete(); // Call the Kotlin function
                 }
+
                 function adjustFontSize() {
                     var formulaElement = document.getElementById('formula');
                     var parentElement = formulaElement.parentElement;
@@ -172,8 +166,9 @@ private object MbMathHelper {
                         formulaElement.style.fontSize = fontSize + 'px';
                     }
                 }
+
                 window.onload = function() {
-                    renderFormula();
+                    updateFormula("${formula.replace("\\", "\\\\").replace("'", "\\'")}");
                 };
                 window.onresize = adjustFontSize;
             </script>
@@ -182,3 +177,5 @@ private object MbMathHelper {
         """.trimIndent()
 	}
 }
+
+
