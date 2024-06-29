@@ -5,29 +5,19 @@
 //import android.webkit.JavascriptInterface
 //import android.webkit.WebView
 //import android.webkit.WebViewClient
-//import androidx.compose.foundation.layout.Box
-//import androidx.compose.foundation.layout.size
 //import androidx.compose.runtime.Composable
 //import androidx.compose.runtime.Stable
 //import androidx.compose.runtime.getValue
 //import androidx.compose.runtime.mutableStateOf
 //import androidx.compose.runtime.remember
 //import androidx.compose.runtime.setValue
-//import androidx.compose.ui.Alignment
 //import androidx.compose.ui.Modifier
 //import androidx.compose.ui.graphics.Color
 //import androidx.compose.ui.graphics.toArgb
-//import androidx.compose.ui.platform.LocalContext
-//import androidx.compose.ui.unit.dp
 //import androidx.compose.ui.viewinterop.AndroidView
-//import coil.compose.AsyncImage
-//import coil.decode.SvgDecoder
-//import coil.request.ImageRequest
 //import com.anafthdev.ui.theme.MbTheme
-//import java.net.URLEncoder
 //
-//
-//@SuppressLint("SetJavaScriptEnabled")
+//@SuppressLint("SetJavaScriptEnabled", "ClickableViewAccessibility")
 //@Composable
 //fun MbMathView(
 //	modifier: Modifier = Modifier,
@@ -35,78 +25,49 @@
 //	state: MbMathState = rememberMbMathState()
 //) {
 //	val client = remember { WebViewClient() }
-//	var svg by remember { mutableStateOf<String?>(null) }
 //
-//	val onSVGRendered: (String) -> Unit = { svgContent ->
-//		svg = svgContent
-//	}
-//
-//	Box(
-//		contentAlignment = Alignment.Center,
-//		modifier = modifier
-//	) {
-//		AndroidView(
-//			factory = { ctx ->
-//				WebView(ctx).apply {
-//					layoutParams = ViewGroup.LayoutParams(
-//						ViewGroup.LayoutParams.MATCH_PARENT,
-//						ViewGroup.LayoutParams.MATCH_PARENT
-//					)
-//
-//					webViewClient = client
-//					setBackgroundColor(containerColor.toArgb())
-//
-//					settings.apply {
-//						javaScriptEnabled = true
-//						loadWithOverviewMode = true
-//						useWideViewPort = true
-//						setSupportZoom(false)
-//					}
-//
-//					addJavascriptInterface(JsInterface(onSVGRendered), "Android")
-//
-//					// Disable scrolling
-//					isVerticalScrollBarEnabled = false
-//					isHorizontalScrollBarEnabled = false
-//				}
-//			},
-//			update = { webView ->
-//				webView.loadDataWithBaseURL(
-//					"file:///android_asset/",
-//					buildHtml(state.formula),
-//					"text/html",
-//					"UTF-8",
-//					null
+//	AndroidView(
+//		factory = { ctx ->
+//			WebView(ctx).apply {
+//				layoutParams = ViewGroup.LayoutParams(
+//					ViewGroup.LayoutParams.MATCH_PARENT,
+//					ViewGroup.LayoutParams.MATCH_PARENT
 //				)
-//			},
-//			modifier = Modifier
-//				.matchParentSize()
-//		)
 //
-//		svg?.let {
-//			val svgUri = "data:image/svg+xml;utf8," + URLEncoder.encode(svg, "UTF-8")
+//				webViewClient = client
+//				setBackgroundColor(containerColor.toArgb())
 //
-//			AsyncImage(
-//				model = ImageRequest.Builder(LocalContext.current)
-//					.data(svgUri)
-//					.decoderFactory(SvgDecoder.Factory())
-//					.build(),
-//				contentDescription = null,
-//				modifier = Modifier
-//					.size(24.dp)
+//				settings.apply {
+//					javaScriptEnabled = true
+//					loadWithOverviewMode = true
+//					useWideViewPort = true
+//					setSupportZoom(false)
+//				}
+//
+//				addJavascriptInterface(LatexRenderCompleteCallback(state.onRenderComplete), "MbMathView")
+//			}
+//		},
+//		update = { webView ->
+//			webView.loadDataWithBaseURL(
+//				"file:///android_asset/",
+//				MbMathHelper.buildHtml(state.formula, state.textSize),
+//				"text/html",
+//				"UTF-8",
+//				null
 //			)
-//		}
-//	}
+//		},
+//		modifier = modifier
+//	)
 //}
 //
 //@Composable
 //fun rememberMbMathState(
 //	initialFormula: String = "",
 //	initialTextSize: String = "128px",
-//	onSVGRendered: (String) -> Unit = {}
+//	onRenderComplete: () -> Unit = {}
 //): MbMathState {
 //	return remember {
-//		MbMathState(initialFormula, initialTextSize, onSVGRendered)
+//		MbMathState(initialFormula, initialTextSize, onRenderComplete)
 //	}
 //}
 //
@@ -118,7 +79,7 @@
 //class MbMathState(
 //	initialFormula: String,
 //	initialTextSize: String,
-//	val onSVGRendered: (String) -> Unit
+//	val onRenderComplete: () -> Unit
 //) {
 //
 //	var formula: String by mutableStateOf(initialFormula)
@@ -137,31 +98,43 @@
 //
 //}
 //
-//private class JsInterface(private val callback: (String) -> Unit) {
+//private class LatexRenderCompleteCallback(private val callback: () -> Unit) {
 //	@JavascriptInterface
-//	fun onSVGRendered(svg: String) {
-//		callback(svg)
+//	fun onRenderComplete() {
+//		callback()
 //	}
 //}
 //
 //
-//private fun buildHtml(formula: String): String {
-//	return """
+//private object MbMathHelper {
+//
+//	fun buildHtml(formula: String, textSize: String): String {
+//		return """
 //        <!DOCTYPE html>
 //        <html>
 //        <head>
-//            <script type="text/javascript" async
-//                src="file:///android_asset/math_jax/es5/tex-svg.js">
-//            </script>
-//
+//            <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1">
+//            <link rel="stylesheet" href="file:///android_asset/katex/katex.css">
+//            <script src="file:///android_asset/katex/katex.js"></script>
 //            <style>
 //                body, html {
 //                    height: 100%;
+//                    width: 100%;
 //                    margin: 0;
 //                    display: flex;
 //                    justify-content: center;
 //                    align-items: center;
+//					font-size: $textSize;
 //                    overflow: hidden;
+//                }
+//                .container {
+//                    display: flex;
+//                    justify-content: center;
+//                    align-items: center;
+//                    width: 100%;
+//                    height: 100%;
+//                    overflow: hidden;
+//                    position: relative;
 //                }
 //                .formula {
 //                    text-align: center;
@@ -170,26 +143,35 @@
 //            </style>
 //        </head>
 //        <body>
-//            <div class="formula" id="formula">\[ $formula \]</div>
+//            <div class="container">
+//                <div class="formula" id="formula"></div>
+//            </div>
 //            <script>
-//                function renderMathAsSVG() {
-//                    MathJax.tex2svgPromise('\\[ $formula \\]').then(function (node) {
-//                        var svg = MathJax.startup.adaptor.innerHTML(node);
-//                        // Pass the SVG back to the Android interface
-//                        Android.onSVGRendered(svg);
-//                    }).catch(function (err) {
-//                        console.error(err.message);
+//                function renderFormula() {
+//                    var formulaElement = document.getElementById('formula');
+//                    katex.render(String.raw`${formula}`, formulaElement, {
+//                        throwOnError: false
 //                    });
+//                    adjustFontSize(); // Adjust font size after rendering
+//                    formulaElement.style.visibility = 'visible'; // Make the formula visible after rendering
+//                    MbMathView.onRenderComplete(); // Call the Kotlin function
+//                }
+//                function adjustFontSize() {
+//                    var formulaElement = document.getElementById('formula');
+//                    var parentElement = formulaElement.parentElement;
+//                    var fontSize = parseFloat(window.getComputedStyle(formulaElement).fontSize);
+//                    while ((formulaElement.scrollWidth > parentElement.clientWidth || formulaElement.scrollHeight > parentElement.clientHeight) && fontSize > 1) {
+//                        fontSize *= 0.9;
+//                        formulaElement.style.fontSize = fontSize + 'px';
+//                    }
 //                }
 //                window.onload = function() {
-//                    MathJax.startup.promise.then(() => {
-//                        renderMathAsSVG();
-//                    });
+//                    renderFormula();
 //                };
+//                window.onresize = adjustFontSize;
 //            </script>
 //        </body>
 //        </html>
-//    """.trimIndent()
+//        """.trimIndent()
+//	}
 //}
-//
-//

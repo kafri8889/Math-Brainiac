@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -66,24 +67,25 @@ fun MultipleChoicePad(
 						maxWidth = ANSWER_PAD_MAX_WIDTH
 					)
 					.clip(RoundedCornerShape(8.dp))
-					.clickable { onAnswerClicked(answer) }
 					.background(MbTheme.colorScheme.primary)
 					.border(1.dp, MbTheme.colorScheme.secondary, RoundedCornerShape(8.dp))
 			) {
 				MbMathView(
 					containerColor = MbTheme.colorScheme.primary,
 					state = rememberMbMathState(
-						initialFormula = answer
+						initialFormula = answer,
+						initialTextSize = "72px"
 					),
 					modifier = Modifier
 						.matchParentSize()
+						.padding(8.dp)
 				)
-//				Text(
-//					text = answer.answer,
-//					style = MaterialTheme.typography.bodyLarge,
-//					fontWeight = FontWeight.Medium,
-//					fontSize = MaterialTheme.typography.bodyLarge.fontSize.asSp(true),
-//				)
+
+				Box(
+					modifier = Modifier
+						.matchParentSize()
+						.clickable { onAnswerClicked(answer) }
+				)
 			}
 		}
 	}
@@ -91,4 +93,4 @@ fun MultipleChoicePad(
 
 private val ANSWER_PAD_MAX_WIDTH = 72.dp
 private val ANSWER_PAD_MIN_WIDTH = 56.dp
-private val ANSWER_PAD_MIN_HEIGHT = 56.dp
+private val ANSWER_PAD_MIN_HEIGHT = 64.dp

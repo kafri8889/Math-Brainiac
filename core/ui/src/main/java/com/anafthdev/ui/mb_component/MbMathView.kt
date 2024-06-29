@@ -45,6 +45,9 @@ fun MbMathView(
 				}
 
 				addJavascriptInterface(LatexRenderCompleteCallback(state.onRenderComplete), "MbMathView")
+
+				// Disable text selection and interaction
+				setOnTouchListener { _, _ -> true }
 			}
 		},
 		update = { webView ->
@@ -108,15 +111,14 @@ private class LatexRenderCompleteCallback(private val callback: () -> Unit) {
 
 private object MbMathHelper {
 
-	fun buildHtml(formula: String, textSize: String = "128px"): String {
+	fun buildHtml(formula: String, textSize: String): String {
 		return """
         <!DOCTYPE html>
         <html>
         <head>
-			<meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <script type="text/javascript" async
-                src="file:///android_asset/math_jax/es5/tex-chtml.js">
-            </script>
+            <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1">
+            <link rel="stylesheet" href="file:///android_asset/katex/katex.css">
+            <script src="file:///android_asset/katex/katex.js"></script>
             <style>
                 body, html {
                     height: 100%;
@@ -125,8 +127,12 @@ private object MbMathHelper {
                     display: flex;
                     justify-content: center;
                     align-items: center;
-                    font-size: $textSize;
+					font-size: $textSize;
                     overflow: hidden;
+					-webkit-user-select: none; /* Safari */
+					-moz-user-select: none; /* Firefox */
+					-ms-user-select: none; /* Internet Explorer/Edge */
+					user-select: none; /* Standard */
                 }
                 .container {
                     display: flex;
@@ -145,9 +151,18 @@ private object MbMathHelper {
         </head>
         <body>
             <div class="container">
-                <div class="formula" id="formula">\[ $formula \]</div>
+                <div class="formula" id="formula"></div>
             </div>
             <script>
+                function renderFormula() {
+                    var formulaElement = document.getElementById('formula');
+                    katex.render(String.raw`${formula}`, formulaElement, {
+                        throwOnError: false
+                    });
+                    adjustFontSize(); // Adjust font size after rendering
+                    formulaElement.style.visibility = 'visible'; // Make the formula visible after rendering
+                    MbMathView.onRenderComplete(); // Call the Kotlin function
+                }
                 function adjustFontSize() {
                     var formulaElement = document.getElementById('formula');
                     var parentElement = formulaElement.parentElement;
@@ -157,91 +172,13 @@ private object MbMathHelper {
                         formulaElement.style.fontSize = fontSize + 'px';
                     }
                 }
-                function showFormula() {
-                    var formulaElement = document.getElementById('formula');
-                    formulaElement.style.visibility = 'visible';
-                    MbMathView.onRenderComplete(); // Call the Kotlin function
-                }
                 window.onload = function() {
-                    MathJax.startup.promise.then(() => {
-                        adjustFontSize();
-                        showFormula();
-                    });
+                    renderFormula();
                 };
                 window.onresize = adjustFontSize;
             </script>
         </body>
         </html>
-    """.trimIndent()
+        """.trimIndent()
 	}
-
-
-//	fun buildHtml(formula: String, textSize: String = "128px"): String {
-//		return """
-//        <!DOCTYPE html>
-//        <html>
-//        <head>
-//            <script type="text/javascript" async
-//                src="file:///android_asset/math_jax/es5/tex-chtml.js">
-//            </script>
-//            <style>
-//                body, html {
-//                    height: 100%;
-//                    margin: 0;
-//                    display: flex;
-//                    justify-content: center;
-//                    align-items: center;
-//                    font-size: $textSize;
-//                    overflow: hidden;
-//                }
-//                .container {
-//                    display: flex;
-//                    justify-content: center;
-//                    align-items: center;
-//                    width: 100%;
-//                    height: 100%;
-//                    overflow: hidden;
-//                    position: relative;
-//                }
-//                .formula {
-//                    text-align: center;
-//                    visibility: hidden; /* Start as hidden */
-//                }
-//            </style>
-//        </head>
-//        <body>
-//            <div class="container">
-//                <div class="formula" id="formula">\[ $formula \]</div>
-//            </div>
-//            <script>
-//                function adjustFontSize() {
-//                    var formulaElement = document.getElementById('formula');
-//                    var parentElement = formulaElement.parentElement;
-//                    var fontSize = parseFloat(window.getComputedStyle(formulaElement).fontSize);
-//                    while ((formulaElement.scrollWidth > parentElement.clientWidth || formulaElement.scrollHeight > parentElement.clientHeight) && fontSize > 1) {
-//                        fontSize *= 0.9;
-//                        formulaElement.style.fontSize = fontSize + 'px';
-//                    }
-//                }
-//                function showFormula() {
-//                    var formulaElement = document.getElementById('formula');
-//                    formulaElement.style.visibility = 'visible';
-//                    Android.onRenderComplete(); // Call the Kotlin function
-//                }
-//                window.onload = function() {
-//                    MathJax.startup.promise.then(() => {
-//                        adjustFontSize();
-//                        showFormula();
-//                    });
-//                };
-//                window.onresize = adjustFontSize;
-//            </script>
-//        </body>
-//        </html>
-//    """.trimIndent()
-//	}
-
-
-
-
 }
