@@ -1,5 +1,13 @@
 package com.anafthdev.game
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,28 +23,39 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.anafthdev.common.extension.asSp
 import com.anafthdev.game.component.MultipleChoicePad
 import com.anafthdev.game.component.TrueOrFalsePad
 import com.anafthdev.game.data.GamePad
 import com.anafthdev.game.data.LocalQuestionDataProvider
 import com.anafthdev.game.session.GameSessionState
+import com.anafthdev.model.Question
+import com.anafthdev.ui.mb_component.MbButton3D
 import com.anafthdev.ui.mb_component.MbIconButton
 import com.anafthdev.ui.mb_component.MbMathView
 import com.anafthdev.ui.mb_component.MbProgressBar
@@ -44,7 +63,7 @@ import com.anafthdev.ui.mb_component.MbTopAppBar
 import com.anafthdev.ui.mb_component.rememberMbMathState
 import com.anafthdev.ui.theme.MathBrainiacTheme
 import com.anafthdev.ui.theme.MbTheme
-import timber.log.Timber
+import kotlinx.coroutines.launch
 
 @Preview(showSystemUi = true)
 @Composable
@@ -61,12 +80,12 @@ private fun GameScreenPreview() {
 				currentQuestionIndex = 2
 			),
 			onNavigationIconClicked = {},
-			onAnswerClicked = {},
-			onStartTimer = {}
+			onAnswerClicked = {}
 		)
 	}
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GameScreen(
 	viewModel: GameViewModel,
@@ -77,18 +96,60 @@ fun GameScreen(
 	val state by viewModel.state.collectAsStateWithLifecycle()
 	val gameSessionState by viewModel.gameSessionState.collectAsStateWithLifecycle()
 
-	LaunchedEffect(Unit) {
-		viewModel.startSession()
+	val scope = rememberCoroutineScope()
+	val bottomSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+
+	/**
+	 * When user press back button or navigation icon, show end game confirmation dialog
+	 */
+	var isEndGameConfirmationBottomSheetVisible by rememberSaveable { mutableStateOf(false) }
+
+	BackHandler {
+		isEndGameConfirmationBottomSheetVisible = true
+	}
+
+	if (isEndGameConfirmationBottomSheetVisible) {
+		ModalBottomSheet(
+			sheetState = bottomSheetState,
+			shape = RoundedCornerShape(0),
+			onDismissRequest = {
+				isEndGameConfirmationBottomSheetVisible = false
+			}
+		) {
+			EndGameConfirmationBottomSheet(
+				onQuitClicked = {
+					scope
+						.launch { bottomSheetState.hide() }
+						.invokeOnCompletion {
+							if (!bottomSheetState.isVisible) {
+								isEndGameConfirmationBottomSheetVisible = false
+								onNavigationIconClicked()
+							}
+						}
+				},
+				onCancelClicked = {
+					scope
+						.launch { bottomSheetState.hide() }
+						.invokeOnCompletion {
+							if (!bottomSheetState.isVisible) {
+								isEndGameConfirmationBottomSheetVisible = false
+							}
+						}
+				},
+				modifier = Modifier
+					.fillMaxWidth()
+					.padding(16.dp)
+			)
+		}
 	}
 
 	GameScreenContent(
 		state = state,
 		gameSessionState = gameSessionState,
-		onNavigationIconClicked = onNavigationIconClicked,
-		onAnswerClicked = viewModel::checkAnswer,
-		onStartTimer = {
-			viewModel.startTimer()
+		onNavigationIconClicked = {
+			isEndGameConfirmationBottomSheetVisible = true
 		},
+		onAnswerClicked = viewModel::recordAnswer,
 		modifier = modifier
 			.background(MaterialTheme.colorScheme.background)
 			.fillMaxSize()
@@ -99,7 +160,6 @@ fun GameScreen(
  * @param state The current state of the game
  * @param gameSessionState The current state of the game session
  * @param onNavigationIconClicked A function that is called when the navigation icon is clicked.
- * @param onStartTimer A function that is called when the timer should be started.
  */
 @Composable
 private fun GameScreenContent(
@@ -107,18 +167,8 @@ private fun GameScreenContent(
 	gameSessionState: GameSessionState,
 	modifier: Modifier = Modifier,
 	onAnswerClicked: (String) -> Unit,
-	onNavigationIconClicked: () -> Unit,
-	onStartTimer: () -> Unit
+	onNavigationIconClicked: () -> Unit
 ) {
-
-	var questionRendered by remember { mutableStateOf(false) }
-	var answerRendered by remember { mutableStateOf(false) }
-
-	LaunchedEffect(questionRendered, answerRendered) {
-		if (questionRendered && answerRendered) onStartTimer()
-
-		Timber.d("questionRendered: $questionRendered, answerRendered: $answerRendered")
-	}
 
 	Column(
 		horizontalAlignment = Alignment.CenterHorizontally,
@@ -151,13 +201,59 @@ private fun GameScreenContent(
 			}
 		)
 
+		Box(
+			modifier = Modifier
+				.weight(1f)
+		) {
+			GameScreenInnerContent(
+				timeLeft = gameSessionState.timeLeft,
+				maxTime = gameSessionState.maxTime,
+				gamePad = state.gamePad,
+				currentQuestion = gameSessionState.currentQuestion,
+				onAnswerClicked = onAnswerClicked,
+				modifier = Modifier
+					.fillMaxSize()
+			)
+
+			androidx.compose.animation.AnimatedVisibility(
+				visible = state.gameCountDownTimer > 0,
+				enter = fadeIn(tween(0), 1f), // No animation
+				exit = fadeOut(tween(256))
+			) {
+				CountDownText(
+					timeLeft = state.gameCountDownTimer,
+					modifier = Modifier
+						.fillMaxSize()
+				)
+			}
+		}
+	}
+}
+
+/**
+ * Game screen content without top app bar
+ */
+@Composable
+private fun GameScreenInnerContent(
+	timeLeft: Int,
+	maxTime: Int,
+	gamePad: GamePad,
+	currentQuestion: Question?,
+	modifier: Modifier = Modifier,
+	onAnswerClicked: (String) -> Unit
+) {
+	Column(
+		horizontalAlignment = Alignment.CenterHorizontally,
+		verticalArrangement = Arrangement.spacedBy(16.dp),
+		modifier = modifier
+	) {
 		GameProgressBar(
 			progress = {
-				(gameSessionState.timeLeft.toFloat() / gameSessionState.maxTime).let {
+				(timeLeft.toFloat() / maxTime).let {
 					if (it.isNaN()) 0f else it
 				}
 			},
-			timeLeft = { gameSessionState.timeLeft },
+			timeLeft = { timeLeft },
 			modifier = Modifier
 				.fillMaxWidth(0.92f)
 		)
@@ -168,10 +264,7 @@ private fun GameScreenContent(
 				.heightIn(max = 128.dp)
 		) {
 			MathView(
-				formula = gameSessionState.currentQuestion?.question ?: "",
-				onRenderComplete = {
-					questionRendered = true
-				},
+				formula = currentQuestion?.question ?: "",
 				modifier = Modifier
 					.fillMaxSize()
 			)
@@ -179,13 +272,10 @@ private fun GameScreenContent(
 
 		Spacer(modifier = Modifier.weight(1f))
 
-		when (state.gamePad) {
+		when (gamePad) {
 			GamePad.MultipleChoice -> MultipleChoicePad(
-				answers = gameSessionState.currentQuestion?.answers ?: emptyList(),
+				answers = currentQuestion?.answers ?: emptyList(),
 				onAnswerClicked = onAnswerClicked,
-				onAllPadRendered = {
-					answerRendered = true
-				},
 				modifier = Modifier
 					.fillMaxWidth(0.92f)
 			)
@@ -202,7 +292,98 @@ private fun GameScreenContent(
 			GamePad.Num -> {}
 		}
 
-		Spacer(modifier = Modifier.height(24.dp))
+		Spacer(modifier = Modifier.height(16.dp))
+	}
+}
+
+@Composable
+private fun EndGameConfirmationBottomSheet(
+	modifier: Modifier = Modifier,
+	onCancelClicked: () -> Unit,
+	onQuitClicked: () -> Unit
+) {
+
+	Column(
+		horizontalAlignment = Alignment.CenterHorizontally,
+		verticalArrangement = Arrangement.spacedBy(16.dp),
+		modifier = modifier
+	) {
+		Text(
+			text = stringResource(id = R.string.quit_game),
+			style = MaterialTheme.typography.titleMedium,
+			fontWeight = FontWeight.SemiBold
+		)
+		
+		Text(
+			text = stringResource(id = R.string.quit_game_msg),
+			style = MaterialTheme.typography.bodyMedium,
+			textAlign = TextAlign.Center
+		)
+		
+		MbButton3D(
+			onClick = onCancelClicked,
+			modifier = Modifier
+				.height(ButtonDefaults.MinHeight)
+		) {
+			Box(
+				contentAlignment = Alignment.Center,
+				modifier = Modifier
+					.fillMaxSize()
+			) {
+				Text(
+					text = stringResource(id = R.string.keep_going).uppercase(),
+					style = MaterialTheme.typography.titleMedium,
+					fontWeight = FontWeight.SemiBold
+				)
+			}
+		}
+
+		TextButton(
+			onClick = onQuitClicked,
+			modifier = Modifier
+				.fillMaxWidth()
+		) {
+			Text(
+				text = stringResource(id = R.string.quit).uppercase(),
+				color = MbTheme.colorScheme.red,
+				style = MaterialTheme.typography.titleMedium,
+				fontWeight = FontWeight.SemiBold
+			)
+		}
+	}
+}
+
+@Composable
+private fun CountDownText(
+	timeLeft: Int,
+	modifier: Modifier = Modifier
+) {
+	Box(
+		contentAlignment = Alignment.Center,
+		modifier = Modifier
+			.background(MaterialTheme.colorScheme.background)
+			.then(modifier)
+	) {
+		AnimatedContent(
+			label = "count_down_timer",
+			targetState = timeLeft.toString(),
+			transitionSpec = {
+				scaleIn(
+					animationSpec = tween(256)
+				) togetherWith  scaleOut(
+					animationSpec = tween(256)
+				)
+			}
+		) { time ->
+			Text(
+				text = time,
+				color = MbTheme.colorScheme.primary,
+				fontWeight = FontWeight.Bold,
+				style = MaterialTheme.typography.displayLarge.copy(
+					fontSize = 64.asSp(true)
+				)
+			)
+		}
 	}
 }
 
@@ -251,11 +432,10 @@ private fun QuestionBar(
 @Composable
 private fun MathView(
 	formula: String,
-	modifier: Modifier = Modifier,
-	onRenderComplete: () -> Unit
+	modifier: Modifier = Modifier
 ) {
 	val mathState = rememberMbMathState(
-		onRenderComplete = { onRenderComplete() }
+		initialFormula = formula
 	)
 
 	LaunchedEffect(formula) {

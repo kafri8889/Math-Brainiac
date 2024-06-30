@@ -12,3 +12,11 @@ fun TextUnit.asSp(preventFontScaling: Boolean = false): TextUnit {
 		else value.toSp()
 	}
 }
+
+@Composable
+fun Int.asSp(preventFontScaling: Boolean = false): TextUnit {
+	return with(LocalDensity.current) {
+		if (preventFontScaling) dp.toSp()
+		else toSp()
+	}
+}

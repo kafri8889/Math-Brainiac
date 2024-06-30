@@ -1,6 +1,6 @@
 package com.anafthdev.game.data
 
-import com.anafthdev.game.model.Question
+import com.anafthdev.model.Question
 
 object LocalQuestionDataProvider {
 

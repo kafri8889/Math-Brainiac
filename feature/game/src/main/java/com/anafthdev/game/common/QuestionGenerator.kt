@@ -2,7 +2,7 @@ package com.anafthdev.game.common
 
 import com.anafthdev.common.GameCategory
 import com.anafthdev.common.GameDifficulty
-import com.anafthdev.game.model.Question
+import com.anafthdev.model.Question
 import kotlin.random.Random
 
 class QuestionGenerator {
@@ -64,9 +64,10 @@ private class FractionSimplificationQuestionGenerator {
 		}
 
 		fun toLatex(): String {
-			return LatexBuilder()
-				.appendFraction(numerator, denominator)
-				.toString()
+			return LatexBuilder().apply {
+				if (denominator == 1) append(numerator)
+				else appendFraction(numerator, denominator)
+			}.toString()
 		}
 	}
 

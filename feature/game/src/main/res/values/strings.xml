@@ -2,4 +2,9 @@
 <resources>
     <string name="second">Second</string>
     <string name="seconds">Seconds</string>
+
+    <string name="quit_game">Quit Game</string>
+    <string name="quit_game_msg">Are you sure you want to quit the game? All XP and coins gained in this session will be lost!</string>
+    <string name="keep_going">Keep going</string>
+    <string name="quit">Quit</string>
 </resources>

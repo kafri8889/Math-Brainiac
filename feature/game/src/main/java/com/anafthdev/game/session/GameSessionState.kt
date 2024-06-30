@@ -1,6 +1,6 @@
 package com.anafthdev.game.session
 
-import com.anafthdev.game.model.Question
+import com.anafthdev.model.Question
 
 /**
  * @property timeLeft The time left in the current game session in second.

@@ -1,4 +1,4 @@
-package com.anafthdev.game.model
+package com.anafthdev.model
 
 data class Question(
 	val id: Int,

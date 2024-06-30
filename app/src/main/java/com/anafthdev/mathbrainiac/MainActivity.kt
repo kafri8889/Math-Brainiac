@@ -224,7 +224,9 @@ private fun MathBrainiac() {
             ) { backEntry ->
                 GameScreen(
                     viewModel = hiltViewModel<GameViewModel>(backEntry),
-                    onNavigationIconClicked = navController::popBackStack
+                    onNavigationIconClicked = {
+                        navController.popBackStack<Destination.Home>(false)
+                    }
                 )
             }
         }

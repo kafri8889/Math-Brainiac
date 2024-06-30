@@ -1,14 +1,18 @@
 package com.anafthdev.game.session
 
-import android.os.CountDownTimer
 import com.anafthdev.common.GameCategory
 import com.anafthdev.common.GameDifficulty
+import com.anafthdev.common.Timer
 import com.anafthdev.game.common.QuestionGenerator
+import com.anafthdev.model.AnswerRecord
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import timber.log.Timber
+import kotlin.random.Random
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 class GameSession(
 	private val scope: CoroutineScope
@@ -18,24 +22,21 @@ class GameSession(
 	private val _gameSessionState = MutableStateFlow(GameSessionState())
 	val gameSessionState: StateFlow<GameSessionState> = _gameSessionState
 
+	private val _answerRecords = mutableListOf<AnswerRecord>()
+	val answerRecords: List<AnswerRecord> = _answerRecords
+
 	private val questionGenerator = QuestionGenerator()
+	private val timer: Timer = Timer().apply {
+		setTimeListener(object : Timer.TimeListener {
+			override fun onTick(time: Duration) {
+				sessionListener?.onTimeChanged(time)
 
-	private var countDownTimer: CountDownTimer? = null
-	private var sessionListener: SessionListener? = null
-
-	private fun getCountDownTimer(
-		timeInSeconds: Int
-	): CountDownTimer {
-		return object : CountDownTimer(timeInSeconds.toLong() * 1000, 1000) {
-			override fun onTick(millisUntilFinished: Long) {
-				sessionListener?.onTimeChanged(millisUntilFinished)
-
-				Timber.d("millisUntilFinished: $millisUntilFinished")
+				Timber.d("millisUntilFinished: ${time.inWholeMilliseconds}")
 
 				scope.launch {
 					_gameSessionState.emit(
 						gameSessionState.value.copy(
-							timeLeft = millisUntilFinished.toInt() / 1000
+							timeLeft = time.inWholeSeconds.toInt()
 						).also { Timber.d("timeLeft: ${it.timeLeft}") }
 					)
 				}
@@ -48,30 +49,61 @@ class GameSession(
 
 				sessionListener?.onTimeFinished()
 			}
-		}
+		})
 	}
+
+	private var sessionListener: SessionListener? = null
+
+	var isSessionRunning: Boolean = false
+		private set
 
 	/**
 	 * Start the game session.
 	 */
-	fun start(
+	suspend fun start(
 		gameDifficulty: GameDifficulty,
 		gameCategory: GameCategory
 	) {
+		isSessionRunning = true
+
 		val questions = questionGenerator.generate(gameDifficulty, gameCategory)
 
-		countDownTimer = getCountDownTimer(gameDifficulty.timePerQuestion)
+		timer.countDown(gameDifficulty.timePerQuestion.seconds, 1.seconds)
 
-		scope.launch {
-			_gameSessionState.emit(
-				gameSessionState.value.copy(
-					questions = questions,
-					currentQuestion = questions[0],
-					maxTime = gameDifficulty.timePerQuestion,
-					timeLeft = gameDifficulty.timePerQuestion
-				).also { Timber.d("session started: $it") }
+		_gameSessionState.emit(
+			gameSessionState.value.copy(
+				questions = questions,
+				currentQuestion = questions[0],
+				maxTime = gameDifficulty.timePerQuestion,
+				timeLeft = gameDifficulty.timePerQuestion
+			).also { Timber.d("session started: $it") }
+		)
+	}
+
+	/**
+	 * Stop the game session.
+	 */
+	fun stop() {
+		isSessionRunning = false
+		timer.stop()
+		_answerRecords.clear()
+		_gameSessionState.value = GameSessionState()
+	}
+
+	fun recordAnswer(answer: String) {
+		gameSessionState.value.currentQuestion?.let { question ->
+			Timber.d("Is answer correct (questionId: ${question.id})? ${answer == question.correctAnswer}")
+
+			_answerRecords.add(
+				AnswerRecord(
+					id = Random.nextInt(),
+					questionId = question.id,
+					answer = answer,
+					timeLeft = gameSessionState.value.timeLeft
+				)
 			)
 
+			nextQuestion()
 		}
 	}
 
@@ -80,21 +112,32 @@ class GameSession(
 	}
 
 	fun startTimer() {
-		countDownTimer?.start()
+		timer.start()
 	}
 
 	fun stopTimer() {
-		countDownTimer?.cancel()
+		timer.stop()
+	}
+
+	fun pauseTimer() {
+		timer.pause()
+	}
+
+	fun resumeTimer() {
+		timer.resume()
 	}
 
 	fun nextQuestion() {
 		stopTimer()
-		countDownTimer = getCountDownTimer(gameSessionState.value.maxTime)
+
+		timer.reset()
+		timer.countDown(gameSessionState.value.maxTime.seconds, 1.seconds)
 
 		scope.launch {
 			val state = gameSessionState.value
 
 			if (state.currentQuestionIndex + 1 >= state.questions.size) {
+				sessionListener?.onGameFinished()
 				return@launch
 			}
 
@@ -113,9 +156,9 @@ class GameSession(
 	interface SessionListener {
 
 		/**
-		 * Called when the time changed every 1 second
+		 * Called when the time changed
 		 */
-		fun onTimeChanged(timeLeftInMillis: Long)
+		fun onTimeChanged(timeLeft: Duration)
 
 		/**
 		 * Called when time for current question is finished

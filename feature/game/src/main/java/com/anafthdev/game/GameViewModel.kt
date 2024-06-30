@@ -1,5 +1,6 @@
 package com.anafthdev.game
 
+import android.os.CountDownTimer
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.anafthdev.common.GameCategory
@@ -8,9 +9,11 @@ import com.anafthdev.common.base.BaseViewModel
 import com.anafthdev.game.session.GameSession
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
+import kotlin.time.Duration
 
 @HiltViewModel
 class GameViewModel @Inject constructor(
@@ -20,21 +23,57 @@ class GameViewModel @Inject constructor(
 	defaultState = GameState()
 ) {
 
-	private val argGameDifficulty = savedStateHandle.getStateFlow("GameDifficulty", GameDifficulty.Easy)
-	private val argGameCategory = savedStateHandle.getStateFlow("gameCategory", GameCategory.Random)
+	private val argGameDifficulty = savedStateHandle.getStateFlow<GameDifficulty?>("gameDifficulty", null)
+	private val argGameCategory = savedStateHandle.getStateFlow<GameCategory?>("gameCategory", null)
 
 	private val gameSession = GameSession(viewModelScope)
+
+	/**
+	 * Count down timer before game start
+	 */
+	private val gameCountDownTimer = object : CountDownTimer(
+		INTERVAL_BEFORE_GAME_START_IN_SECOND * 1000L + 1,
+		1000
+	) {
+		override fun onTick(millisUntilFinished: Long) {
+			updateState {
+				copy(
+					gameCountDownTimer = millisUntilFinished.toInt() / 1000
+				)
+			}
+		}
+
+		override fun onFinish() {
+			updateState {
+				copy(
+					gameCountDownTimer = 0
+				)
+			}
+
+			startTimer()
+		}
+	}
 
 	val gameSessionState = gameSession.gameSessionState
 
 	init {
 		viewModelScope.launch {
 			combine(
-				argGameDifficulty,
-				argGameCategory
+				argGameDifficulty.filterNotNull(),
+				argGameCategory.filterNotNull()
 			) { difficulty, category ->
 				difficulty to category
 			}.collect { (difficulty, category) ->
+				if (!gameSession.isSessionRunning) {
+					// Start session
+					gameSession.start(
+						gameDifficulty = difficulty,
+						gameCategory = category
+					)
+
+					gameCountDownTimer.start()
+				}
+
 				updateState {
 					copy(
 						gameDifficulty = difficulty,
@@ -46,37 +85,29 @@ class GameViewModel @Inject constructor(
 
 		gameSession.setSessionListener(
 			object : GameSession.SessionListener {
-				override fun onTimeChanged(timeLeftInMillis: Long) {}
+				override fun onTimeChanged(timeLeft: Duration) {}
 				override fun onTimeFinished() {
-					nextQuestion()
+					recordAnswer("")
 				}
 
 				override fun onGameFinished() {
 					Timber.d("Game finished")
+					Timber.d("${gameSession.answerRecords}")
 				}
 			}
 		)
 	}
 
-	fun checkAnswer(answer: String) {
-		// TODO: Check answer
+	fun recordAnswer(answer: String) = gameSession.recordAnswer(answer)
 
-		nextQuestion()
-	}
+	fun startTimer() = gameSession.startTimer()
 
-	fun startSession() {
-		gameSession.start(
-			gameDifficulty = state.value.gameDifficulty,
-			gameCategory = state.value.gameCategory
-		)
-	}
+	fun pauseTimer() = gameSession.pauseTimer()
 
-	fun startTimer() {
-		gameSession.startTimer()
-	}
+	fun resumeTimer() = gameSession.resumeTimer()
 
-	fun nextQuestion() {
-		gameSession.nextQuestion()
+	companion object {
+		const val INTERVAL_BEFORE_GAME_START_IN_SECOND = 3
 	}
 
 }
