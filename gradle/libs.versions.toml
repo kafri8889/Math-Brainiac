@@ -1,5 +1,5 @@
 [versions]
-agp = "8.4.2"
+agp = "8.5.0"
 ksp = "2.0.0-1.0.22"
 kotlin = "2.0.0"
 coreKtx = "1.13.1"
@@ -78,6 +78,7 @@ androidx-room-compiler = { group = "androidx.room", name = "room-compiler", vers
 androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
 androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
 
+airbnb-lottie-compose = { group = "com.airbnb.android", name = "lottie-compose", version = "6.4.1" }
 jakewharton-timber = { group = "com.jakewharton.timber", name = "timber", version = "5.0.1" }
 androidsvg = { group = "com.caverock", name = "androidsvg-aar", version = "1.4" }
 glide-compose = { group = "com.github.bumptech.glide", name = "compose", version.ref = "glideCompose" }
@@ -102,4 +103,3 @@ compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "
 android-library = { id = "com.android.library", version.ref = "agp" }
 google-devtools-ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 jetbrains-kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "jetbrainsKotlinJvm" }
-

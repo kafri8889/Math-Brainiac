@@ -19,6 +19,7 @@
             <option value="$PROJECT_DIR$/feature" />
             <option value="$PROJECT_DIR$/feature/game" />
             <option value="$PROJECT_DIR$/feature/game_overview" />
+            <option value="$PROJECT_DIR$/feature/game_result" />
             <option value="$PROJECT_DIR$/feature/home" />
             <option value="$PROJECT_DIR$/feature/leaderboard" />
             <option value="$PROJECT_DIR$/feature/setting" />

@@ -48,12 +48,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.anafthdev.common.GameCategory
+import com.anafthdev.common.GameDifficulty
 import com.anafthdev.common.extension.asSp
 import com.anafthdev.game.component.MultipleChoicePad
 import com.anafthdev.game.component.TrueOrFalsePad
 import com.anafthdev.game.data.GamePad
 import com.anafthdev.game.data.LocalQuestionDataProvider
 import com.anafthdev.game.session.GameSessionState
+import com.anafthdev.model.AnswerRecord
 import com.anafthdev.model.Question
 import com.anafthdev.ui.mb_component.MbButton3D
 import com.anafthdev.ui.mb_component.MbIconButton
@@ -90,7 +93,8 @@ private fun GameScreenPreview() {
 fun GameScreen(
 	viewModel: GameViewModel,
 	modifier: Modifier = Modifier,
-	onNavigationIconClicked: () -> Unit
+	onNavigationIconClicked: () -> Unit,
+	onGameFinished: (GameCategory, GameDifficulty, List<Question>, List<AnswerRecord>) -> Unit
 ) {
 
 	val state by viewModel.state.collectAsStateWithLifecycle()
@@ -143,6 +147,14 @@ fun GameScreen(
 		}
 	}
 
+	LaunchedEffect(Unit) {
+		viewModel.event.collect { event ->
+			if (event is GameEvent.GameFinished) {
+				onGameFinished(state.gameCategory, state.gameDifficulty, event.questions, event.answerRecords)
+			}
+		}
+	}
+
 	GameScreenContent(
 		state = state,
 		gameSessionState = gameSessionState,
@@ -179,7 +191,7 @@ private fun GameScreenContent(
 			title = {
 				Text(
 					text = stringResource(state.gameCategory.localizedName),
-					style = MaterialTheme.typography.titleLarge,
+					style = MaterialTheme.typography.titleMedium,
 					fontWeight = FontWeight.SemiBold
 				)
 			},

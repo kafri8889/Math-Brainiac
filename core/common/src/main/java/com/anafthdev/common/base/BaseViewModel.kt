@@ -4,7 +4,11 @@ import android.os.Parcelable
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import com.anafthdev.common.base.BaseViewModel.OnStateUpdateListener
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 
 /**
  *  kelas dasar (base class) untuk view model.
@@ -30,6 +34,12 @@ abstract class BaseViewModel<STATE: Parcelable>(
 
 	val state: StateFlow<STATE> = savedStateHandle.getStateFlow(KEY_STATE, defaultState)
 
+	private val _event = Channel<Any>(
+		capacity = 1,
+		onBufferOverflow = BufferOverflow.DROP_OLDEST
+	)
+	val event: Flow<Any> = _event.receiveAsFlow()
+
 	/**
 	 * Function yang digunakan untuk memperbarui state dari [savedStateHandle]
 	 *
@@ -48,6 +58,10 @@ abstract class BaseViewModel<STATE: Parcelable>(
 
 	fun addOnStateUpdateListener(listener: OnStateUpdateListener<STATE>) {
 		onStateUpdateListener = listener
+	}
+
+	suspend fun sendEvent(event: Any) {
+		_event.send(event)
 	}
 
 	fun interface OnStateUpdateListener<STATE> {

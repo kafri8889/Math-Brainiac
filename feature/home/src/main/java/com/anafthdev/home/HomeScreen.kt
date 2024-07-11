@@ -50,7 +50,7 @@ import com.bumptech.glide.integration.compose.ExperimentalGlideComposeApi
 import com.bumptech.glide.integration.compose.GlideImage
 
 @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
-@Preview(showBackground = true, device = "id:J2 Prime")
+@Preview(showBackground = true, device = "id:pixel_5")
 @Composable
 private fun HomeScreenPreview() {
     val config = LocalConfiguration.current

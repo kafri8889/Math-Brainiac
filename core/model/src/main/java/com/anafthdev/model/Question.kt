@@ -1,5 +1,11 @@
 package com.anafthdev.model
 
+import android.os.Parcelable
+import kotlinx.parcelize.Parcelize
+import kotlinx.serialization.Serializable
+
+@Parcelize
+@Serializable
 data class Question(
 	val id: Int,
 	/**
@@ -14,4 +20,4 @@ data class Question(
 	 * The list of answers as LaTeX string, include the correct answer.
 	 */
 	val answers: List<String>
-)
+): Parcelable

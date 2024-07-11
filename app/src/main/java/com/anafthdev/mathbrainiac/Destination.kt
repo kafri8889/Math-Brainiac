@@ -2,6 +2,8 @@ package com.anafthdev.mathbrainiac
 
 import com.anafthdev.common.GameCategory
 import com.anafthdev.common.GameDifficulty
+import com.anafthdev.model.AnswerRecord
+import com.anafthdev.model.Question
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -30,6 +32,20 @@ sealed class Destination {
     data class Game(
         val gameCategory: GameCategory,
         val gameDifficulty: GameDifficulty
+    ): Destination()
+
+    /**
+     * @param gameCategory The category of the game
+     * @param gameDifficulty The difficulty of the game
+     * @param answerRecords The [AnswerRecord] list as JSON
+     * @param questions The [Question] list as JSON
+     */
+    @Serializable
+    data class GameResult(
+        val gameCategory: GameCategory,
+        val gameDifficulty: GameDifficulty,
+        val answerRecords: String,
+        val questions: String
     ): Destination()
 
 }

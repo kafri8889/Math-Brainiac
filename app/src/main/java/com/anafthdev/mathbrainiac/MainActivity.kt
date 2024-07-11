@@ -42,6 +42,8 @@ import com.anafthdev.game.GameScreen
 import com.anafthdev.game.GameViewModel
 import com.anafthdev.game_overview.GameOverviewScreen
 import com.anafthdev.game_overview.GameOverviewViewModel
+import com.anafthdev.game_result.GameResultScreen
+import com.anafthdev.game_result.GameResultViewModel
 import com.anafthdev.home.HomeScreen
 import com.anafthdev.home.HomeViewModel
 import com.anafthdev.leaderboard.LeaderboardScreen
@@ -51,6 +53,8 @@ import com.anafthdev.setting.SettingViewModel
 import com.anafthdev.ui.theme.MathBrainiacTheme
 import com.anafthdev.ui.theme.MbTheme
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import timber.log.Timber
 import kotlin.reflect.typeOf
 
@@ -226,7 +230,28 @@ private fun MathBrainiac() {
                     viewModel = hiltViewModel<GameViewModel>(backEntry),
                     onNavigationIconClicked = {
                         navController.popBackStack<Destination.Home>(false)
+                    },
+                    onGameFinished = { gameCategory, gameDifficulty, questions, answerRecords ->
+                        navController.navigate(
+                            Destination.GameResult(
+                                gameCategory = gameCategory,
+                                gameDifficulty = gameDifficulty,
+                                questions = Json.encodeToString(questions),
+                                answerRecords = Json.encodeToString(answerRecords)
+                            )
+                        )
                     }
+                )
+            }
+
+            composable<Destination.GameResult>(
+                typeMap = mapOf(
+                    typeOf<GameCategory>() to NavType.EnumType(GameCategory::class.java),
+                    typeOf<GameDifficulty>() to NavType.EnumType(GameDifficulty::class.java)
+                )
+            ) { backEntry ->
+                GameResultScreen(
+                    viewModel = hiltViewModel<GameResultViewModel>(backEntry)
                 )
             }
         }

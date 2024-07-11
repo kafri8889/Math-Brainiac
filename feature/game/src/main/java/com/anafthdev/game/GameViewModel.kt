@@ -93,6 +93,10 @@ class GameViewModel @Inject constructor(
 				override fun onGameFinished() {
 					Timber.d("Game finished")
 					Timber.d("${gameSession.answerRecords}")
+
+					viewModelScope.launch {
+						sendEvent(GameEvent.GameFinished(gameSessionState.value.questions, gameSession.answerRecords))
+					}
 				}
 			}
 		)

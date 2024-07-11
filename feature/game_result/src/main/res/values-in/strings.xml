@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scores">Skor</string>
+    <string name="correct_answer">Jawaban benar</string>
+    <string name="wrong_answer">Jawaban salah</string>
+    <string name="home">Beranda</string>
+    <string name="play_again">Main lagi</string>
+</resources>

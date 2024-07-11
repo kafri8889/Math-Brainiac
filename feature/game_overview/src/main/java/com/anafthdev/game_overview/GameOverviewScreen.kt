@@ -93,7 +93,7 @@ private fun GameOverviewScreenContent(
 				title = {
 					Text(
 						text = stringResource(state.gameCategory.localizedName),
-						style = MaterialTheme.typography.titleLarge,
+						style = MaterialTheme.typography.titleMedium,
 						fontWeight = FontWeight.SemiBold
 					)
 				},

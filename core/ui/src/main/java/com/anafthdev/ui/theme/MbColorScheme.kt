@@ -24,7 +24,18 @@ data class MbColorScheme(
 
     val textLight: Color = Color.Unspecified,
     val textDark: Color = Color.Unspecified,
-)
+) {
+    fun contentColorOf(color: Color): Color {
+        return when (color) {
+            primary -> onPrimary
+            primary2 -> onPrimary2
+            secondary -> textLight
+            green -> textLight
+            red -> textLight
+            else -> Color.Unspecified
+        }
+    }
+}
 
 val LocalMbColorScheme = staticCompositionLocalOf {
     MbColorScheme()

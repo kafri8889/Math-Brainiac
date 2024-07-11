@@ -2,7 +2,7 @@ plugins {
     alias(libs.plugins.jetbrains.kotlin.android)
     id("com.android.library")
     id("org.jetbrains.kotlin.plugin.serialization")
-//    id("kotlin-parcelize")
+    id("kotlin-parcelize")
 }
 
 android {
@@ -41,6 +41,8 @@ android {
 dependencies {
 
     implementation(project(":core:common"))
+
+    implementation(libs.kotlinx.serialization.json)
 
     implementation(libs.androidx.core.ktx) {
         exclude(group = "androidx.annotation")
