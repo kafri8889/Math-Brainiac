@@ -5,6 +5,7 @@ plugins {
     id("com.google.devtools.ksp")
     id("dagger.hilt.android.plugin")
     id("org.jetbrains.kotlin.plugin.serialization")
+    id("com.squareup.wire")
     id("kotlin-parcelize")
     id("kotlin-kapt")
 }
@@ -54,41 +55,52 @@ android {
     }
 }
 
+wire {
+    kotlin {
+        android = true
+    }
+}
+
 dependencies {
 
-    implementation(project(":core:common")) // need to implement, if removed cause error ClassCastException java.lang.Object cannot be cast to androidx.lifecycle.ViewModel
-    implementation(project(":core:ui"))
-    implementation(project(":core:data"))
-    implementation(project(":core:model"))
-    implementation(project(":feature:home"))
-    implementation(project(":feature:setting"))
-    implementation(project(":feature:leaderboard"))
-    implementation(project(":feature:game_overview"))
-    implementation(project(":feature:game"))
-    implementation(project(":feature:game_result"))
-
     implementation(libs.kotlinx.metadata.jvm)
+    implementation(libs.kotlinx.serialization.json)
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.constraintlayout.compose)
+
+    implementation(libs.androidx.hilt.navigation.compose)
+    implementation(libs.androidx.navigation.compose)
+
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.savedstate)
+
     implementation(libs.androidx.ui)
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
-    implementation(libs.androidx.material3)
+
     implementation(libs.material)
-    implementation(libs.androidx.hilt.navigation.compose)
-    implementation(libs.androidx.navigation.compose)
-    implementation(libs.kotlinx.serialization.json)
-    implementation(libs.jakewharton.timber)
+    implementation(libs.androidx.material3)
+    implementation(libs.androidx.material3.windowsizeclass)
 
     implementation(libs.androidx.multidex)
 
     implementation(libs.google.dagger.hilt.android)
-    ksp(libs.google.dagger.hilt.compiler)
-    ksp(libs.androidx.hilt.compiler)
+    kapt(libs.google.dagger.hilt.compiler)
+    kapt(libs.androidx.hilt.compiler)
+
+    implementation(libs.androidx.datastore.datastore)
+    implementation(libs.androidx.datastore.preferences)
+
+    implementation(libs.airbnb.lottie.compose)
+    implementation(libs.jakewharton.timber)
+    implementation(libs.squareup.wire.runtime)
+    implementation(libs.glide.compose)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
