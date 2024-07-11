@@ -22,16 +22,3 @@ dependencyResolutionManagement {
 
 rootProject.name = "Math Brainiac"
 include(":app")
-include(":feature")
-include(":core")
-include(":feature:home")
-include(":core:data")
-include(":core:model")
-include(":core:datastore")
-include(":core:ui")
-include(":core:common")
-include(":feature:leaderboard")
-include(":feature:setting")
-include(":feature:game_overview")
-include(":feature:game")
-include(":feature:game_result")
