@@ -11,6 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
@@ -21,6 +22,7 @@ import com.anafthdev.mathbrainiac.foundation.theme.MbTheme
 @Composable
 fun MbMathView(
     modifier: Modifier = Modifier,
+	textAlignment: Alignment.Horizontal = Alignment.CenterHorizontally,
     containerColor: Color = MbTheme.colorScheme.primaryContainer,
     state: MbMathState = rememberMbMathState()
 ) {
@@ -52,7 +54,7 @@ fun MbMathView(
 				// Load initial HTML
 				loadDataWithBaseURL(
 					"file:///android_asset/",
-					MbMathHelper.buildHtml(state.formula, state.textSize),
+					MbMathHelper.buildHtml(state.formula, state.textSize, textAlignment),
 					"text/html",
 					"UTF-8",
 					null
@@ -109,7 +111,7 @@ private class LatexRenderCompleteCallback(private val callback: () -> Unit) {
 
 private object MbMathHelper {
 
-	fun buildHtml(formula: String, textSize: String): String {
+	fun buildHtml(formula: String, textSize: String, textAlignment: Alignment.Horizontal): String {
 		return """
         <!DOCTYPE html>
         <html>
@@ -132,7 +134,7 @@ private object MbMathHelper {
                 }
                 .container {
                     display: flex;
-                    justify-content: center;
+                    justify-content: ${getCssAlignment(textAlignment)};
                     align-items: center;
                     width: 100%;
                     height: 100%;
@@ -140,7 +142,7 @@ private object MbMathHelper {
                     position: relative;
                 }
                 .formula {
-                    text-align: center;
+                    visibility: hidden; /* Start as hidden */
                 }
             </style>
         </head>
@@ -153,6 +155,7 @@ private object MbMathHelper {
                     var formulaElement = document.getElementById('formula');
                     formulaElement.innerHTML = ""; // Clear existing content
                     katex.render(newFormula, formulaElement);
+                    formulaElement.style.visibility = 'visible'; // Show after rendering
                     adjustFontSize();
                     MbMathView.onRenderComplete(); // Call the Kotlin function
                 }
@@ -175,5 +178,14 @@ private object MbMathHelper {
         </body>
         </html>
         """.trimIndent()
+	}
+
+	private fun getCssAlignment(alignment: Alignment.Horizontal): String {
+		return when (alignment) {
+			Alignment.Start -> "flex-start"
+			Alignment.CenterHorizontally -> "center"
+			Alignment.End -> "flex-end"
+			else -> "center"
+		}
 	}
 }

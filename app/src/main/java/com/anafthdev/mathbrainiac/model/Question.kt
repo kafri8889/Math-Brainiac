@@ -13,6 +13,12 @@ data class Question(
 	 */
 	val question: String,
 	/**
+	 * The answered question as LaTeX string. e.g:
+	 *
+	 * if the question is `1 + 1 = ?` and [correctAnswer] is `2`, then the answered question is `1 + 1 = 2`
+	 */
+	val answeredQuestion: String,
+	/**
 	 * The correct answer as LaTeX string
 	 */
 	val correctAnswer: String,

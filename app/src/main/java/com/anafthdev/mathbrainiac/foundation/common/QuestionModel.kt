@@ -14,9 +14,9 @@ interface QuestionModel {
 
 	abstract class Model {
 		/**
-		 * Converts the model to LaTeX string.
+		 * Converts the model to [ReplaceableLatex].
 		 */
-		abstract fun toLatex(): String
+		abstract fun toReplaceableLatex(): ReplaceableLatex
 
 		interface ID {
 			/**
@@ -49,17 +49,19 @@ object QuestionModels {
 			private val numerator: Int,
 			private val denominator: Int
 		): QuestionModel.Model() {
-			override fun toLatex(): String {
-				return LatexBuilder()
+			override fun toReplaceableLatex(): ReplaceableLatex {
+				return ReplaceableLatexBuilder()
 					.appendFraction(numerator, denominator)
 					.append(" => ")
-					.appendFraction("?", "?")
-					.toString()
+					.appendReplaceableFraction(REPLACEABLE_FRACTION_ID_ANSWER)
+					.build()
 			}
 
 			companion object: ID {
 				override val id: String
 					get() = this::class.java.name
+
+				const val REPLACEABLE_FRACTION_ID_ANSWER = "answer"
 			}
 		}
 	}

@@ -2,6 +2,7 @@ package com.anafthdev.mathbrainiac.feature.game.session
 
 import com.anafthdev.mathbrainiac.foundation.common.QuestionGenerator
 import com.anafthdev.mathbrainiac.model.AnswerRecord
+import com.anafthdev.mathbrainiac.model.Question
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -92,16 +93,19 @@ class GameSession(
 		gameSessionState.value.currentQuestion?.let { question ->
 			Timber.d("Is answer correct (questionId: ${question.id})? ${answer == question.correctAnswer}")
 
-			_answerRecords.add(
-				AnswerRecord(
-					id = Random.nextInt(),
-					questionId = question.id,
-					answer = answer,
-					timeLeft = gameSessionState.value.timeLeft
-				)
+			val answerRecord = AnswerRecord(
+				id = Random.nextInt(),
+				questionId = question.id,
+				answer = answer,
+				timeLeft = gameSessionState.value.timeLeft
 			)
 
-			nextQuestion()
+			if (!_answerRecords.any { it.questionId == answerRecord.questionId }) {
+				sessionListener?.onQuestionAnswered(question, answerRecord)
+				_answerRecords.add(answerRecord)
+
+				nextQuestion()
+			}
 		}
 	}
 
@@ -152,6 +156,11 @@ class GameSession(
 	}
 
 	interface SessionListener {
+
+		/**
+		 * Called when the current question is answered
+		 */
+		fun onQuestionAnswered(question: Question, answer: AnswerRecord)
 
 		/**
 		 * Called when the time changed

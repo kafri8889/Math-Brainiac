@@ -9,14 +9,14 @@ class QuestionGenerator {
 	 * @param amount The amount of questions to generate
 	 */
 	fun generate(
-        gameDifficulty: com.anafthdev.mathbrainiac.foundation.common.GameDifficulty,
-        gameCategory: com.anafthdev.mathbrainiac.foundation.common.GameCategory,
+        gameDifficulty: GameDifficulty,
+        gameCategory: GameCategory,
         amount: Int = 10
 	): List<Question> {
 		val questions = mutableListOf<Question>()
 
 		when (gameCategory) {
-			com.anafthdev.mathbrainiac.foundation.common.GameCategory.FractionSimplification -> {
+			GameCategory.FractionSimplification -> {
 				val generator = FractionSimplificationQuestionGenerator()
 
 				repeat(amount) {
@@ -28,12 +28,12 @@ class QuestionGenerator {
 					)
 				}
 			}
-			com.anafthdev.mathbrainiac.foundation.common.GameCategory.BalancedEquations -> {}
-			com.anafthdev.mathbrainiac.foundation.common.GameCategory.SequencePatterns -> {}
-			com.anafthdev.mathbrainiac.foundation.common.GameCategory.RapidCalculations -> {}
-			com.anafthdev.mathbrainiac.foundation.common.GameCategory.TrueOrFalse -> {}
-			com.anafthdev.mathbrainiac.foundation.common.GameCategory.Trigonometry -> {}
-			com.anafthdev.mathbrainiac.foundation.common.GameCategory.Random -> {}
+			GameCategory.BalancedEquations -> {}
+			GameCategory.SequencePatterns -> {}
+			GameCategory.RapidCalculations -> {}
+			GameCategory.TrueOrFalse -> {}
+			GameCategory.Trigonometry -> {}
+			GameCategory.Random -> {}
 		}
 
 		return questions
@@ -71,7 +71,7 @@ private class FractionSimplificationQuestionGenerator {
 
 	private fun generateNumeratorAndDenominator(
 		multiplier: Int,
-		gameDifficulty: com.anafthdev.mathbrainiac.foundation.common.GameDifficulty
+		gameDifficulty: GameDifficulty
 	): Fraction {
 		val (numerator: Int, denominator: Int) = QuestionRules
 			.FractionSimplificationRule
@@ -82,7 +82,7 @@ private class FractionSimplificationQuestionGenerator {
 	}
 
 	fun generateFractionSimplificationQuestion(
-        gameDifficulty: com.anafthdev.mathbrainiac.foundation.common.GameDifficulty,
+        gameDifficulty: GameDifficulty,
         id: Int = Random.nextInt()
 	): Question {
 		return when (val model = QuestionModels.FractionSimplificationModel.models.random()) {
@@ -117,10 +117,10 @@ private class FractionSimplificationQuestionGenerator {
 				}
 
 				// First fraction is the question and the simplifiedFraction is the correct answer
-				val questionLatex = QuestionModels.FractionSimplificationModel.ProperFractionModel(
+				val questionReplaceableLatex = QuestionModels.FractionSimplificationModel.ProperFractionModel(
 					numerator = fractions[0].numerator * multiplier,
 					denominator = fractions[0].denominator * multiplier
-				).toLatex()
+				).toReplaceableLatex()
 
 				val correctAnswer = LatexBuilder()
 					.appendFraction(simplifiedFractions[0].numerator, simplifiedFractions[0].denominator)
@@ -128,7 +128,12 @@ private class FractionSimplificationQuestionGenerator {
 
 				Question(
 					id = id,
-					question = questionLatex,
+					question = questionReplaceableLatex.latex,
+					answeredQuestion = questionReplaceableLatex.replaceFraction(
+						id = QuestionModels.FractionSimplificationModel.ProperFractionModel.REPLACEABLE_FRACTION_ID_ANSWER,
+						numerator = simplifiedFractions[0].numerator.toString(),
+						denominator = simplifiedFractions[0].denominator.toString()
+					),
 					correctAnswer = correctAnswer,
 					answers = simplifiedFractions
 						.map { it.toLatex() }

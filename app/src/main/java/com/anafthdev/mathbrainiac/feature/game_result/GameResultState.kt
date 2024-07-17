@@ -2,14 +2,18 @@ package com.anafthdev.mathbrainiac.feature.game_result
 
 import android.os.Parcelable
 import androidx.compose.runtime.Immutable
-import com.anafthdev.mathbrainiac.model.AnswerRecord
-import com.anafthdev.mathbrainiac.model.Question
+import com.anafthdev.mathbrainiac.foundation.common.GameCategory
+import com.anafthdev.mathbrainiac.foundation.common.GameDifficulty
 import kotlinx.parcelize.Parcelize
 
 @Immutable
 @Parcelize
 data class GameResultState(
-    val answerRecords: List<AnswerRecord> = emptyList(),
-    val questions: List<Question> = emptyList(),
-    val scores: Int = 0
+    val gameDifficulty: GameDifficulty = GameDifficulty.Easy,
+    val gameCategory: GameCategory = GameCategory.Random,
+    val correctAnswer: Int = 0,
+    val wrongAnswer: Int = 0,
+    val scores: Int = 0,
+    val coins: Int = 0,
+    val xp: Int = 0,
 ): Parcelable

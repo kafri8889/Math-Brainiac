@@ -1,9 +1,12 @@
 package com.anafthdev.mathbrainiac.feature.game_result
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,9 +18,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,19 +28,25 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.anafthdev.mathbrainiac.R
+import com.anafthdev.mathbrainiac.foundation.common.GameCategory
+import com.anafthdev.mathbrainiac.foundation.common.GameDifficulty
 import com.anafthdev.mathbrainiac.foundation.theme.MathBrainiacTheme
 import com.anafthdev.mathbrainiac.foundation.theme.MbTheme
 import com.anafthdev.mathbrainiac.foundation.uicomponent.MbButton
+import com.anafthdev.mathbrainiac.foundation.uicomponent.MbMathView
+import com.anafthdev.mathbrainiac.foundation.uicomponent.rememberMbMathState
 
 @Preview(showBackground = true)
 @Composable
@@ -53,17 +62,35 @@ fun GameResultScreenPreview() {
     }
 }
 
+@Preview
+@Composable
+private fun AnswerRecordItemPreview() {
+    MathBrainiacTheme {
+        AnswerResultItem(
+            correct = true,
+            answeredQuestion = "1 + 1 = 2",
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(8.dp)
+        )
+    }
+}
+
 @Composable
 fun GameResultScreen(
-    viewModel: GameResultViewModel
+    viewModel: GameResultViewModel,
+    onPlayAgainClick: (GameCategory, GameDifficulty) -> Unit,
+    onHomeClick: () -> Unit
 ) {
 
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     GameResultScreenContent(
         state = state,
-        onPlayAgainClick = {},
-        onHomeClick = {},
+        onHomeClick = onHomeClick,
+        onPlayAgainClick = {
+            onPlayAgainClick(state.gameCategory, state.gameDifficulty)
+        },
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
@@ -78,6 +105,10 @@ private fun GameResultScreenContent(
     onPlayAgainClick: () -> Unit,
     onHomeClick: () -> Unit
 ) {
+
+//    var isAnswerRecordExpanded by rememberSaveable {
+//        mutableStateOf(false)
+//    }
 
     LazyColumn(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -130,7 +161,7 @@ private fun GameResultScreenContent(
                 Spacer(modifier = Modifier.width(8.dp))
 
                 Text(
-                    text = "+9",
+                    text = "+${state.coins}",
                     style = MaterialTheme.typography.bodyMedium.copy(
                         fontWeight = FontWeight.Medium
                     )
@@ -146,7 +177,7 @@ private fun GameResultScreenContent(
                 Spacer(modifier = Modifier.width(8.dp))
 
                 Text(
-                    text = "+150 XP",
+                    text = "+${state.xp} XP",
                     style = MaterialTheme.typography.bodyMedium.copy(
                         fontWeight = FontWeight.Medium
                     )
@@ -162,6 +193,7 @@ private fun GameResultScreenContent(
                     .clip(RoundedCornerShape(16.dp))
                     .background(MbTheme.colorScheme.primaryContainer)
                     .border(1.dp, MbTheme.colorScheme.secondary, RoundedCornerShape(16.dp))
+                    .animateContentSize()
             ) {
                 Spacer(modifier = Modifier.height(8.dp))
 
@@ -179,7 +211,7 @@ private fun GameResultScreenContent(
                     )
 
                     Text(
-                        text = "9",
+                        text = state.correctAnswer.toString(),
                         style = MaterialTheme.typography.bodyMedium.copy(
                             fontWeight = FontWeight.Medium
                         )
@@ -200,27 +232,45 @@ private fun GameResultScreenContent(
                     )
 
                     Text(
-                        text = "1",
+                        text = "${state.wrongAnswer}",
                         style = MaterialTheme.typography.bodyMedium.copy(
                             fontWeight = FontWeight.Medium
                         )
                     )
                 }
 
-                HorizontalDivider(
-                    color = MbTheme.colorScheme.secondary
-                )
+//                HorizontalDivider(
+//                    color = MbTheme.colorScheme.secondary
+//                )
+//
+//                if (isAnswerRecordExpanded) {
+//                    for (i in state.questions.indices) {
+//                        key(state.questions[i].id) {
+//                            AnswerResultItem(
+//                                answeredQuestion = "",
+//                                modifier = Modifier
+//                                    .padding(horizontal = 8.dp)
+//                                    .fillMaxWidth()
+//                                    .align(Alignment.CenterHorizontally)
+//                            )
+//                        }
+//                    }
+//                }
+//
+//                IconButton(
+//                    onClick = {
+//                        isAnswerRecordExpanded = !isAnswerRecordExpanded
+//                    },
+//                    modifier = Modifier
+//                        .align(Alignment.CenterHorizontally)
+//                ) {
+//                    Icon(
+//                        painter = painterResource(id = R.drawable.ic_arrow_down),
+//                        contentDescription = null
+//                    )
+//                }
 
-                IconButton(
-                    onClick = { /*TODO*/ },
-                    modifier = Modifier
-                        .align(Alignment.CenterHorizontally)
-                ) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_arrow_down),
-                        contentDescription = null
-                    )
-                }
+                Spacer(modifier = Modifier.height(8.dp))
             }
         }
 
@@ -267,6 +317,83 @@ private fun GameResultScreenContent(
                 }
             }
         }
+
+        item {
+            Spacer(modifier = Modifier.height(24.dp))
+        }
     }
 
+}
+
+@Composable
+private fun AnswerResultItem(
+    correct: Boolean,
+    answeredQuestion: String,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier,
+        border = BorderStroke(
+            width = 1.dp,
+            color = MbTheme.colorScheme.secondary
+        ),
+        colors = CardDefaults.cardColors(
+            containerColor = MbTheme.colorScheme.primary
+        )
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .padding(8.dp)
+        ) {
+            MbMathView(
+                state = rememberMbMathState(answeredQuestion),
+                textAlignment = Alignment.Start,
+                containerColor = MbTheme.colorScheme.primary,
+                modifier = Modifier
+                    .height(48.dp)
+                    .weight(1f)
+            )
+
+            AnswerCheckbox(
+                checked = correct
+            )
+        }
+    }
+
+}
+
+@Composable
+fun AnswerCheckbox(
+    checked: Boolean,
+    modifier: Modifier = Modifier,
+    shape: Shape = RoundedCornerShape(8.dp),
+    iconSize: Dp = 24.dp
+) {
+
+    val color = if (checked) MbTheme.colorScheme.green else MbTheme.colorScheme.red
+
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .clip(shape)
+            .background(MaterialTheme.colorScheme.background)
+            .border(
+                width = 1.dp,
+                color = color,
+                shape = shape
+            )
+    ) {
+        Icon(
+            painter = painterResource(
+                id = if (checked) R.drawable.ic_check else R.drawable.ic_close
+            ),
+            contentDescription = null,
+            tint = color,
+            modifier = Modifier
+                .padding(4.dp)
+                .size(iconSize)
+        )
+    }
 }

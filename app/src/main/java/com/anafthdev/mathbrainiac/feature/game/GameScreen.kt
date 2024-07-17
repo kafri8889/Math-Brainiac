@@ -52,18 +52,18 @@ import com.anafthdev.mathbrainiac.R
 import com.anafthdev.mathbrainiac.data.GamePad
 import com.anafthdev.mathbrainiac.data.LocalQuestionDataProvider
 import com.anafthdev.mathbrainiac.feature.game.session.GameSessionState
+import com.anafthdev.mathbrainiac.foundation.common.GameCategory
+import com.anafthdev.mathbrainiac.foundation.common.GameDifficulty
 import com.anafthdev.mathbrainiac.foundation.extension.asSp
 import com.anafthdev.mathbrainiac.foundation.theme.MathBrainiacTheme
 import com.anafthdev.mathbrainiac.foundation.theme.MbTheme
+import com.anafthdev.mathbrainiac.foundation.uicomponent.MathView
 import com.anafthdev.mathbrainiac.foundation.uicomponent.MbButton3D
 import com.anafthdev.mathbrainiac.foundation.uicomponent.MbIconButton
-import com.anafthdev.mathbrainiac.foundation.uicomponent.MbMathView
 import com.anafthdev.mathbrainiac.foundation.uicomponent.MbProgressBar
 import com.anafthdev.mathbrainiac.foundation.uicomponent.MbTopAppBar
 import com.anafthdev.mathbrainiac.foundation.uicomponent.MultipleChoicePad
 import com.anafthdev.mathbrainiac.foundation.uicomponent.TrueOrFalsePad
-import com.anafthdev.mathbrainiac.foundation.uicomponent.rememberMbMathState
-import com.anafthdev.mathbrainiac.model.AnswerRecord
 import com.anafthdev.mathbrainiac.model.Question
 import kotlinx.coroutines.launch
 
@@ -93,7 +93,14 @@ fun GameScreen(
 	viewModel: GameViewModel,
 	modifier: Modifier = Modifier,
 	onNavigationIconClicked: () -> Unit,
-	onGameFinished: (com.anafthdev.mathbrainiac.foundation.common.GameCategory, com.anafthdev.mathbrainiac.foundation.common.GameDifficulty, List<Question>, List<AnswerRecord>) -> Unit
+	onGameFinished: (
+		gameDifficulty: GameDifficulty,
+		gameCategory: GameCategory,
+		questionCount: Int,
+		correctAnswer: Int,
+		score: Int,
+		xp: Int
+	) -> Unit
 ) {
 
 	val state by viewModel.state.collectAsStateWithLifecycle()
@@ -149,7 +156,14 @@ fun GameScreen(
 	LaunchedEffect(Unit) {
 		viewModel.event.collect { event ->
 			if (event is GameEvent.GameFinished) {
-				onGameFinished(state.gameCategory, state.gameDifficulty, event.questions, event.answerRecords)
+				onGameFinished(
+					state.gameDifficulty,
+					state.gameCategory,
+					gameSessionState.questions.size,
+					state.correctAnswerCount,
+					state.score,
+					state.xp
+				)
 			}
 		}
 	}
@@ -437,24 +451,5 @@ private fun QuestionBar(
 			.clip(RoundedCornerShape(16.dp))
 			.background(MbTheme.colorScheme.primaryContainer)
 			.padding(16.dp)
-	)
-}
-
-@Composable
-private fun MathView(
-	formula: String,
-	modifier: Modifier = Modifier
-) {
-	val mathState = rememberMbMathState(
-		initialFormula = formula
-	)
-
-	LaunchedEffect(formula) {
-		mathState.updateFormula(formula)
-	}
-
-	MbMathView(
-		state = mathState,
-		modifier = modifier
 	)
 }

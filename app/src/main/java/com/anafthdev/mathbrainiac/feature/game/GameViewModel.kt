@@ -7,6 +7,8 @@ import com.anafthdev.mathbrainiac.feature.game.session.GameSession
 import com.anafthdev.mathbrainiac.foundation.base.BaseViewModel
 import com.anafthdev.mathbrainiac.foundation.common.GameCategory
 import com.anafthdev.mathbrainiac.foundation.common.GameDifficulty
+import com.anafthdev.mathbrainiac.model.AnswerRecord
+import com.anafthdev.mathbrainiac.model.Question
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
@@ -86,6 +88,21 @@ class GameViewModel @Inject constructor(
 		gameSession.setSessionListener(
 			object : GameSession.SessionListener {
 				override fun onTimeChanged(timeLeft: Duration) {}
+
+				override fun onQuestionAnswered(question: Question, answer: AnswerRecord) {
+					updateState {
+						copy(
+							correctAnswerCount = correctAnswerCount + if (answer.answer == question.correctAnswer) 1 else 0,
+							score = score + if (answer.answer == question.correctAnswer) {
+								((gameDifficulty.baseXp + (answer.timeLeft * 10)) * gameDifficulty.scoreMultiplier).toInt()
+							} else 0,
+							xp = xp + if (answer.answer == question.correctAnswer) {
+								gameDifficulty.baseXp + (answer.timeLeft * gameDifficulty.xpMultiplier)
+							} else 0
+						)
+					}
+				}
+
 				override fun onTimeFinished() {
 					recordAnswer("")
 				}

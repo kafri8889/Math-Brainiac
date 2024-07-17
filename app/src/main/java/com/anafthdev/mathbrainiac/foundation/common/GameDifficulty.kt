@@ -21,6 +21,20 @@ enum class GameDifficulty {
 			Hard -> 3
 		}
 
+	val scoreMultiplier: Float
+		get() = when (this) {
+			Easy -> 1f
+			Medium -> 1.5f
+			Hard -> 2f
+		}
+
+	val baseXp: Int
+		get() = when (this) {
+			Easy -> 10
+			Medium -> 25
+			Hard -> 50
+		}
+
 	/**
 	 * Time per question in seconds
 	 */

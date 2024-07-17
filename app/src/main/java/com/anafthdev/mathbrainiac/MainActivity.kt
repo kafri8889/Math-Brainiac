@@ -54,8 +54,6 @@ import com.anafthdev.mathbrainiac.foundation.common.GameDifficulty
 import com.anafthdev.mathbrainiac.foundation.theme.MathBrainiacTheme
 import com.anafthdev.mathbrainiac.foundation.theme.MbTheme
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 import timber.log.Timber
 import kotlin.reflect.typeOf
 
@@ -232,15 +230,19 @@ private fun MathBrainiac() {
                     onNavigationIconClicked = {
                         navController.popBackStack<Destination.Home>(false)
                     },
-                    onGameFinished = { gameCategory, gameDifficulty, questions, answerRecords ->
+                    onGameFinished = { gameDifficulty, gameCategory, questionCount, correctAnswerCount, score, xp ->
                         navController.navigate(
                             Destination.GameResult(
                                 gameCategory = gameCategory,
                                 gameDifficulty = gameDifficulty,
-                                questions = Json.encodeToString(questions),
-                                answerRecords = Json.encodeToString(answerRecords)
+                                correctAnswerCount = correctAnswerCount,
+                                questionCount = questionCount,
+                                score = score,
+                                xp = xp
                             )
-                        )
+                        ) {
+                            popUpTo(Destination.Home)
+                        }
                     }
                 )
             }
@@ -252,7 +254,20 @@ private fun MathBrainiac() {
                 )
             ) { backEntry ->
                 GameResultScreen(
-                    viewModel = hiltViewModel<GameResultViewModel>(backEntry)
+                    viewModel = hiltViewModel<GameResultViewModel>(backEntry),
+                    onPlayAgainClick = { category, difficulty ->
+                        navController.navigate(
+                            route = Destination.Game(
+                                gameCategory = category,
+                                gameDifficulty = difficulty
+                            )
+                        ) {
+                            popUpTo(Destination.Home)
+                        }
+                    },
+                    onHomeClick = {
+                        navController.popBackStack<Destination.Home>(false)
+                    }
                 )
             }
         }

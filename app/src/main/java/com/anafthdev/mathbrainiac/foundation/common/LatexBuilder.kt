@@ -1,27 +1,26 @@
 package com.anafthdev.mathbrainiac.foundation.common
 
-class LatexBuilder {
+open class LatexBuilder {
 
 	private val stringBuilder = StringBuilder()
 
-	fun append(s: String): LatexBuilder {
+	open fun append(s: String): LatexBuilder {
 		stringBuilder.append(s)
 		return this
 	}
 
-	fun append(s: Int): LatexBuilder {
+	open fun append(s: Int): LatexBuilder {
 		stringBuilder.append(s)
 		return this
 	}
 
-	fun appendFraction(numerator: String, denominator: String): LatexBuilder {
+	open fun appendFraction(numerator: String, denominator: String): LatexBuilder {
 		stringBuilder.append("\\frac{$numerator}{$denominator}")
 		return this
 	}
 
-	fun appendFraction(numerator: Int, denominator: Int): LatexBuilder {
-		stringBuilder.append("\\frac{$numerator}{$denominator}")
-		return this
+	open fun appendFraction(numerator: Int, denominator: Int): LatexBuilder {
+		return appendFraction(numerator.toString(), denominator.toString())
 	}
 
 	override fun toString(): String {
