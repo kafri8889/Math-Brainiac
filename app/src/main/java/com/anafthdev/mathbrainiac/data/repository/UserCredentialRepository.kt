@@ -7,8 +7,8 @@ interface UserCredentialRepository {
 
     val userCredential: Flow<UserCredential>
 
-    suspend fun setUsername(username: String)
+    suspend fun setUsername(username: (UserCredential) -> String)
 
-    suspend fun setProfileUrl(url: String)
+    suspend fun setProfileUrl(url: (UserCredential) -> String)
 
 }

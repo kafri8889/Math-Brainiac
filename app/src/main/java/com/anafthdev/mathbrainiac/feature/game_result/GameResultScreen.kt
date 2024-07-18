@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -35,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
@@ -85,16 +87,33 @@ fun GameResultScreen(
 
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    GameResultScreenContent(
-        state = state,
-        onHomeClick = onHomeClick,
-        onPlayAgainClick = {
-            onPlayAgainClick(state.gameCategory, state.gameDifficulty)
-        },
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-    )
+    Box {
+        GameResultScreenContent(
+            state = state,
+            onHomeClick = onHomeClick,
+            onPlayAgainClick = {
+                onPlayAgainClick(state.gameCategory, state.gameDifficulty)
+            },
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
+        )
+
+        if (state.isNewHighScore) {
+            val composition by rememberLottieComposition(
+                LottieCompositionSpec.Asset("lottie/confetti.json")
+            )
+
+            LottieAnimation(
+                composition = composition,
+                speed = 0.6f,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(1f)
+                    .zIndex(1f)
+            )
+        }
+    }
 
 }
 
@@ -121,11 +140,16 @@ private fun GameResultScreenContent(
         }
 
         item {
-            val composition by rememberLottieComposition(LottieCompositionSpec.Asset("cup_animated.json"))
+            val composition by rememberLottieComposition(
+                LottieCompositionSpec.Asset(
+                    if (state.isNewHighScore) "lottie/cup_2_animated.json" else "lottie/cup_animated.json"
+                )
+            )
 
             LottieAnimation(
                 composition = composition,
                 speed = 0.6f,
+                iterations = if (state.isNewHighScore) Int.MAX_VALUE else 1,
                 modifier = Modifier
                     .size(128.dp)
             )
@@ -133,7 +157,10 @@ private fun GameResultScreenContent(
 
         item {
             Text(
-                text = stringResource(id = R.string.scores),
+                text = stringResource(
+                    id = if (state.isNewHighScore) R.string.new_high_score
+                    else R.string.scores
+                ),
                 style = MaterialTheme.typography.titleLarge.copy(
                     fontWeight = FontWeight.Bold
                 )

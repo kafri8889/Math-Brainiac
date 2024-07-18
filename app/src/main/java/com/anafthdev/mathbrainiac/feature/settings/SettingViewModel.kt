@@ -28,25 +28,25 @@ class SettingViewModel @Inject constructor(
 
 	fun setSoundEnabled(enabled: Boolean) {
 		viewModelScope.launch {
-			settingPreferenceRepository.setSoundEnabled(enabled)
+			settingPreferenceRepository.setSoundEnabled { enabled }
 		}
 	}
 
 	fun setVibrationEnabled(enabled: Boolean) {
 		viewModelScope.launch {
-			settingPreferenceRepository.setVibrationEnabled(enabled)
+			settingPreferenceRepository.setVibrationEnabled { enabled }
 		}
 	}
 
 	fun setUseSystemFontEnabled(enabled: Boolean) {
 		viewModelScope.launch {
-			settingPreferenceRepository.setUseSystemFontEnabled(enabled)
+			settingPreferenceRepository.setUseSystemFontEnabled { enabled }
 		}
 	}
 
 	fun setGameInputMethod(inputMethod: com.anafthdev.mathbrainiac.foundation.common.GameInputMethod) {
 		viewModelScope.launch {
-			settingPreferenceRepository.setGameInputMethod(inputMethod)
+			settingPreferenceRepository.setGameInputMethod { inputMethod }
 		}
 	}
 

@@ -1,6 +1,7 @@
 package com.anafthdev.mathbrainiac.data.repository.impl
 
 import com.anafthdev.mathbrainiac.data.datastore.MbPreferenceDataSource
+import com.anafthdev.mathbrainiac.data.datastore.ProtoUserPreference
 import com.anafthdev.mathbrainiac.data.repository.UserPreferenceRepository
 import com.anafthdev.mathbrainiac.model.UserPreference
 import kotlinx.coroutines.flow.Flow
@@ -18,11 +19,16 @@ class UserPreferenceRepositoryImpl @Inject constructor(
             UserPreference(it.xp, it.coins)
         }
 
-    override suspend fun setXp(xp: Long) {
-        mbPreferenceDataSource.setXp(xp)
+    override suspend fun setXp(xp: (UserPreference) -> Long) {
+        mbPreferenceDataSource.setXp { xp(it.toUserPreference()) }
     }
 
-    override suspend fun setCoins(coins: Int) {
-        mbPreferenceDataSource.setCoins(coins)
+    override suspend fun setCoins(coins: (UserPreference) -> Int) {
+        mbPreferenceDataSource.setCoins { coins(it.toUserPreference()) }
     }
 }
+
+private fun ProtoUserPreference.toUserPreference() = UserPreference(
+    xp = xp,
+    coins = coins
+)

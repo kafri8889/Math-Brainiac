@@ -230,12 +230,13 @@ private fun MathBrainiac() {
                     onNavigationIconClicked = {
                         navController.popBackStack<Destination.Home>(false)
                     },
-                    onGameFinished = { gameDifficulty, gameCategory, questionCount, correctAnswerCount, score, xp ->
+                    onGameFinished = { gameDifficulty, gameCategory, isNewHighScore, questionCount, correctAnswerCount, score, xp ->
                         navController.navigate(
                             Destination.GameResult(
                                 gameCategory = gameCategory,
                                 gameDifficulty = gameDifficulty,
                                 correctAnswerCount = correctAnswerCount,
+                                isNewHighScore = isNewHighScore,
                                 questionCount = questionCount,
                                 score = score,
                                 xp = xp

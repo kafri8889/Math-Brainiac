@@ -96,6 +96,7 @@ fun GameScreen(
 	onGameFinished: (
 		gameDifficulty: GameDifficulty,
 		gameCategory: GameCategory,
+		isNewHighScore: Boolean,
 		questionCount: Int,
 		correctAnswer: Int,
 		score: Int,
@@ -159,6 +160,7 @@ fun GameScreen(
 				onGameFinished(
 					state.gameDifficulty,
 					state.gameCategory,
+					event.isNewHighScore,
 					gameSessionState.questions.size,
 					state.correctAnswerCount,
 					state.score,

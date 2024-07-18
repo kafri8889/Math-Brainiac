@@ -7,7 +7,8 @@ interface UserPreferenceRepository {
 
     val userPreference: Flow<UserPreference>
 
-    suspend fun setXp(xp: Long)
-    suspend fun setCoins(coins: Int)
+    suspend fun setXp(xp: (UserPreference) -> Long)
+
+    suspend fun setCoins(coins: (UserPreference) -> Int)
 
 }

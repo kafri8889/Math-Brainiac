@@ -40,6 +40,7 @@ sealed class Destination {
     data class GameResult(
         val gameCategory: GameCategory,
         val gameDifficulty: GameDifficulty,
+        val isNewHighScore: Boolean,
         val questionCount: Int,
         val correctAnswerCount: Int,
         val score: Int,

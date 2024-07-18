@@ -11,6 +11,7 @@ import kotlinx.parcelize.Parcelize
 data class GameResultState(
     val gameDifficulty: GameDifficulty = GameDifficulty.Easy,
     val gameCategory: GameCategory = GameCategory.Random,
+    val isNewHighScore: Boolean = false,
     val correctAnswer: Int = 0,
     val wrongAnswer: Int = 0,
     val scores: Int = 0,

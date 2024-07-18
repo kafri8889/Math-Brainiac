@@ -7,14 +7,16 @@ interface HighScoreRepository {
 
 	val highScore: Flow<HighScore>
 
-	suspend fun setFractionSimplificationHighScore(score: Int)
+	suspend fun setFractionSimplificationHighScore(score: (HighScore) -> Int)
 
-	suspend fun setBalancedEquationsHighScore(score: Int)
+	suspend fun setBalancedEquationsHighScore(score: (HighScore) -> Int)
 
-	suspend fun setSequencePatternsHighScore(score: Int)
+	suspend fun setSequencePatternsHighScore(score: (HighScore) -> Int)
 
-	suspend fun setRapidCalculationsHighScore(score: Int)
+	suspend fun setRapidCalculationsHighScore(score: (HighScore) -> Int)
 
-	suspend fun setTrigonometryHighScore(score: Int)
+	suspend fun setTrigonometryHighScore(score: (HighScore) -> Int)
+
+	suspend fun setTrueOrFalseHighScore(score: (HighScore) -> Int)
 
 }

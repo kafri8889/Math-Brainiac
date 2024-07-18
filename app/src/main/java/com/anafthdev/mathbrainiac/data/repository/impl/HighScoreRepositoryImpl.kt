@@ -1,6 +1,7 @@
 package com.anafthdev.mathbrainiac.data.repository.impl
 
 import com.anafthdev.mathbrainiac.data.datastore.MbPreferenceDataSource
+import com.anafthdev.mathbrainiac.data.datastore.ProtoHighScore
 import com.anafthdev.mathbrainiac.data.repository.HighScoreRepository
 import com.anafthdev.mathbrainiac.model.HighScore
 import kotlinx.coroutines.flow.Flow
@@ -18,27 +19,41 @@ class HighScoreRepositoryImpl @Inject constructor(
 				balancedEquations = it.balancedEquations,
 				sequencePatterns = it.sequencePatterns,
 				rapidCalculations = it.rapidCalculations,
-				trigonometry = it.trigonometry
+				trigonometry = it.trigonometry,
+				trueOrFalse = it.trueOrFalse
 			)
 		}
 
-	override suspend fun setFractionSimplificationHighScore(score: Int) {
-		mbPreferenceDataSource.setFractionSimplificationHighScore(score)
+	override suspend fun setFractionSimplificationHighScore(score: (HighScore) -> Int) {
+		mbPreferenceDataSource.setFractionSimplificationHighScore { score(it.toHighScore()) }
 	}
 
-	override suspend fun setBalancedEquationsHighScore(score: Int) {
-		mbPreferenceDataSource.setBalancedEquationsHighScore(score)
+	override suspend fun setBalancedEquationsHighScore(score: (HighScore) -> Int) {
+		mbPreferenceDataSource.setBalancedEquationsHighScore { score(it.toHighScore()) }
 	}
 
-	override suspend fun setSequencePatternsHighScore(score: Int) {
-		mbPreferenceDataSource.setSequencePatternsHighScore(score)
+	override suspend fun setSequencePatternsHighScore(score: (HighScore) -> Int) {
+		mbPreferenceDataSource.setSequencePatternsHighScore { score(it.toHighScore()) }
 	}
 
-	override suspend fun setRapidCalculationsHighScore(score: Int) {
-		mbPreferenceDataSource.setRapidCalculationsHighScore(score)
+	override suspend fun setRapidCalculationsHighScore(score: (HighScore) -> Int) {
+		mbPreferenceDataSource.setRapidCalculationsHighScore { score(it.toHighScore()) }
 	}
 
-	override suspend fun setTrigonometryHighScore(score: Int) {
-		mbPreferenceDataSource.setTrigonometryHighScore(score)
+	override suspend fun setTrigonometryHighScore(score: (HighScore) -> Int) {
+		mbPreferenceDataSource.setTrigonometryHighScore { score(it.toHighScore()) }
+	}
+
+	override suspend fun setTrueOrFalseHighScore(score: (HighScore) -> Int) {
+		mbPreferenceDataSource.setTrueOrFalseHighScore { score(it.toHighScore()) }
 	}
 }
+
+private fun ProtoHighScore.toHighScore() = HighScore(
+	fractionSimplification = fractionSimplification,
+	balancedEquations = balancedEquations,
+	sequencePatterns = sequencePatterns,
+	rapidCalculations = rapidCalculations,
+	trigonometry = trigonometry,
+	trueOrFalse = trueOrFalse
+)

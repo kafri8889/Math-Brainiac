@@ -1,6 +1,7 @@
 package com.anafthdev.mathbrainiac.data.repository.impl
 
 import com.anafthdev.mathbrainiac.data.datastore.MbPreferenceDataSource
+import com.anafthdev.mathbrainiac.data.datastore.ProtoSettingPreference
 import com.anafthdev.mathbrainiac.data.repository.SettingPreferenceRepository
 import com.anafthdev.mathbrainiac.foundation.common.GameInputMethod
 import com.anafthdev.mathbrainiac.model.SettingPreference
@@ -17,19 +18,28 @@ class SettingPreferenceRepositoryImpl @Inject constructor(
 			SettingPreference(it.soundEnabled, it.vibrationEnabled, it.useSystemFontEnabled, GameInputMethod.entries[it.gameInputMethod])
 		}
 
-	override suspend fun setSoundEnabled(enabled: Boolean) {
-		mbPreferenceDataSource.setSoundEnabled(enabled)
+	override suspend fun setSoundEnabled(enabled: (SettingPreference) -> Boolean) {
+		mbPreferenceDataSource.setSoundEnabled { enabled(it.toSettingPreference()) }
 	}
 
-	override suspend fun setVibrationEnabled(enabled: Boolean) {
-		mbPreferenceDataSource.setVibrationEnabled(enabled)
+	override suspend fun setVibrationEnabled(enabled: (SettingPreference) -> Boolean) {
+		mbPreferenceDataSource.setVibrationEnabled { enabled(it.toSettingPreference()) }
 	}
 
-	override suspend fun setUseSystemFontEnabled(enabled: Boolean) {
-		mbPreferenceDataSource.setUseSystemFontEnabled(enabled)
+	override suspend fun setUseSystemFontEnabled(enabled: (SettingPreference) -> Boolean) {
+		mbPreferenceDataSource.setUseSystemFontEnabled { enabled(it.toSettingPreference()) }
 	}
 
-	override suspend fun setGameInputMethod(inputMethod: com.anafthdev.mathbrainiac.foundation.common.GameInputMethod) {
-		mbPreferenceDataSource.setGameInputMethod(inputMethod)
+	override suspend fun setGameInputMethod(inputMethod: (SettingPreference) -> GameInputMethod) {
+		mbPreferenceDataSource.setGameInputMethod { inputMethod(it.toSettingPreference()) }
 	}
+}
+
+private fun ProtoSettingPreference.toSettingPreference(): SettingPreference {
+	return SettingPreference(
+		soundEnabled = soundEnabled,
+		vibrationEnabled = vibrationEnabled,
+		useSystemFontEnabled = useSystemFontEnabled,
+		gameInputMethod = GameInputMethod.entries[gameInputMethod]
+	)
 }

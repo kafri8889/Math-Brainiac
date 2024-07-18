@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.core.DataStoreFactory
 import androidx.datastore.dataStoreFile
 import com.anafthdev.mathbrainiac.data.datastore.HighScoreSerializer
+import com.anafthdev.mathbrainiac.data.datastore.MbPreferenceDataSource
 import com.anafthdev.mathbrainiac.data.datastore.ProtoHighScore
 import com.anafthdev.mathbrainiac.data.datastore.ProtoSettingPreference
 import com.anafthdev.mathbrainiac.data.datastore.ProtoUserCredential
@@ -61,6 +62,20 @@ class DatastoreModule {
         serializer = HighScoreSerializer,
         corruptionHandler = HighScoreSerializer.corruptionHandler,
         produceFile = { context.dataStoreFile("high_score.pb") }
+    )
+
+    @Provides
+    @Singleton
+    fun provideMbPreferenceDataSource(
+        userPreferenceDataStore: DataStore<ProtoUserPreference>,
+        userCredentialDataStore: DataStore<ProtoUserCredential>,
+        settingPreferenceDataStore: DataStore<ProtoSettingPreference>,
+        highScoreDataStore: DataStore<ProtoHighScore>
+    ): MbPreferenceDataSource = MbPreferenceDataSource(
+        userPreferenceDataStore,
+        userCredentialDataStore,
+        settingPreferenceDataStore,
+        highScoreDataStore
     )
 
 }

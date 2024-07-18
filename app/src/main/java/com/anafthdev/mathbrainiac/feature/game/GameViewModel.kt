@@ -3,6 +3,7 @@ package com.anafthdev.mathbrainiac.feature.game
 import android.os.CountDownTimer
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import com.anafthdev.mathbrainiac.data.datastore.MbPreferenceDataSource
 import com.anafthdev.mathbrainiac.feature.game.session.GameSession
 import com.anafthdev.mathbrainiac.foundation.base.BaseViewModel
 import com.anafthdev.mathbrainiac.foundation.common.GameCategory
@@ -15,10 +16,12 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
+import kotlin.math.max
 import kotlin.time.Duration
 
 @HiltViewModel
 class GameViewModel @Inject constructor(
+	private val mbPreferenceDataSource: MbPreferenceDataSource,
 	savedStateHandle: SavedStateHandle
 ): BaseViewModel<GameState>(
 	savedStateHandle = savedStateHandle,
@@ -112,7 +115,43 @@ class GameViewModel @Inject constructor(
 					Timber.d("${gameSession.answerRecords}")
 
 					viewModelScope.launch {
-						sendEvent(GameEvent.GameFinished(gameSessionState.value.questions, gameSession.answerRecords))
+						var isNewHighScore = false
+
+						// Save XP, Coin and Score
+						mbPreferenceDataSource.run {
+							setCoins { it.coins + state.value.correctAnswerCount }
+							setXp { it.xp + state.value.xp }
+
+							when (state.value.gameCategory) {
+								GameCategory.FractionSimplification -> setFractionSimplificationHighScore {
+									isNewHighScore = state.value.score > it.fractionSimplification
+									max(it.fractionSimplification, state.value.score)
+								}
+								GameCategory.BalancedEquations -> setBalancedEquationsHighScore {
+									isNewHighScore = state.value.score > it.balancedEquations
+									max(it.balancedEquations, state.value.score)
+								}
+								GameCategory.SequencePatterns -> setSequencePatternsHighScore {
+									isNewHighScore = state.value.score > it.sequencePatterns
+									max(it.sequencePatterns, state.value.score)
+								}
+								GameCategory.RapidCalculations -> setRapidCalculationsHighScore {
+									isNewHighScore = state.value.score > it.rapidCalculations
+									max(it.rapidCalculations, state.value.score)
+								}
+								GameCategory.TrueOrFalse -> setTrueOrFalseHighScore {
+									isNewHighScore = state.value.score > it.trueOrFalse
+									max(it.trueOrFalse, state.value.score)
+								}
+								GameCategory.Trigonometry -> setTrigonometryHighScore {
+									isNewHighScore = state.value.score > it.trigonometry
+									max(it.trigonometry, state.value.score)
+								}
+								else -> {}
+							}
+						}
+
+						sendEvent(GameEvent.GameFinished(isNewHighScore))
 					}
 				}
 			}
