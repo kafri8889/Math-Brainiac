@@ -3,6 +3,7 @@ package com.anafthdev.mathbrainiac.foundation.uicomponent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -24,19 +25,20 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
 import com.anafthdev.mathbrainiac.R
+import com.anafthdev.mathbrainiac.foundation.common.GameCategory
 import com.anafthdev.mathbrainiac.foundation.extension.asSp
 import com.anafthdev.mathbrainiac.foundation.theme.MathBrainiacTheme
 import com.anafthdev.mathbrainiac.foundation.theme.MbTheme
 
-private class GameCategoryPreviewParameterProvider : PreviewParameterProvider<com.anafthdev.mathbrainiac.foundation.common.GameCategory> {
-    override val values: Sequence<com.anafthdev.mathbrainiac.foundation.common.GameCategory>
-        get() = com.anafthdev.mathbrainiac.foundation.common.GameCategory.entries.asSequence()
+private class GameCategoryPreviewParameterProvider : PreviewParameterProvider<GameCategory> {
+    override val values: Sequence<GameCategory>
+        get() = GameCategory.entries.asSequence()
 }
 
 @Preview(showSystemUi = false, device = "spec:width=360dp,height=158dp,dpi=440,orientation=landscape")
 @Composable
 private fun GameCategoryItemPreview(
-    @PreviewParameter(GameCategoryPreviewParameterProvider::class) category: com.anafthdev.mathbrainiac.foundation.common.GameCategory
+    @PreviewParameter(GameCategoryPreviewParameterProvider::class) category: GameCategory
 ) {
     MathBrainiacTheme {
         GameCategoryItem(
@@ -50,13 +52,11 @@ private fun GameCategoryItemPreview(
 
 @Composable
 fun GameCategoryItem(
-    category: com.anafthdev.mathbrainiac.foundation.common.GameCategory,
+    category: GameCategory,
     modifier: Modifier = Modifier,
-    titleMinLine: Int = 2,
-    shortDescMinLine: Int = 3,
     onClick: () -> Unit
 ) {
-    
+
     MbButton3D(
         onClick = onClick,
         modifier = modifier
@@ -65,13 +65,14 @@ fun GameCategoryItem(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier
-                .fillMaxWidth()
                 .padding(16.dp)
+                .fillMaxWidth()
+                .height(IntrinsicSize.Max)
         ) {
             when (category) {
-                com.anafthdev.mathbrainiac.foundation.common.GameCategory.BalancedEquations -> TextGameCategoryIcon(text = "2 + x = 8 - x")
-                com.anafthdev.mathbrainiac.foundation.common.GameCategory.SequencePatterns -> TextGameCategoryIcon(text = "2, 4, 8, 6, x")
-                com.anafthdev.mathbrainiac.foundation.common.GameCategory.TrueOrFalse -> Row(
+                GameCategory.BalancedEquations -> TextGameCategoryIcon(text = "2 + x = 8 - x")
+                GameCategory.SequencePatterns -> TextGameCategoryIcon(text = "2, 4, 8, 6, x")
+                GameCategory.TrueOrFalse -> Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Icon(
@@ -93,10 +94,10 @@ fun GameCategoryItem(
                 else -> Icon(
                     painter = painterResource(
                         id = when (category) {
-                            com.anafthdev.mathbrainiac.foundation.common.GameCategory.FractionSimplification -> R.drawable.ic_frac_simple
-                            com.anafthdev.mathbrainiac.foundation.common.GameCategory.RapidCalculations -> R.drawable.ic_flash_circle
-                            com.anafthdev.mathbrainiac.foundation.common.GameCategory.Trigonometry -> R.drawable.ic_trigonometry
-                            com.anafthdev.mathbrainiac.foundation.common.GameCategory.Random -> R.drawable.ic_shuffle
+                            GameCategory.FractionSimplification -> R.drawable.ic_frac_simple
+                            GameCategory.RapidCalculations -> R.drawable.ic_flash_circle
+                            GameCategory.Trigonometry -> R.drawable.ic_trigonometry
+                            GameCategory.Random -> R.drawable.ic_shuffle
                             else -> throw UnsupportedOperationException("The ${category.name} category has no icon, create your own icon with composable!")
                         }
                     ),
@@ -109,7 +110,6 @@ fun GameCategoryItem(
 
             Text(
                 text = stringResource(id = category.localizedName),
-                minLines = titleMinLine,
                 style = MaterialTheme.typography.titleSmall,
                 color = MbTheme.colorScheme.textDark,
                 textAlign = TextAlign.Center,
@@ -119,7 +119,6 @@ fun GameCategoryItem(
 
             Text(
                 text = stringResource(id = category.shortDescription),
-                minLines = shortDescMinLine,
                 color = MbTheme.colorScheme.textDark,
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.labelSmall,

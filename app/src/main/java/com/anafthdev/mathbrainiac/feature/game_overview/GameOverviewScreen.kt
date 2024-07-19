@@ -138,7 +138,7 @@ private fun GameOverviewScreenContent(
 					)
 
 					Text(
-						text = "${state.highScore} XP",
+						text = "${state.highScore}",
 						style = MaterialTheme.typography.bodyMedium,
 					)
 				}
