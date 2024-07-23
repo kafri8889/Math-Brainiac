@@ -70,7 +70,6 @@ private class FractionSimplificationQuestionGenerator {
 	}
 
 	private fun generateNumeratorAndDenominator(
-		multiplier: Int,
 		gameDifficulty: GameDifficulty
 	): Fraction {
 		val (numerator: Int, denominator: Int) = QuestionRules
@@ -78,7 +77,7 @@ private class FractionSimplificationQuestionGenerator {
 			.RandomNumeratorAndDenominatorRule()
 			.getRule(gameDifficulty)
 
-		return Fraction(numerator * multiplier, denominator * multiplier)
+		return Fraction(numerator, denominator)
 	}
 
 	fun generateFractionSimplificationQuestion(
@@ -90,16 +89,8 @@ private class FractionSimplificationQuestionGenerator {
 				val fractions = mutableListOf<Fraction>()
 				val simplifiedFractions = mutableListOf<Fraction>()
 
-				val multiplier: Int = QuestionRules
-					.FractionSimplificationRule
-					.RandomMultiplierRule()
-					.getRule(gameDifficulty)
-
 				while (fractions.size < 4) {
-					val fraction = generateNumeratorAndDenominator(
-						multiplier = multiplier,
-						gameDifficulty = gameDifficulty
-					)
+					val fraction = generateNumeratorAndDenominator(gameDifficulty)
 
 					// Simplify the fraction if necessary. For example if numerator is 2 and denominator is 4,
 					// then the simplified fraction is 1/2
@@ -118,8 +109,8 @@ private class FractionSimplificationQuestionGenerator {
 
 				// First fraction is the question and the simplifiedFraction is the correct answer
 				val questionReplaceableLatex = QuestionModels.FractionSimplificationModel.ProperFractionModel(
-					numerator = fractions[0].numerator * multiplier,
-					denominator = fractions[0].denominator * multiplier
+					numerator = fractions[0].numerator,
+					denominator = fractions[0].denominator
 				).toReplaceableLatex()
 
 				val correctAnswer = LatexBuilder()

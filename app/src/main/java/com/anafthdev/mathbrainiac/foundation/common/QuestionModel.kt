@@ -61,7 +61,7 @@ object QuestionModels {
 				override val id: String
 					get() = this::class.java.name
 
-				const val REPLACEABLE_FRACTION_ID_ANSWER = "answer"
+				const val REPLACEABLE_FRACTION_ID_ANSWER = "fs_answer"
 			}
 		}
 	}

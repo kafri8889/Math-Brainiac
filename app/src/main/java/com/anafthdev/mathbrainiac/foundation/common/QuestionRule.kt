@@ -16,42 +16,53 @@ object QuestionRules {
 	open class FractionSimplificationRule {
 
 		/**
-		 * Gets a random number that will be used to multiply the numerator and denominator
-		 */
-		class RandomMultiplierRule: FractionSimplificationRule(), QuestionRule<Int> {
-			override fun getRule(gameDifficulty: GameDifficulty): Int {
-				return when (gameDifficulty) {
-					GameDifficulty.Easy -> Random.nextInt(1, 10)
-					GameDifficulty.Medium -> Random.nextInt(1, 20)
-					GameDifficulty.Hard -> Random.nextInt(1, 30)
-				}
-			}
-		}
-
-		/**
 		 * Gets a random numerator and denominator that will be used to simplify the fraction
 		 */
-		class RandomNumeratorAndDenominatorRule: FractionSimplificationRule(), QuestionRule<Pair<Int, Int>> {
+		class RandomNumeratorAndDenominatorRule(private val randomSeed: Int? = null): FractionSimplificationRule(), QuestionRule<Pair<Int, Int>> {
 			override fun getRule(gameDifficulty: GameDifficulty): Pair<Int, Int> {
-				// 20% chance to get a same numerator and denominator
-				val chance = Random.nextInt(1, 100) > 80
+				val random = if (randomSeed == null) Random else Random(randomSeed)
 
-				val max = when (gameDifficulty) {
-					GameDifficulty.Easy -> 5
-					GameDifficulty.Medium -> 6
-					GameDifficulty.Hard -> 7
+				// 20% chance to get a same numerator and denominator
+				val sameNumeratorAndDenominatorChance = random.nextInt(1, 100) > 80
+
+				// 10% chance to get unsimplified fraction
+				val unsimplifiedChance = random.nextInt(1, 100) > 90
+
+				val numeratorRange = when (gameDifficulty) {
+					GameDifficulty.Easy -> 1..48
+					GameDifficulty.Medium -> 1..72
+					GameDifficulty.Hard -> 1..144
 				}
 
-				var numerator = Random.nextInt(1, max)
-				var denominator = Random.nextInt(1, max)
+				val denominatorRange = when (gameDifficulty) {
+					GameDifficulty.Easy -> 2..64
+					GameDifficulty.Medium -> 2..96
+					GameDifficulty.Hard -> 2..162
+				}
+
+				var numerator = random.nextInt(numeratorRange.first, numeratorRange.last)
+				var denominator = random.nextInt(denominatorRange.first, denominatorRange.last)
+
+				// If the chance is false, generate a fraction that can be simplified
+				if (!unsimplifiedChance) {
+					var maxTry = 5
+
+					do {
+						numerator = random.nextInt(numeratorRange.first, numeratorRange.last)
+						denominator = random.nextInt(denominatorRange.first, denominatorRange.last)
+						maxTry--
+
+						if (maxTry == 0) break
+					} while (MathHelper.gcd(numerator, denominator) == 1)  // Ensure that the fraction can be simplified
+				}
 
 				// If the chance is false and the numerator and denominator are the same,
 				// generate a new numerator and denominator
-				if (!chance && numerator == denominator) {
+				if (!sameNumeratorAndDenominatorChance && numerator == denominator) {
 					// Keep generating a new numerator and denominator until they are different
 					while (numerator == denominator) {
-						numerator = Random.nextInt(1, max)
-						denominator = Random.nextInt(1, max)
+						numerator = random.nextInt(numeratorRange.first, numeratorRange.last)
+						denominator = random.nextInt(denominatorRange.first, denominatorRange.last)
 					}
 				}
 
