@@ -5,13 +5,14 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,6 +30,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.anafthdev.mathbrainiac.R
+import com.anafthdev.mathbrainiac.foundation.common.GameCategory
+import com.anafthdev.mathbrainiac.foundation.common.GameDifficulty
 import com.anafthdev.mathbrainiac.foundation.theme.MathBrainiacTheme
 import com.anafthdev.mathbrainiac.foundation.uicomponent.MbButton
 import com.anafthdev.mathbrainiac.foundation.uicomponent.MbIconButton
@@ -38,15 +41,14 @@ import com.anafthdev.mathbrainiac.foundation.uicomponent.MbTopAppBar
 @Preview(showSystemUi = true)
 @Composable
 private fun GameOverviewScreenPreview() {
-	var state by remember { mutableStateOf(GameOverviewState().copy(com.anafthdev.mathbrainiac.foundation.common.GameCategory.SequencePatterns)) }
+	var state by remember { mutableStateOf(GameOverviewState().copy(GameCategory.SequencePatterns)) }
 
 	MathBrainiacTheme {
 		GameOverviewScreenContent(
 			state = state,
 			onGameDifficultyChanged = { state = state.copy(gameDifficulty = it) },
 			onNavigationIconClicked = {},
-			onStartClicked = { _, _ -> },
-			onInfoClicked = {}
+			onStartClicked = { _, _ -> }
 		)
 	}
 }
@@ -56,7 +58,7 @@ fun GameOverviewScreen(
 	viewModel: GameOverviewViewModel,
 	modifier: Modifier = Modifier,
 	onNavigationIconClicked: () -> Unit,
-	onStartClicked: (difficulty: com.anafthdev.mathbrainiac.foundation.common.GameDifficulty, category: com.anafthdev.mathbrainiac.foundation.common.GameCategory) -> Unit
+	onStartClicked: (difficulty: GameDifficulty, category: GameCategory) -> Unit
 ) {
 
 	val state by viewModel.state.collectAsStateWithLifecycle()
@@ -66,7 +68,6 @@ fun GameOverviewScreen(
 		onGameDifficultyChanged = viewModel::setGameDifficulty,
 		onNavigationIconClicked = onNavigationIconClicked,
 		onStartClicked = onStartClicked,
-		onInfoClicked = {},
 		modifier = modifier
 			.background(MaterialTheme.colorScheme.background)
 			.fillMaxSize()
@@ -75,12 +76,11 @@ fun GameOverviewScreen(
 
 @Composable
 private fun GameOverviewScreenContent(
-    state: GameOverviewState,
-    modifier: Modifier = Modifier,
-    onGameDifficultyChanged: (com.anafthdev.mathbrainiac.foundation.common.GameDifficulty) -> Unit,
-    onNavigationIconClicked: () -> Unit,
-    onStartClicked: (difficulty: com.anafthdev.mathbrainiac.foundation.common.GameDifficulty, category: com.anafthdev.mathbrainiac.foundation.common.GameCategory) -> Unit,
-    onInfoClicked: () -> Unit
+	state: GameOverviewState,
+	modifier: Modifier = Modifier,
+	onGameDifficultyChanged: (GameDifficulty) -> Unit,
+	onNavigationIconClicked: () -> Unit,
+	onStartClicked: (difficulty: GameDifficulty, category: GameCategory) -> Unit
 ) {
 	LazyColumn(
 		horizontalAlignment = Alignment.CenterHorizontally,
@@ -117,7 +117,7 @@ private fun GameOverviewScreenContent(
 			)
 		}
 
-		if (state.gameCategory != com.anafthdev.mathbrainiac.foundation.common.GameCategory.Random) {
+		if (state.gameCategory != GameCategory.Random) {
 			item {
 				Row(
 					verticalAlignment = Alignment.CenterVertically,
@@ -146,28 +146,16 @@ private fun GameOverviewScreenContent(
 		}
 
 		item {
-			Row(
-				verticalAlignment = Alignment.CenterVertically,
-				horizontalArrangement = Arrangement.SpaceBetween,
+			Text(
+				text = stringResource(id = R.string.select_difficulty),
+				style = MaterialTheme.typography.titleMedium,
 				modifier = Modifier
 					.fillParentMaxWidth(0.92f)
-			) {
-				Text(
-					text = stringResource(id = R.string.select_difficulty),
-					style = MaterialTheme.typography.bodyMedium,
-					modifier = Modifier
-						.weight(1f)
-				)
+			)
 
-				IconButton(onClick = onInfoClicked) {
-					Icon(
-						painter = painterResource(id = R.drawable.ic_info_circle),
-						contentDescription = null
-					)
-				}
-			}
+			Spacer(modifier = Modifier.height(8.dp))
 
-			for (difficulty in com.anafthdev.mathbrainiac.foundation.common.GameDifficulty.entries) {
+			for (difficulty in GameDifficulty.entries) {
 				Row(
 					horizontalArrangement = Arrangement.spacedBy(16.dp),
 					verticalAlignment = Alignment.CenterVertically,

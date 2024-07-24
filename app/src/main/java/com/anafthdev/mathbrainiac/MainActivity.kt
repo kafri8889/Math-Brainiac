@@ -54,7 +54,6 @@ import com.anafthdev.mathbrainiac.foundation.common.GameDifficulty
 import com.anafthdev.mathbrainiac.foundation.theme.MathBrainiacTheme
 import com.anafthdev.mathbrainiac.foundation.theme.MbTheme
 import dagger.hilt.android.AndroidEntryPoint
-import timber.log.Timber
 import kotlin.reflect.typeOf
 
 @AndroidEntryPoint
@@ -96,7 +95,6 @@ private fun MathBrainiac() {
     val navController = rememberNavController()
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
-    Timber.i("current route: ${navBackStackEntry?.destination?.route}")
 
     Scaffold(
         bottomBar = {
