@@ -61,6 +61,21 @@ private class FractionSimplificationQuestionGenerator {
 			return result
 		}
 
+		/**
+		 * Try to simplify the fraction if possible.
+		 *
+		 * @return A copy of this fraction with simplified numerator and denominator
+		 */
+		fun simplify(): Fraction {
+			// Simplify the fraction if necessary. For example if numerator is 2 and denominator is 4,
+			// then the simplified fraction is 1/2
+			val gcd = MathHelper.gcd(numerator, denominator)
+			val simplifiedNumerator = numerator / gcd
+			val simplifiedDenominator = denominator / gcd
+
+			return Fraction(simplifiedNumerator, simplifiedDenominator)
+		}
+
 		fun toLatex(): String {
 			return LatexBuilder().apply {
 				if (denominator == 1) append(numerator)
@@ -84,31 +99,26 @@ private class FractionSimplificationQuestionGenerator {
         gameDifficulty: GameDifficulty,
         id: Int = Random.nextInt()
 	): Question {
-		return when (val model = QuestionModels.FractionSimplificationModel.models.random()) {
-			QuestionModels.FractionSimplificationModel.ProperFractionModel.id -> {
-				val fractions = mutableListOf<Fraction>()
-				val simplifiedFractions = mutableListOf<Fraction>()
+		val fractions = mutableListOf<Fraction>()
+		val simplifiedFractions = mutableListOf<Fraction>()
 
-				while (fractions.size < 4) {
-					val fraction = generateNumeratorAndDenominator(gameDifficulty)
+		while (fractions.size < 4) {
+			val fraction = generateNumeratorAndDenominator(gameDifficulty)
+			val simplifiedFraction = fraction.simplify()
 
-					// Simplify the fraction if necessary. For example if numerator is 2 and denominator is 4,
-					// then the simplified fraction is 1/2
-					val gcd = MathHelper.gcd(fraction.numerator, fraction.denominator)
-					val simplifiedNumerator = fraction.numerator / gcd
-					val simplifiedDenominator = fraction.denominator / gcd
-					val simplifiedFraction = Fraction(simplifiedNumerator, simplifiedDenominator)
+			// Check if the simplified fraction is already in the list,
+			// if so, skip it, otherwise add it
+			if (!simplifiedFractions.contains(simplifiedFraction)) {
+				fractions.add(fraction)
+				simplifiedFractions.add(simplifiedFraction)
+			}
+		}
 
-					// Check if the simplified fraction is already in the list,
-					// if so, skip it, otherwise add it
-					if (!simplifiedFractions.contains(simplifiedFraction)) {
-						fractions.add(fraction)
-						simplifiedFractions.add(simplifiedFraction)
-					}
-				}
+		return when (val model = QuestionModels.FractionSimplification.models.random()) {
+			QuestionModels.FractionSimplification.ProperFractionModel.id -> {
 
 				// First fraction is the question and the simplifiedFraction is the correct answer
-				val questionReplaceableLatex = QuestionModels.FractionSimplificationModel.ProperFractionModel(
+				val questionReplaceableLatex = QuestionModels.FractionSimplification.ProperFractionModel(
 					numerator = fractions[0].numerator,
 					denominator = fractions[0].denominator
 				).toReplaceableLatex()
@@ -121,11 +131,64 @@ private class FractionSimplificationQuestionGenerator {
 					id = id,
 					question = questionReplaceableLatex.latex,
 					answeredQuestion = questionReplaceableLatex.replaceFraction(
-						id = QuestionModels.FractionSimplificationModel.ProperFractionModel.REPLACEABLE_FRACTION_ID_ANSWER,
-						numerator = simplifiedFractions[0].numerator.toString(),
-						denominator = simplifiedFractions[0].denominator.toString()
+						id = QuestionModels.FractionSimplification.REPLACEABLE_FRACTION_ID_ANSWER,
+						numerator = simplifiedFractions[0].numerator,
+						denominator = simplifiedFractions[0].denominator
 					),
 					correctAnswer = correctAnswer,
+					answers = simplifiedFractions
+						.map { it.toLatex() }
+						.shuffled() // Shuffle the answers
+				)
+			}
+			QuestionModels.FractionSimplification.MixedFraction.id -> {
+				val numerator: Int
+				val denominator: Int
+
+				// First fraction is the question and the simplifiedFraction is the correct answer
+				// Because this is mixed fraction, the numerator must be greater than the denominator.
+				// if numerator and denominator should flip, then the correct answer must flip too
+				if (fractions[0].denominator > fractions[0].numerator) {
+					numerator = fractions[0].denominator
+					denominator = fractions[0].numerator
+				} else {
+					numerator = fractions[0].numerator
+					denominator = fractions[0].denominator
+				}
+
+				val whole = numerator / denominator
+				val mixedNumerator = numerator - whole * denominator
+
+				// In some cases, the mixed numerator can be simplified to 0,
+				// e.g:
+				// 		10/5 => 2(0/5)
+				// 		32/32 => 1(0/32)
+				// if this case occurs, change the question to proper fraction form
+				val questionReplaceableLatex: ReplaceableLatex = if (mixedNumerator == 0) {
+					QuestionModels.FractionSimplification.ProperFractionModel(
+						numerator = numerator,
+						denominator = denominator
+					).toReplaceableLatex()
+				} else {
+					QuestionModels.FractionSimplification.MixedFraction(
+						numerator = mixedNumerator,
+						denominator = denominator,
+						whole = whole
+					).toReplaceableLatex()
+				}
+
+				val correctAnswer = Fraction(numerator, denominator).simplify()
+				simplifiedFractions[0] = correctAnswer
+
+				Question(
+					id = id,
+					question = questionReplaceableLatex.latex,
+					answeredQuestion = questionReplaceableLatex.replaceFraction(
+						id = QuestionModels.FractionSimplification.REPLACEABLE_FRACTION_ID_ANSWER,
+						numerator = correctAnswer.numerator,
+						denominator = correctAnswer.denominator
+					),
+					correctAnswer = correctAnswer.toLatex(),
 					answers = simplifiedFractions
 						.map { it.toLatex() }
 						.shuffled() // Shuffle the answers

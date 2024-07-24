@@ -19,6 +19,10 @@ object QuestionRules {
 		 * Gets a random numerator and denominator that will be used to simplify the fraction
 		 */
 		class RandomNumeratorAndDenominatorRule(private val randomSeed: Int? = null): FractionSimplificationRule(), QuestionRule<Pair<Int, Int>> {
+
+			/**
+			 * @return A pair of numerator and denominator
+			 */
 			override fun getRule(gameDifficulty: GameDifficulty): Pair<Int, Int> {
 				val random = if (randomSeed == null) Random else Random(randomSeed)
 

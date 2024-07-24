@@ -31,19 +31,21 @@ interface QuestionModel {
 
 object QuestionModels {
 
-	open class FractionSimplificationModel: QuestionModel {
+	open class FractionSimplification: QuestionModel {
 
 		companion object: QuestionModel.Models {
+			const val REPLACEABLE_FRACTION_ID_ANSWER = "fs_answer"
 			override val models: List<String>
 				get() = listOf(
-					ProperFractionModel.id
+					ProperFractionModel.id,
+					MixedFraction.id
 				)
 		}
 
 		/**
 		 * Example:
 		 *
-		 * `\frac{d}{d}`
+		 * `\frac{numerator}{denominator}`
 		 */
 		class ProperFractionModel(
 			private val numerator: Int,
@@ -60,8 +62,31 @@ object QuestionModels {
 			companion object: ID {
 				override val id: String
 					get() = this::class.java.name
+			}
+		}
 
-				const val REPLACEABLE_FRACTION_ID_ANSWER = "fs_answer"
+		/**
+		 * Example:
+		 *
+		 * `whole\frac{numerator}{denominator}` | `3(1/2)`
+		 */
+		class MixedFraction(
+			private val numerator: Int,
+			private val denominator: Int,
+			private val whole: Int
+		): QuestionModel.Model() {
+			override fun toReplaceableLatex(): ReplaceableLatex {
+				return ReplaceableLatexBuilder()
+					.append(whole)
+					.appendFraction(numerator, denominator)
+					.append(" => ")
+					.appendReplaceableFraction(REPLACEABLE_FRACTION_ID_ANSWER)
+					.build()
+			}
+
+			companion object: ID {
+				override val id: String
+					get() = this::class.java.name
 			}
 		}
 	}

@@ -9,6 +9,8 @@ interface ReplaceableLatex {
 
     fun replaceFraction(id: String, numerator: String, denominator: String): String
 
+    fun replaceFraction(id: String, numerator: Int, denominator: Int): String = replaceFraction(id, numerator.toString(), denominator.toString())
+
 }
 
 class ReplaceableLatexBuilder: LatexBuilder() {
