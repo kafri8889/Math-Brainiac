@@ -29,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -47,8 +48,6 @@ import com.anafthdev.mathbrainiac.foundation.common.GameDifficulty
 import com.anafthdev.mathbrainiac.foundation.theme.MathBrainiacTheme
 import com.anafthdev.mathbrainiac.foundation.theme.MbTheme
 import com.anafthdev.mathbrainiac.foundation.uicomponent.MbButton
-import com.anafthdev.mathbrainiac.foundation.uicomponent.MbMathView
-import com.anafthdev.mathbrainiac.foundation.uicomponent.rememberMbMathState
 
 @Preview(showBackground = true)
 @Composable
@@ -66,11 +65,13 @@ fun GameResultScreenPreview() {
 
 @Preview
 @Composable
-private fun AnswerRecordItemPreview() {
+private fun AnswerResultItemPreview() {
     MathBrainiacTheme {
         AnswerResultItem(
             correct = true,
-            answeredQuestion = "1 + 1 = 2",
+            question = "1 + 1 = ?",
+            userAnswer = "2",
+            correctAnswer = "2",
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(8.dp)
@@ -355,17 +356,23 @@ private fun GameResultScreenContent(
 @Composable
 private fun AnswerResultItem(
     correct: Boolean,
-    answeredQuestion: String,
+    question: String,
+    userAnswer: String,
+    correctAnswer: String,
     modifier: Modifier = Modifier
 ) {
+
+    val tint = if (correct) MbTheme.colorScheme.green else MbTheme.colorScheme.red
+    val tintContainer = if (correct) MbTheme.colorScheme.greenContainer else MbTheme.colorScheme.redContainer
+
     Card(
         modifier = modifier,
         border = BorderStroke(
             width = 1.dp,
-            color = MbTheme.colorScheme.secondary
+            color = tint
         ),
         colors = CardDefaults.cardColors(
-            containerColor = MbTheme.colorScheme.primary
+            containerColor = tintContainer
         )
     ) {
         Row(
@@ -374,17 +381,31 @@ private fun AnswerResultItem(
             modifier = Modifier
                 .padding(8.dp)
         ) {
-            MbMathView(
-                state = rememberMbMathState(answeredQuestion),
-                textAlignment = Alignment.Start,
-                containerColor = MbTheme.colorScheme.primary,
+            Column(
+                verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier
-                    .height(48.dp)
                     .weight(1f)
-            )
+            ) {
+                MathViewWithText(
+                    latex = question,
+                    text = "Question: "
+                )
+
+                MathViewWithText(
+                    latex = userAnswer,
+                    text = "Your Answer: "
+                )
+
+                MathViewWithText(
+                    latex = correctAnswer,
+                    text = "Correct Answer: "
+                )
+            }
 
             AnswerCheckbox(
-                checked = correct
+                checked = correct,
+                containerColor = tintContainer,
+                borderColor = Color.Transparent
             )
         }
     }
@@ -392,23 +413,56 @@ private fun AnswerResultItem(
 }
 
 @Composable
+private fun MathViewWithText(
+    latex: String,
+    text: String,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold
+        )
+
+        Text(
+            text = "1 + 1 = 2",
+            style = MaterialTheme.typography.bodyMedium
+        )
+
+//        MbMathView(
+//            state = rememberMbMathState(latex),
+//            textAlignment = Alignment.Start,
+//            containerColor = MbTheme.colorScheme.primary,
+//            modifier = Modifier
+//                .height(48.dp)
+//        )
+    }
+}
+
+@Composable
 fun AnswerCheckbox(
     checked: Boolean,
     modifier: Modifier = Modifier,
+    tint: Color = if (checked) MbTheme.colorScheme.green else MbTheme.colorScheme.red,
+    borderColor: Color = tint,
+    containerColor: Color = MaterialTheme.colorScheme.background,
     shape: Shape = RoundedCornerShape(8.dp),
     iconSize: Dp = 24.dp
 ) {
-
-    val color = if (checked) MbTheme.colorScheme.green else MbTheme.colorScheme.red
 
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .clip(shape)
-            .background(MaterialTheme.colorScheme.background)
+            .background(containerColor)
             .border(
                 width = 1.dp,
-                color = color,
+                color = borderColor,
                 shape = shape
             )
     ) {
@@ -417,7 +471,7 @@ fun AnswerCheckbox(
                 id = if (checked) R.drawable.ic_check else R.drawable.ic_close
             ),
             contentDescription = null,
-            tint = color,
+            tint = tint,
             modifier = Modifier
                 .padding(4.dp)
                 .size(iconSize)
