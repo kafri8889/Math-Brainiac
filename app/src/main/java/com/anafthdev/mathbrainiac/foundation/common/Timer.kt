@@ -54,7 +54,7 @@ class Timer(
 	}
 
 	fun resume() {
-        Timber.d("Resume: $isPaused, $countDownData, $countUpData")
+		Timber.d("Resume: $isPaused, $countDownData, $countUpData")
 
 		if (isPaused && (countDownData != null || countUpData != null)) {
 			isPaused = false

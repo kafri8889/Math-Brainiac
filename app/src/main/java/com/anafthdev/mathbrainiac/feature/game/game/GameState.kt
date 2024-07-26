@@ -1,0 +1,17 @@
+package com.anafthdev.mathbrainiac.feature.game.game
+
+import android.os.Parcelable
+import com.anafthdev.mathbrainiac.data.GamePad
+import kotlinx.parcelize.Parcelize
+import javax.annotation.concurrent.Immutable
+
+/**
+ * @property gamePad The pad type of the game
+ * @property gameCountDownTimer Count down timer before game start in seconds
+ */
+@Parcelize
+@Immutable
+data class GameState(
+    val gamePad: GamePad = GamePad.MultipleChoice,
+    val gameCountDownTimer: Int = GameViewModel.INTERVAL_BEFORE_GAME_START_IN_SECOND
+): Parcelable

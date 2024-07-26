@@ -1,5 +1,6 @@
 package com.anafthdev.mathbrainiac
 
+import android.annotation.SuppressLint
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -35,22 +36,20 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
 import com.anafthdev.mathbrainiac.data.Destination
-import com.anafthdev.mathbrainiac.feature.game.GameScreen
-import com.anafthdev.mathbrainiac.feature.game.GameViewModel
-import com.anafthdev.mathbrainiac.feature.game_overview.GameOverviewScreen
-import com.anafthdev.mathbrainiac.feature.game_overview.GameOverviewViewModel
-import com.anafthdev.mathbrainiac.feature.game_result.GameResultScreen
-import com.anafthdev.mathbrainiac.feature.game_result.GameResultViewModel
+import com.anafthdev.mathbrainiac.feature.game.game.GameScreen
+import com.anafthdev.mathbrainiac.feature.game.game_overview.GameOverviewScreen
+import com.anafthdev.mathbrainiac.feature.game.game_result.GameResultScreen
 import com.anafthdev.mathbrainiac.feature.home.HomeScreen
 import com.anafthdev.mathbrainiac.feature.home.HomeViewModel
 import com.anafthdev.mathbrainiac.feature.leaderboard.LeaderboardScreen
 import com.anafthdev.mathbrainiac.feature.leaderboard.LeaderboardViewModel
 import com.anafthdev.mathbrainiac.feature.settings.SettingScreen
 import com.anafthdev.mathbrainiac.feature.settings.SettingViewModel
+import com.anafthdev.mathbrainiac.foundation.base.sharedHiltViewModel
 import com.anafthdev.mathbrainiac.foundation.common.GameCategory
-import com.anafthdev.mathbrainiac.foundation.common.GameDifficulty
 import com.anafthdev.mathbrainiac.foundation.theme.MathBrainiacTheme
 import com.anafthdev.mathbrainiac.foundation.theme.MbTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -89,6 +88,7 @@ class MainActivity: ComponentActivity() {
 
 }
 
+@SuppressLint("UnrememberedGetBackStackEntry")
 @Composable
 private fun MathBrainiac() {
 
@@ -180,7 +180,7 @@ private fun MathBrainiac() {
                 HomeScreen(
                     viewModel = hiltViewModel<HomeViewModel>(backEntry),
                     onCategoryClicked = { category ->
-                        navController.navigate(Destination.GameOverview(category)) {
+                        navController.navigate(Destination.GameNav.GameOverview(category)) {
                             launchSingleTop = true
                         }
                     }
@@ -199,75 +199,57 @@ private fun MathBrainiac() {
                 )
             }
 
-            composable<Destination.GameOverview>(
-                typeMap = mapOf(
-                    typeOf<GameCategory>() to NavType.EnumType(GameCategory::class.java)
-                )
-            ) { backEntry ->
-                GameOverviewScreen(
-                    viewModel = hiltViewModel<GameOverviewViewModel>(backEntry),
-                    onNavigationIconClicked = navController::popBackStack,
-                    onStartClicked = { difficulty, category ->
-                        navController.navigate(
-                            Destination.Game(category, difficulty)
-                        ) {
-                            launchSingleTop = true
+            navigation<Destination.GameNav>(
+                startDestination = Destination.GameNav.GameOverview::class
+            ) {
+                composable<Destination.GameNav.GameOverview>(
+                    typeMap = mapOf(
+                        typeOf<GameCategory>() to NavType.EnumType(GameCategory::class.java)
+                    )
+                ) { backEntry ->
+                    GameOverviewScreen(
+                        viewModel = hiltViewModel(backEntry),
+                        gameSessionViewModel = backEntry.sharedHiltViewModel(navController),
+                        onNavigationIconClicked = navController::popBackStack,
+                        onStartClicked = {
+                            navController.navigate(Destination.GameNav.Game) {
+                                launchSingleTop = true
+                            }
                         }
-                    }
-                )
-            }
+                    )
+                }
 
-            composable<Destination.Game>(
-                typeMap = mapOf(
-                    typeOf<GameCategory>() to NavType.EnumType(GameCategory::class.java),
-                    typeOf<GameDifficulty>() to NavType.EnumType(GameDifficulty::class.java)
-                )
-            ) { backEntry ->
-                GameScreen(
-                    viewModel = hiltViewModel<GameViewModel>(backEntry),
-                    onNavigationIconClicked = {
-                        navController.popBackStack<Destination.Home>(false)
-                    },
-                    onGameFinished = { gameDifficulty, gameCategory, isNewHighScore, questionCount, correctAnswerCount, score, xp ->
-                        navController.navigate(
-                            Destination.GameResult(
-                                gameCategory = gameCategory,
-                                gameDifficulty = gameDifficulty,
-                                correctAnswerCount = correctAnswerCount,
-                                isNewHighScore = isNewHighScore,
-                                questionCount = questionCount,
-                                score = score,
-                                xp = xp
+                composable<Destination.GameNav.Game> { backEntry ->
+                    GameScreen(
+                        viewModel = hiltViewModel(backEntry),
+                        gameSessionViewModel = backEntry.sharedHiltViewModel(navController),
+                        onNavigationIconClicked = {
+                            navController.popBackStack<Destination.Home>(false)
+                        },
+                        onGameFinished = { isNewHighScore ->
+                            navController.navigate(
+                                Destination.GameNav.GameResult(
+                                    isNewHighScore = isNewHighScore
+                                )
                             )
-                        ) {
-                            popUpTo(Destination.Home)
                         }
-                    }
-                )
-            }
+                    )
+                }
 
-            composable<Destination.GameResult>(
-                typeMap = mapOf(
-                    typeOf<GameCategory>() to NavType.EnumType(GameCategory::class.java),
-                    typeOf<GameDifficulty>() to NavType.EnumType(GameDifficulty::class.java)
-                )
-            ) { backEntry ->
-                GameResultScreen(
-                    viewModel = hiltViewModel<GameResultViewModel>(backEntry),
-                    onPlayAgainClick = { category, difficulty ->
-                        navController.navigate(
-                            route = Destination.Game(
-                                gameCategory = category,
-                                gameDifficulty = difficulty
-                            )
-                        ) {
-                            popUpTo(Destination.Home)
+                composable<Destination.GameNav.GameResult> { backEntry ->
+                    GameResultScreen(
+                        viewModel = hiltViewModel(backEntry),
+                        gameSessionViewModel = backEntry.sharedHiltViewModel(navController),
+                        onPlayAgainClick = { gameCategory ->
+                            navController.navigate(Destination.GameNav.GameOverview(gameCategory)) {
+                                popUpTo(Destination.Home)
+                            }
+                        },
+                        onHomeClick = {
+                            navController.popBackStack<Destination.Home>(false)
                         }
-                    },
-                    onHomeClick = {
-                        navController.popBackStack<Destination.Home>(false)
-                    }
-                )
+                    )
+                }
             }
         }
     }

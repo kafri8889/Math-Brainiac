@@ -1,4 +1,4 @@
-package com.anafthdev.mathbrainiac.feature.game_overview
+package com.anafthdev.mathbrainiac.feature.game.game_overview
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope

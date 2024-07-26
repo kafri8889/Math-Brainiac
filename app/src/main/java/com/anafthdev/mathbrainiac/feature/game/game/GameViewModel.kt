@@ -1,0 +1,58 @@
+package com.anafthdev.mathbrainiac.feature.game.game
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.viewModelScope
+import com.anafthdev.mathbrainiac.foundation.base.BaseViewModel
+import com.anafthdev.mathbrainiac.foundation.common.Timer
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+
+@HiltViewModel
+class GameViewModel @Inject constructor(
+	savedStateHandle: SavedStateHandle
+): BaseViewModel<GameState>(
+	savedStateHandle = savedStateHandle,
+	defaultState = GameState()
+) {
+
+	private var onCountDownTimerFinished: () -> Unit = {}
+
+	/**
+	 * Count down timer before game start
+	 */
+	private val countDownTimer = Timer(viewModelScope).apply {
+		countDown(INTERVAL_BEFORE_GAME_START_IN_SECOND.seconds, 1.seconds)
+
+		setTimeListener(object : Timer.TimeListener {
+			override fun onTick(time: Duration) {
+				updateState {
+					copy(
+						gameCountDownTimer = time.inWholeSeconds.toInt()
+					)
+				}
+			}
+
+			override fun onFinish() {
+				updateState {
+					copy(
+						gameCountDownTimer = 0
+					)
+				}
+
+				onCountDownTimerFinished()
+			}
+		})
+	}
+
+	fun startCountDownTimer(onFinished: () -> Unit) {
+		countDownTimer.start()
+		onCountDownTimerFinished = onFinished
+	}
+
+	companion object {
+		const val INTERVAL_BEFORE_GAME_START_IN_SECOND = 3
+	}
+
+}

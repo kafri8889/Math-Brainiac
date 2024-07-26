@@ -1,10 +1,8 @@
-package com.anafthdev.mathbrainiac.feature.game
+package com.anafthdev.mathbrainiac.feature.game.game
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
@@ -33,6 +31,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -51,9 +50,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.anafthdev.mathbrainiac.R
 import com.anafthdev.mathbrainiac.data.GamePad
 import com.anafthdev.mathbrainiac.data.LocalQuestionDataProvider
-import com.anafthdev.mathbrainiac.feature.game.session.GameSessionState
-import com.anafthdev.mathbrainiac.foundation.common.GameCategory
-import com.anafthdev.mathbrainiac.foundation.common.GameDifficulty
+import com.anafthdev.mathbrainiac.feature.game.GameSessionEvent
+import com.anafthdev.mathbrainiac.feature.game.GameSessionState
+import com.anafthdev.mathbrainiac.feature.game.GameSessionViewModel
 import com.anafthdev.mathbrainiac.foundation.extension.asSp
 import com.anafthdev.mathbrainiac.foundation.theme.MathBrainiacTheme
 import com.anafthdev.mathbrainiac.foundation.theme.MbTheme
@@ -91,21 +90,14 @@ private fun GameScreenPreview() {
 @Composable
 fun GameScreen(
 	viewModel: GameViewModel,
+	gameSessionViewModel: GameSessionViewModel,
 	modifier: Modifier = Modifier,
 	onNavigationIconClicked: () -> Unit,
-	onGameFinished: (
-		gameDifficulty: GameDifficulty,
-		gameCategory: GameCategory,
-		isNewHighScore: Boolean,
-		questionCount: Int,
-		correctAnswer: Int,
-		score: Int,
-		xp: Int
-	) -> Unit
+	onGameFinished: (isNewHighScore: Boolean) -> Unit
 ) {
 
 	val state by viewModel.state.collectAsStateWithLifecycle()
-	val gameSessionState by viewModel.gameSessionState.collectAsStateWithLifecycle()
+	val gameSessionState by gameSessionViewModel.state.collectAsStateWithLifecycle()
 
 	val scope = rememberCoroutineScope()
 	val bottomSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -154,18 +146,16 @@ fun GameScreen(
 		}
 	}
 
+	SideEffect {
+		if (gameSessionViewModel.isSessionRunning) {
+			viewModel.startCountDownTimer(gameSessionViewModel::startTimer)
+		}
+	}
+
 	LaunchedEffect(Unit) {
-		viewModel.event.collect { event ->
-			if (event is GameEvent.GameFinished) {
-				onGameFinished(
-					state.gameDifficulty,
-					state.gameCategory,
-					event.isNewHighScore,
-					gameSessionState.questions.size,
-					state.correctAnswerCount,
-					state.score,
-					state.xp
-				)
+		gameSessionViewModel.event.collect { event ->
+			if (event is GameSessionEvent.GameFinished) {
+				onGameFinished(event.isNewHighScore)
 			}
 		}
 	}
@@ -176,7 +166,7 @@ fun GameScreen(
 		onNavigationIconClicked = {
 			isEndGameConfirmationBottomSheetVisible = true
 		},
-		onAnswerClicked = viewModel::recordAnswer,
+		onAnswerClicked = gameSessionViewModel::recordAnswer,
 		modifier = modifier
 			.background(MaterialTheme.colorScheme.background)
 			.fillMaxSize()
@@ -205,7 +195,7 @@ private fun GameScreenContent(
 		MbTopAppBar(
 			title = {
 				Text(
-					text = stringResource(state.gameCategory.localizedName),
+					text = stringResource(gameSessionState.gameCategory.localizedName),
 					style = MaterialTheme.typography.titleMedium,
 					fontWeight = FontWeight.SemiBold
 				)
@@ -243,9 +233,7 @@ private fun GameScreenContent(
 			)
 
 			androidx.compose.animation.AnimatedVisibility(
-				visible = state.gameCountDownTimer > 0,
-				enter = fadeIn(tween(0), 1f), // No animation
-				exit = fadeOut(tween(256))
+				visible = state.gameCountDownTimer > 0
 			) {
 				CountDownText(
 					timeLeft = state.gameCountDownTimer,

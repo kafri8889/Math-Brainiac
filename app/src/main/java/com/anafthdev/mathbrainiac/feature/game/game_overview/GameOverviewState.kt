@@ -1,4 +1,4 @@
-package com.anafthdev.mathbrainiac.feature.game_overview
+package com.anafthdev.mathbrainiac.feature.game.game_overview
 
 import android.os.Parcelable
 import androidx.compose.runtime.Immutable

@@ -1,4 +1,4 @@
-package com.anafthdev.mathbrainiac.feature.game_overview
+package com.anafthdev.mathbrainiac.feature.game.game_overview
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -30,6 +30,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.anafthdev.mathbrainiac.R
+import com.anafthdev.mathbrainiac.feature.game.GameSessionViewModel
 import com.anafthdev.mathbrainiac.foundation.common.GameCategory
 import com.anafthdev.mathbrainiac.foundation.common.GameDifficulty
 import com.anafthdev.mathbrainiac.foundation.theme.MathBrainiacTheme
@@ -56,9 +57,10 @@ private fun GameOverviewScreenPreview() {
 @Composable
 fun GameOverviewScreen(
 	viewModel: GameOverviewViewModel,
+	gameSessionViewModel: GameSessionViewModel,
 	modifier: Modifier = Modifier,
 	onNavigationIconClicked: () -> Unit,
-	onStartClicked: (difficulty: GameDifficulty, category: GameCategory) -> Unit
+	onStartClicked: () -> Unit
 ) {
 
 	val state by viewModel.state.collectAsStateWithLifecycle()
@@ -67,7 +69,10 @@ fun GameOverviewScreen(
 		state = state,
 		onGameDifficultyChanged = viewModel::setGameDifficulty,
 		onNavigationIconClicked = onNavigationIconClicked,
-		onStartClicked = onStartClicked,
+		onStartClicked = { gameDifficulty, gameCategory ->
+			gameSessionViewModel.startSession(gameDifficulty, gameCategory)
+			onStartClicked()
+		},
 		modifier = modifier
 			.background(MaterialTheme.colorScheme.background)
 			.fillMaxSize()

@@ -1,5 +1,6 @@
-package com.anafthdev.mathbrainiac.feature.game_result
+package com.anafthdev.mathbrainiac.feature.game.game_result
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -43,8 +44,9 @@ import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.anafthdev.mathbrainiac.R
+import com.anafthdev.mathbrainiac.feature.game.GameSessionState
+import com.anafthdev.mathbrainiac.feature.game.GameSessionViewModel
 import com.anafthdev.mathbrainiac.foundation.common.GameCategory
-import com.anafthdev.mathbrainiac.foundation.common.GameDifficulty
 import com.anafthdev.mathbrainiac.foundation.theme.MathBrainiacTheme
 import com.anafthdev.mathbrainiac.foundation.theme.MbTheme
 import com.anafthdev.mathbrainiac.foundation.uicomponent.MbButton
@@ -55,6 +57,7 @@ fun GameResultScreenPreview() {
     MathBrainiacTheme {
         GameResultScreenContent(
             state = GameResultState(),
+            gameSessionState = GameSessionState(),
             onPlayAgainClick = {},
             onHomeClick = {},
             modifier = Modifier
@@ -82,18 +85,28 @@ private fun AnswerResultItemPreview() {
 @Composable
 fun GameResultScreen(
     viewModel: GameResultViewModel,
-    onPlayAgainClick: (GameCategory, GameDifficulty) -> Unit,
+    gameSessionViewModel: GameSessionViewModel,
+    onPlayAgainClick: (GameCategory) -> Unit,
     onHomeClick: () -> Unit
 ) {
 
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val gameSessionState by gameSessionViewModel.state.collectAsStateWithLifecycle()
+
+    BackHandler {
+        onHomeClick()
+    }
 
     Box {
         GameResultScreenContent(
             state = state,
+            gameSessionState = gameSessionState,
             onHomeClick = onHomeClick,
             onPlayAgainClick = {
-                onPlayAgainClick(state.gameCategory, state.gameDifficulty)
+                gameSessionViewModel.stopSession {
+                    onPlayAgainClick(gameCategory)
+                    this
+                }
             },
             modifier = Modifier
                 .fillMaxSize()
@@ -121,6 +134,7 @@ fun GameResultScreen(
 @Composable
 private fun GameResultScreenContent(
     state: GameResultState,
+    gameSessionState: GameSessionState,
     modifier: Modifier = Modifier,
     onPlayAgainClick: () -> Unit,
     onHomeClick: () -> Unit
@@ -170,7 +184,7 @@ private fun GameResultScreenContent(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = state.scores.toString(),
+                text = gameSessionState.score.toString(),
                 style = MaterialTheme.typography.bodyMedium.copy(
                     fontWeight = FontWeight.Medium
                 )
@@ -189,7 +203,7 @@ private fun GameResultScreenContent(
                 Spacer(modifier = Modifier.width(8.dp))
 
                 Text(
-                    text = "+${state.coins}",
+                    text = "+${gameSessionState.correctAnswerCount}",
                     style = MaterialTheme.typography.bodyMedium.copy(
                         fontWeight = FontWeight.Medium
                     )
@@ -205,7 +219,7 @@ private fun GameResultScreenContent(
                 Spacer(modifier = Modifier.width(8.dp))
 
                 Text(
-                    text = "+${state.xp} XP",
+                    text = "+${gameSessionState.xp} XP",
                     style = MaterialTheme.typography.bodyMedium.copy(
                         fontWeight = FontWeight.Medium
                     )
@@ -239,7 +253,7 @@ private fun GameResultScreenContent(
                     )
 
                     Text(
-                        text = state.correctAnswer.toString(),
+                        text = gameSessionState.correctAnswerCount.toString(),
                         style = MaterialTheme.typography.bodyMedium.copy(
                             fontWeight = FontWeight.Medium
                         )
@@ -260,7 +274,7 @@ private fun GameResultScreenContent(
                     )
 
                     Text(
-                        text = "${state.wrongAnswer}",
+                        text = "${gameSessionState.questions.size - gameSessionState.correctAnswerCount}",
                         style = MaterialTheme.typography.bodyMedium.copy(
                             fontWeight = FontWeight.Medium
                         )

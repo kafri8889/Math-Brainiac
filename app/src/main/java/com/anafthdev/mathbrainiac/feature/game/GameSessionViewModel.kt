@@ -1,0 +1,272 @@
+package com.anafthdev.mathbrainiac.feature.game
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.viewModelScope
+import com.anafthdev.mathbrainiac.data.datastore.MbPreferenceDataSource
+import com.anafthdev.mathbrainiac.foundation.base.BaseViewModel
+import com.anafthdev.mathbrainiac.foundation.common.GameCategory
+import com.anafthdev.mathbrainiac.foundation.common.GameDifficulty
+import com.anafthdev.mathbrainiac.foundation.common.QuestionGenerator
+import com.anafthdev.mathbrainiac.foundation.common.Timer
+import com.anafthdev.mathbrainiac.model.AnswerRecord
+import com.anafthdev.mathbrainiac.model.Question
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.launch
+import timber.log.Timber
+import javax.inject.Inject
+import kotlin.math.max
+import kotlin.random.Random
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+
+@HiltViewModel
+class GameSessionViewModel @Inject constructor(
+    private val mbPreferenceDataSource: MbPreferenceDataSource,
+    savedStateHandle: SavedStateHandle
+): BaseViewModel<GameSessionState>(
+    savedStateHandle = savedStateHandle,
+    defaultState = GameSessionState()
+) {
+
+    private val _answerRecords = mutableListOf<AnswerRecord>()
+    val answerRecords: List<AnswerRecord> = _answerRecords
+
+    private val questionGenerator = QuestionGenerator()
+    private val timer: Timer = Timer().apply {
+        setTimeListener(object : Timer.TimeListener {
+            override fun onTick(time: Duration) {
+                sessionListener?.onTimeChanged(time)
+
+                Timber.d("millisUntilFinished: ${time.inWholeMilliseconds}")
+
+                viewModelScope.launch {
+                    updateState {
+                        copy(
+                            timeLeft = time.inWholeSeconds.toInt()
+                        ).also { Timber.d("timeLeft: ${it.timeLeft}") }
+                    }
+                }
+            }
+
+            override fun onFinish() {
+                if (state.value.currentQuestionIndex + 1 >= state.value.questions.size) {
+                    sessionListener?.onGameFinished()
+                }
+
+                sessionListener?.onTimeFinished()
+            }
+        })
+    }
+
+    private var sessionListener: SessionListener? = null
+
+    var isSessionRunning: Boolean = false
+        private set
+
+    init {
+        setSessionListener(
+            object : SessionListener {
+                override fun onTimeChanged(timeLeft: Duration) {}
+
+                override fun onQuestionAnswered(question: Question, answer: AnswerRecord) {
+                    updateState {
+                        copy(
+                            correctAnswerCount = correctAnswerCount + if (answer.answer == question.correctAnswer) 1 else 0,
+                            score = score + if (answer.answer == question.correctAnswer) {
+                                ((gameDifficulty.baseXp + (answer.timeLeft * 10)) * gameDifficulty.scoreMultiplier).toInt()
+                            } else 0,
+                            xp = xp + if (answer.answer == question.correctAnswer) {
+                                gameDifficulty.baseXp + (answer.timeLeft * gameDifficulty.xpMultiplier)
+                            } else 0
+                        )
+                    }
+                }
+
+                override fun onTimeFinished() {
+                    recordAnswer("")
+                }
+
+                override fun onGameFinished() {
+                    Timber.d("Game finished")
+                    Timber.d("$answerRecords")
+
+                    stopTimer()
+
+                    viewModelScope.launch {
+                        var isNewHighScore = false
+
+                        // Save XP, Coin and Score
+                        mbPreferenceDataSource.run {
+                            setCoins { it.coins + state.value.correctAnswerCount }
+                            setXp { it.xp + state.value.xp }
+
+                            when (state.value.gameCategory) {
+                                GameCategory.FractionSimplification -> setFractionSimplificationHighScore {
+                                    isNewHighScore = state.value.score > it.fractionSimplification
+                                    max(it.fractionSimplification, state.value.score)
+                                }
+                                GameCategory.BalancedEquations -> setBalancedEquationsHighScore {
+                                    isNewHighScore = state.value.score > it.balancedEquations
+                                    max(it.balancedEquations, state.value.score)
+                                }
+                                GameCategory.SequencePatterns -> setSequencePatternsHighScore {
+                                    isNewHighScore = state.value.score > it.sequencePatterns
+                                    max(it.sequencePatterns, state.value.score)
+                                }
+                                GameCategory.RapidCalculations -> setRapidCalculationsHighScore {
+                                    isNewHighScore = state.value.score > it.rapidCalculations
+                                    max(it.rapidCalculations, state.value.score)
+                                }
+                                GameCategory.TrueOrFalse -> setTrueOrFalseHighScore {
+                                    isNewHighScore = state.value.score > it.trueOrFalse
+                                    max(it.trueOrFalse, state.value.score)
+                                }
+                                GameCategory.Trigonometry -> setTrigonometryHighScore {
+                                    isNewHighScore = state.value.score > it.trigonometry
+                                    max(it.trigonometry, state.value.score)
+                                }
+                                else -> {}
+                            }
+                        }
+
+                        sendEvent(GameSessionEvent.GameFinished(isNewHighScore))
+                    }
+                }
+            }
+        )
+    }
+
+    private fun nextQuestion() {
+        stopTimer()
+
+        timer.reset()
+        timer.countDown(state.value.maxTime.seconds, 1.seconds)
+
+        viewModelScope.launch {
+            val state = state.value
+
+            if (state.currentQuestionIndex + 1 >= state.questions.size) {
+                sessionListener?.onGameFinished()
+                return@launch
+            }
+
+            updateState {
+                copy(
+                    currentQuestionIndex = state.currentQuestionIndex + 1,
+                    currentQuestion = state.questions[state.currentQuestionIndex + 1],
+                    timeLeft = state.maxTime
+                )
+            }
+
+            startTimer()
+        }
+    }
+
+    /**
+     * Start the game session if not already running.
+     */
+    fun startSession(
+        gameDifficulty: GameDifficulty,
+        gameCategory: GameCategory
+    ) {
+        val questions = mutableListOf<Question>()
+
+        if (!isSessionRunning) {
+            isSessionRunning = true
+
+            questions.clear()
+            questions.addAll(questionGenerator.generate(gameDifficulty, gameCategory))
+
+            timer.countDown(gameDifficulty.timePerQuestion.seconds, 1.seconds)
+        }
+
+        updateState {
+            copy(
+                gameCategory = gameCategory,
+                gameDifficulty = gameDifficulty,
+                questions = questions,
+                currentQuestion = questions[0],
+                maxTime = gameDifficulty.timePerQuestion,
+                timeLeft = gameDifficulty.timePerQuestion
+            ).also { Timber.d("session started: $it") }
+        }
+    }
+
+    /**
+     * Stop the game session.
+     *
+     * @param state The state to set after stopping the session.
+     */
+    fun stopSession(
+        state: GameSessionState.() -> GameSessionState = { GameSessionState() }
+    ) {
+        isSessionRunning = false
+        timer.stop()
+        _answerRecords.clear()
+        updateState { state(this) }
+    }
+
+    fun recordAnswer(answer: String) {
+        state.value.currentQuestion?.let { question ->
+            Timber.d("Is answer correct (questionId: ${question.id})? ${answer == question.correctAnswer}")
+
+            val answerRecord = AnswerRecord(
+                id = Random.nextInt(),
+                questionId = question.id,
+                answer = answer,
+                timeLeft = state.value.timeLeft
+            )
+
+            if (!_answerRecords.any { it.questionId == answerRecord.questionId }) {
+                sessionListener?.onQuestionAnswered(question, answerRecord)
+                _answerRecords.add(answerRecord)
+
+                nextQuestion()
+            }
+        }
+    }
+
+    fun setSessionListener(sessionListener: SessionListener) {
+        this.sessionListener = sessionListener
+    }
+
+    fun startTimer() {
+        timer.start()
+    }
+
+    fun stopTimer() {
+        timer.stop()
+    }
+
+    fun pauseTimer() {
+        timer.pause()
+    }
+
+    fun resumeTimer() {
+        timer.resume()
+    }
+
+    interface SessionListener {
+
+        /**
+         * Called when the current question is answered
+         */
+        fun onQuestionAnswered(question: Question, answer: AnswerRecord)
+
+        /**
+         * Called when the time changed
+         */
+        fun onTimeChanged(timeLeft: Duration)
+
+        /**
+         * Called when time for current question is finished
+         */
+        fun onTimeFinished()
+
+        /**
+         * Called when the game is finished (all question answered)
+         */
+        fun onGameFinished()
+    }
+
+}
