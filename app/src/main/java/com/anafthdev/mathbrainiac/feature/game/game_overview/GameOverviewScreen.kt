@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.Icon
@@ -19,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,10 +48,11 @@ private fun GameOverviewScreenPreview() {
 
 	MathBrainiacTheme {
 		GameOverviewScreenContent(
-			state = state,
+			gameCategory = GameCategory.SequencePatterns,
+			highScore = 3000,
 			onGameDifficultyChanged = { state = state.copy(gameDifficulty = it) },
 			onNavigationIconClicked = {},
-			onStartClicked = { _, _ -> }
+			onStartClicked = {}
 		)
 	}
 }
@@ -66,11 +69,12 @@ fun GameOverviewScreen(
 	val state by viewModel.state.collectAsStateWithLifecycle()
 
 	GameOverviewScreenContent(
-		state = state,
+		gameCategory = state.gameCategory,
+		highScore = state.highScore,
 		onGameDifficultyChanged = viewModel::setGameDifficulty,
 		onNavigationIconClicked = onNavigationIconClicked,
-		onStartClicked = { gameDifficulty, gameCategory ->
-			gameSessionViewModel.startSession(gameDifficulty, gameCategory)
+		onStartClicked = {
+			gameSessionViewModel.startSession(state.gameDifficulty, state.gameCategory)
 			onStartClicked()
 		},
 		modifier = modifier
@@ -81,22 +85,27 @@ fun GameOverviewScreen(
 
 @Composable
 private fun GameOverviewScreenContent(
-	state: GameOverviewState,
+	gameCategory: GameCategory,
+	highScore: Int,
 	modifier: Modifier = Modifier,
 	onGameDifficultyChanged: (GameDifficulty) -> Unit,
 	onNavigationIconClicked: () -> Unit,
-	onStartClicked: (difficulty: GameDifficulty, category: GameCategory) -> Unit
+	onStartClicked: () -> Unit
 ) {
+
+	var selectedDifficulty by rememberSaveable {
+		mutableStateOf(GameDifficulty.Easy)
+	}
+
 	LazyColumn(
 		horizontalAlignment = Alignment.CenterHorizontally,
-		verticalArrangement = Arrangement.spacedBy(16.dp),
 		modifier = modifier
 	) {
 		item {
 			MbTopAppBar(
 				title = {
 					Text(
-						text = stringResource(state.gameCategory.localizedName),
+						text = stringResource(gameCategory.localizedName),
 						style = MaterialTheme.typography.titleMedium,
 						fontWeight = FontWeight.SemiBold
 					)
@@ -110,19 +119,23 @@ private fun GameOverviewScreenContent(
 					}
 				}
 			)
+
+			Spacer(modifier = Modifier.height(16.dp))
 		}
 
 		item {
 			Text(
-				text = stringResource(id = state.gameCategory.longDescription),
+				text = stringResource(id = gameCategory.longDescription),
 				style = MaterialTheme.typography.bodyMedium,
 				textAlign = TextAlign.Justify,
 				modifier = Modifier
 					.fillParentMaxWidth(0.92f)
 			)
+
+			Spacer(modifier = Modifier.height(16.dp))
 		}
 
-		if (state.gameCategory != GameCategory.Random) {
+		if (gameCategory != GameCategory.Random) {
 			item {
 				Row(
 					verticalAlignment = Alignment.CenterVertically,
@@ -143,10 +156,12 @@ private fun GameOverviewScreenContent(
 					)
 
 					Text(
-						text = "${state.highScore}",
+						text = "$highScore",
 						style = MaterialTheme.typography.bodyMedium,
 					)
 				}
+
+				Spacer(modifier = Modifier.height(16.dp))
 			}
 		}
 
@@ -157,55 +172,80 @@ private fun GameOverviewScreenContent(
 				modifier = Modifier
 					.fillParentMaxWidth(0.92f)
 			)
+		}
 
-			Spacer(modifier = Modifier.height(8.dp))
+		items(
+			items = GameDifficulty.entries,
+			key = { it.name }
+		) { gameDifficulty ->
 
-			for (difficulty in GameDifficulty.entries) {
-				Row(
-					horizontalArrangement = Arrangement.spacedBy(16.dp),
-					verticalAlignment = Alignment.CenterVertically,
-					modifier = Modifier
-						.fillParentMaxWidth(0.92f)
-						.clickable(
-							interactionSource = remember { MutableInteractionSource() },
-							indication = null,
-							onClick = {
-								onGameDifficultyChanged(difficulty)
-							}
-						)
-				) {
-					MbRadioButton(
-						selected = state.gameDifficulty == difficulty,
-						onClick = {
-							onGameDifficultyChanged(difficulty)
-						}
-					)
-
-					Text(
-						text = stringResource(id = difficulty.localizedName),
-						style = MaterialTheme.typography.bodyMedium,
-						modifier = Modifier
-							.weight(1f)
-					)
-
-					Text(
-						text = "x${difficulty.xpMultiplier} XP",
-						style = MaterialTheme.typography.bodyMedium
-					)
-				}
+			val selected = remember(selectedDifficulty) {
+				selectedDifficulty == gameDifficulty
 			}
+
+			GameDifficultyEntry(
+				selected = { selected },
+				difficulty = gameDifficulty,
+				onClick = {
+					selectedDifficulty = gameDifficulty
+					onGameDifficultyChanged(selectedDifficulty)
+				},
+				modifier = Modifier
+					.fillParentMaxWidth(0.92f)
+			)
+		}
+
+		item {
+			Spacer(modifier = Modifier.height(16.dp))
 		}
 
 		item {
 			MbButton(
-				onClick = {
-					onStartClicked(state.gameDifficulty, state.gameCategory)
-				},
+				onClick = onStartClicked,
 				modifier = Modifier
 					.fillParentMaxWidth(0.92f)
 			) {
 				Text(text = stringResource(id = R.string.start))
 			}
+
+			Spacer(modifier = Modifier.height(16.dp))
 		}
+	}
+}
+
+@Composable
+fun GameDifficultyEntry(
+	selected: () -> Boolean,
+	difficulty: GameDifficulty,
+	modifier: Modifier = Modifier,
+	onClick: () -> Unit
+) {
+
+	Row(
+		horizontalArrangement = Arrangement.spacedBy(16.dp),
+		verticalAlignment = Alignment.CenterVertically,
+		modifier = modifier
+			.clickable(
+				interactionSource = remember { MutableInteractionSource() },
+				indication = null,
+				onClick = onClick
+			)
+	) {
+		MbRadioButton(
+			selected = selected(),
+			onClick = onClick
+		)
+
+		Text(
+			text = stringResource(id = difficulty.localizedName),
+			style = MaterialTheme.typography.bodyMedium,
+			modifier = Modifier
+				.weight(1f)
+		)
+
+		Text(
+			text = "x${difficulty.xpMultiplier} XP",
+			style = MaterialTheme.typography.bodyMedium
+		)
 	}
 }

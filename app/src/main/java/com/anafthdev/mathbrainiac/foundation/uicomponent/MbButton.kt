@@ -46,19 +46,17 @@ fun MbButton(
 	contentPadding: PaddingValues = ButtonDefaults.ContentPadding,
 	interactionSource: MutableInteractionSource? = null,
 	content: @Composable RowScope.() -> Unit
-) {
-	Button(
-		onClick = onClick,
-		modifier = modifier,
-		enabled = enabled,
-		shape = shape,
-		elevation = elevation,
-		border = border,
-		contentPadding = contentPadding,
-		interactionSource = interactionSource,
-		content = content,
-		colors = ButtonDefaults.buttonColors(
-			containerColor = MbTheme.colorScheme.primary
-		)
+) = Button(
+	onClick = onClick,
+	modifier = modifier,
+	enabled = enabled,
+	shape = shape,
+	elevation = elevation,
+	border = border,
+	contentPadding = contentPadding,
+	interactionSource = interactionSource,
+	content = content,
+	colors = ButtonDefaults.buttonColors(
+		containerColor = MbTheme.colorScheme.primary
 	)
-}
+)

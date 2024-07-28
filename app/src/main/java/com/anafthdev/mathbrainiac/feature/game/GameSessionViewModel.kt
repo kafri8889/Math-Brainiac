@@ -169,7 +169,7 @@ class GameSessionViewModel @Inject constructor(
     }
 
     /**
-     * Start the game session if not already running.
+     * Start the game session.
      */
     fun startSession(
         gameDifficulty: GameDifficulty,
@@ -177,14 +177,14 @@ class GameSessionViewModel @Inject constructor(
     ) {
         val questions = mutableListOf<Question>()
 
-        if (!isSessionRunning) {
-            isSessionRunning = true
+        isSessionRunning = true
 
-            questions.clear()
-            questions.addAll(questionGenerator.generate(gameDifficulty, gameCategory))
+        questions.clear()
+        questionGenerator.generate(gameDifficulty, gameCategory, dest = questions)
 
-            timer.countDown(gameDifficulty.timePerQuestion.seconds, 1.seconds)
-        }
+        Timber.d("Generated questions: $questions")
+
+        timer.countDown(gameDifficulty.timePerQuestion.seconds, 1.seconds)
 
         updateState {
             copy(

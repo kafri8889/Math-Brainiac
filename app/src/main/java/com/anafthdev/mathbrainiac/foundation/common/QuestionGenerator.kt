@@ -11,16 +11,15 @@ class QuestionGenerator {
 	fun generate(
         gameDifficulty: GameDifficulty,
         gameCategory: GameCategory,
-        amount: Int = 10
-	): List<Question> {
-		val questions = mutableListOf<Question>()
-
+        amount: Int = 10,
+		dest: MutableList<Question> = mutableListOf()
+	) {
 		when (gameCategory) {
 			GameCategory.FractionSimplification -> {
 				val generator = FractionSimplificationQuestionGenerator()
 
 				repeat(amount) {
-					questions.add(
+					dest.add(
 						generator.generateFractionSimplificationQuestion(
 							id = it,
 							gameDifficulty = gameDifficulty
@@ -35,8 +34,6 @@ class QuestionGenerator {
 			GameCategory.Trigonometry -> {}
 			GameCategory.Random -> {}
 		}
-
-		return questions
 	}
 
 }
