@@ -92,6 +92,12 @@ class GameSessionViewModel @Inject constructor(
 
                     stopTimer()
 
+                    updateState {
+                        copy(
+                            answerRecords = this@GameSessionViewModel.answerRecords
+                        )
+                    }
+
                     viewModelScope.launch {
                         var isNewHighScore = false
 

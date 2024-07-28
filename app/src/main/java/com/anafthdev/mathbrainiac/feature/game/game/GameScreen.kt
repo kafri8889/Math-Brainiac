@@ -3,6 +3,8 @@ package com.anafthdev.mathbrainiac.feature.game.game
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
@@ -233,7 +235,9 @@ private fun GameScreenContent(
 			)
 
 			androidx.compose.animation.AnimatedVisibility(
-				visible = state.gameCountDownTimer > 0
+				visible = state.gameCountDownTimer > 0,
+				enter = fadeIn(tween(0), 1f), // No animation
+				exit = fadeOut(tween(256))
 			) {
 				CountDownText(
 					timeLeft = state.gameCountDownTimer,

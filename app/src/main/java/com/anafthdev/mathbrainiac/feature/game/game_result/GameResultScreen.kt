@@ -1,7 +1,6 @@
 package com.anafthdev.mathbrainiac.feature.game.game_result
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -26,7 +25,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -50,6 +55,8 @@ import com.anafthdev.mathbrainiac.foundation.common.GameCategory
 import com.anafthdev.mathbrainiac.foundation.theme.MathBrainiacTheme
 import com.anafthdev.mathbrainiac.foundation.theme.MbTheme
 import com.anafthdev.mathbrainiac.foundation.uicomponent.MbButton
+import com.anafthdev.mathbrainiac.foundation.uicomponent.MbMathView
+import com.anafthdev.mathbrainiac.foundation.uicomponent.rememberMbMathState
 
 @Preview(showBackground = true)
 @Composable
@@ -140,9 +147,10 @@ private fun GameResultScreenContent(
     onHomeClick: () -> Unit
 ) {
 
-//    var isAnswerRecordExpanded by rememberSaveable {
-//        mutableStateOf(false)
-//    }
+    // TODO: show result pake botom sit 
+    var isAnswerRecordSheetVisible by rememberSaveable {
+        mutableStateOf(false)
+    }
 
     LazyColumn(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -235,7 +243,6 @@ private fun GameResultScreenContent(
                     .clip(RoundedCornerShape(16.dp))
                     .background(MbTheme.colorScheme.primaryContainer)
                     .border(1.dp, MbTheme.colorScheme.secondary, RoundedCornerShape(16.dp))
-                    .animateContentSize()
             ) {
                 Spacer(modifier = Modifier.height(8.dp))
 
@@ -281,42 +288,41 @@ private fun GameResultScreenContent(
                     )
                 }
 
-//                HorizontalDivider(
-//                    color = MbTheme.colorScheme.secondary
-//                )
-//
-//                if (isAnswerRecordExpanded) {
-//                    for (i in state.questions.indices) {
-//                        key(state.questions[i].id) {
-//                            AnswerResultItem(
-//                                answeredQuestion = "",
-//                                modifier = Modifier
-//                                    .padding(horizontal = 8.dp)
-//                                    .fillMaxWidth()
-//                                    .align(Alignment.CenterHorizontally)
-//                            )
-//                        }
-//                    }
-//                }
-//
-//                IconButton(
-//                    onClick = {
-//                        isAnswerRecordExpanded = !isAnswerRecordExpanded
-//                    },
-//                    modifier = Modifier
-//                        .align(Alignment.CenterHorizontally)
-//                ) {
-//                    Icon(
-//                        painter = painterResource(id = R.drawable.ic_arrow_down),
-//                        contentDescription = null
-//                    )
-//                }
+                if (isAnswerRecordSheetVisible) {
+                    for (i in gameSessionState.questions.indices) {
+                        val question = gameSessionState.questions[i]
+                        val answerRecord = gameSessionState.answerRecords.getOrNull(i)
+
+                        key(question.id) {
+                            AnswerResultItem(
+                                question = question.question,
+                                userAnswer = answerRecord?.answer ?: "",
+                                correctAnswer = question.correctAnswer,
+                                correct = question.correctAnswer == answerRecord?.answer,
+                                modifier = Modifier
+                                    .padding(horizontal = 8.dp)
+                                    .fillMaxWidth()
+                                    .align(Alignment.CenterHorizontally)
+                            )
+                        }
+                    }
+                }
 
                 Spacer(modifier = Modifier.height(8.dp))
             }
         }
 
         item {
+            MbButton(
+                onClick = onHomeClick,
+                modifier = Modifier
+                    .fillParentMaxWidth(0.92f)
+            ) {
+                Text(
+                    text = "Show result"
+                )
+            }
+
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier
@@ -379,6 +385,10 @@ private fun AnswerResultItem(
     val tint = if (correct) MbTheme.colorScheme.green else MbTheme.colorScheme.red
     val tintContainer = if (correct) MbTheme.colorScheme.greenContainer else MbTheme.colorScheme.redContainer
 
+    var smallestFontSize by rememberSaveable {
+        mutableFloatStateOf(-1f)
+    }
+
     Card(
         modifier = modifier,
         border = BorderStroke(
@@ -402,25 +412,31 @@ private fun AnswerResultItem(
             ) {
                 MathViewWithText(
                     latex = question,
-                    text = "Question: "
+                    text = "${stringResource(id = R.string.question)}:",
+                    fontSize = smallestFontSize,
+                    onFontSizeChanged = { size ->
+                        if (smallestFontSize < 0 || size < smallestFontSize) smallestFontSize = size
+                    }
                 )
 
                 MathViewWithText(
                     latex = userAnswer,
-                    text = "Your Answer: "
+                    text = "${stringResource(id = R.string.your_answer)}:",
+                    fontSize = smallestFontSize,
+                    onFontSizeChanged = { size ->
+                        if (smallestFontSize < 0 || size < smallestFontSize) smallestFontSize = size
+                    }
                 )
 
                 MathViewWithText(
                     latex = correctAnswer,
-                    text = "Correct Answer: "
+                    text = "${stringResource(id = R.string.correct_answer)}:",
+                    fontSize = smallestFontSize,
+                    onFontSizeChanged = { size ->
+                        if (smallestFontSize < 0 || size < smallestFontSize) smallestFontSize = size
+                    }
                 )
             }
-
-            AnswerCheckbox(
-                checked = correct,
-                containerColor = tintContainer,
-                borderColor = Color.Transparent
-            )
         }
     }
 
@@ -430,8 +446,20 @@ private fun AnswerResultItem(
 private fun MathViewWithText(
     latex: String,
     text: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    fontSize: Float? = null,
+    onFontSizeChanged: (Float) -> Unit = {}
 ) {
+
+    val mathState = rememberMbMathState(
+        initialFormula = latex,
+        onFontSizeChange = onFontSizeChanged
+    )
+
+    LaunchedEffect(fontSize) {
+        fontSize?.let(mathState::changeKatexFontSize)
+    }
+
     Row(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -443,18 +471,18 @@ private fun MathViewWithText(
             fontWeight = FontWeight.Bold
         )
 
-        Text(
-            text = "1 + 1 = 2",
-            style = MaterialTheme.typography.bodyMedium
-        )
-
-//        MbMathView(
-//            state = rememberMbMathState(latex),
-//            textAlignment = Alignment.Start,
-//            containerColor = MbTheme.colorScheme.primary,
-//            modifier = Modifier
-//                .height(48.dp)
+//        Text(
+//            text = "1 + 1 = 2",
+//            style = MaterialTheme.typography.bodyMedium
 //        )
+
+        MbMathView(
+            state = mathState,
+            textAlignment = Alignment.Start,
+            containerColor = Color.Transparent,
+            modifier = Modifier
+                .height(48.dp)
+        )
     }
 }
 

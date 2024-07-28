@@ -21,10 +21,10 @@ import com.anafthdev.mathbrainiac.foundation.theme.MbTheme
 @SuppressLint("SetJavaScriptEnabled", "ClickableViewAccessibility")
 @Composable
 fun MbMathView(
-    modifier: Modifier = Modifier,
+	modifier: Modifier = Modifier,
 	textAlignment: Alignment.Horizontal = Alignment.CenterHorizontally,
-    containerColor: Color = MbTheme.colorScheme.primaryContainer,
-    state: MbMathState = rememberMbMathState()
+	containerColor: Color = MbTheme.colorScheme.primaryContainer,
+	state: MbMathState = rememberMbMathState()
 ) {
 	val client = remember { WebViewClient() }
 
@@ -46,7 +46,7 @@ fun MbMathView(
 					setSupportZoom(false)
 				}
 
-				addJavascriptInterface(LatexRenderCompleteCallback(state.onRenderComplete), "MbMathView")
+				addJavascriptInterface(LatexRenderCompleteCallback(state.onRenderComplete, state::onFontSizeChanged), "MbMathView")
 
 				// Disable text selection and interaction
 				setOnTouchListener { _, _ -> true }
@@ -63,6 +63,8 @@ fun MbMathView(
 		},
 		update = { webView ->
 			webView.evaluateJavascript("updateFormula('${state.formula.replace("\\", "\\\\").replace("'", "\\'")}')", null)
+//			webView.evaluateJavascript("document.querySelector('.katex').style.fontSize = '${state.textSize}';", null)
+			webView.evaluateJavascript("setKatexFontSize(${state.textSize})", null)
 		},
 		modifier = modifier
 	)
@@ -72,10 +74,11 @@ fun MbMathView(
 fun rememberMbMathState(
 	initialFormula: String = "",
 	initialTextSize: String = "128px",
-	onRenderComplete: () -> Unit = {}
+	onRenderComplete: () -> Unit = {},
+	onFontSizeChange: (Float) -> Unit = {}
 ): MbMathState {
 	return remember {
-		MbMathState(initialFormula, initialTextSize, onRenderComplete)
+		MbMathState(initialFormula, initialTextSize, onRenderComplete, onFontSizeChange)
 	}
 }
 
@@ -83,7 +86,8 @@ fun rememberMbMathState(
 class MbMathState(
 	initialFormula: String,
 	initialTextSize: String,
-	val onRenderComplete: () -> Unit
+	val onRenderComplete: () -> Unit,
+	val onFontSizeChange: (Float) -> Unit
 ) {
 
 	var formula: String by mutableStateOf(initialFormula)
@@ -100,12 +104,28 @@ class MbMathState(
 		this.textSize = textSize
 	}
 
+	fun onFontSizeChanged(fontSize: Float) {
+		onFontSizeChange(fontSize)
+	}
+
+	fun changeKatexFontSize(fontSize: Float) {
+		textSize = "${fontSize}px"
+	}
 }
 
-private class LatexRenderCompleteCallback(private val callback: () -> Unit) {
+
+private class LatexRenderCompleteCallback(
+	private val callback: () -> Unit,
+	private val onFontSizeChange: (Float) -> Unit
+) {
 	@JavascriptInterface
 	fun onRenderComplete() {
 		callback()
+	}
+
+	@JavascriptInterface
+	fun updateFontSize(fontSize: Float) {
+		onFontSizeChange(fontSize)
 	}
 }
 
@@ -129,7 +149,6 @@ private object MbMathHelper {
                     display: flex;
                     justify-content: center;
                     align-items: center;
-                    font-size: $textSize;
                     overflow: hidden;
                 }
                 .container {
@@ -140,7 +159,9 @@ private object MbMathHelper {
                     height: 100%;
                     overflow: hidden;
                     position: relative;
+                    font-size: $textSize;
                 }
+                .katex { font-size: 1em !important; }
                 .formula {
                     visibility: hidden; /* Start as hidden */
                 }
@@ -154,7 +175,13 @@ private object MbMathHelper {
                 function updateFormula(newFormula) {
                     var formulaElement = document.getElementById('formula');
                     formulaElement.innerHTML = ""; // Clear existing content
-                    katex.render(newFormula, formulaElement);
+                    katex.render(newFormula, formulaElement, {
+                        throwOnError: false,
+                        displayMode: false,
+                        macros: {
+                            "\\displaystyle": ""
+                        }
+                    });
                     formulaElement.style.visibility = 'visible'; // Show after rendering
                     adjustFontSize();
                     MbMathView.onRenderComplete(); // Call the Kotlin function
@@ -168,6 +195,12 @@ private object MbMathHelper {
                         fontSize *= 0.9;
                         formulaElement.style.fontSize = fontSize + 'px';
                     }
+                    // Call the Kotlin function to update the font size
+                    MbMathView.updateFontSize(fontSize);
+                }
+
+                function setKatexFontSize(fontSize) {
+                    document.querySelectorAll('.katex').forEach(el => el.style.fontSize = fontSize);
                 }
 
                 window.onload = function() {
