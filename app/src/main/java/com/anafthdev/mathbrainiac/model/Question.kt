@@ -1,10 +1,12 @@
 package com.anafthdev.mathbrainiac.model
 
 import android.os.Parcelable
+import androidx.compose.runtime.Immutable
 import kotlinx.parcelize.Parcelize
 import kotlinx.serialization.Serializable
 
 @Parcelize
+@Immutable
 @Serializable
 data class Question(
 	val id: Int,

@@ -25,17 +25,19 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.anafthdev.mathbrainiac.foundation.theme.MathBrainiacTheme
 import com.anafthdev.mathbrainiac.foundation.theme.MbTheme
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 
 @Preview(device = "spec:width=392.7dp,height=850.9dp,dpi=440")
 @Composable
 private fun MultipleChoicePadPreview() {
 	MathBrainiacTheme {
 		MultipleChoicePad(
-			answers = listOf(
+			answers = persistentListOf(
 				"\\frac{1}{2}",
 				"1",
 				"\\frac{2}{3}",
-				"\\frac{5}{4}",
+				"\\frac{5}{4}"
 			),
 			onAnswerClicked = {},
 			modifier = Modifier
@@ -49,7 +51,7 @@ private fun MultipleChoicePadPreview() {
  */
 @Composable
 fun MultipleChoicePad(
-	answers: List<String>,
+	answers: ImmutableList<String>,
 	modifier: Modifier = Modifier,
 	onAllPadRendered: () -> Unit = {},
 	onAnswerClicked: (String) -> Unit

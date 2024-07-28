@@ -66,6 +66,8 @@ import com.anafthdev.mathbrainiac.foundation.uicomponent.MbTopAppBar
 import com.anafthdev.mathbrainiac.foundation.uicomponent.MultipleChoicePad
 import com.anafthdev.mathbrainiac.foundation.uicomponent.TrueOrFalsePad
 import com.anafthdev.mathbrainiac.model.Question
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.launch
 
 @Preview(showSystemUi = true)
@@ -293,7 +295,7 @@ private fun GameScreenInnerContent(
 
 		when (gamePad) {
 			GamePad.MultipleChoice -> MultipleChoicePad(
-				answers = currentQuestion?.answers ?: emptyList(),
+				answers = currentQuestion?.answers?.toImmutableList() ?: persistentListOf(),
 				onAnswerClicked = onAnswerClicked,
 				modifier = Modifier
 					.fillMaxWidth(0.92f)

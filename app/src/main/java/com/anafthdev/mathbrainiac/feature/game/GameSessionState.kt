@@ -1,6 +1,7 @@
 package com.anafthdev.mathbrainiac.feature.game
 
 import android.os.Parcelable
+import androidx.compose.runtime.Immutable
 import com.anafthdev.mathbrainiac.foundation.common.GameCategory
 import com.anafthdev.mathbrainiac.foundation.common.GameDifficulty
 import com.anafthdev.mathbrainiac.model.AnswerRecord
@@ -19,6 +20,7 @@ import kotlinx.parcelize.Parcelize
  * @property xp The XP gained by the player.
  */
 @Parcelize
+@Immutable
 data class GameSessionState(
 	val timeLeft: Int = 0,
 	val maxTime: Int = 0,

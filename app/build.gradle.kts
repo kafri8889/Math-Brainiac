@@ -71,6 +71,7 @@ dependencies {
 
     implementation(libs.kotlinx.metadata.jvm)
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.kotlinx.collections.immutable)
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.core.ktx)
