@@ -37,7 +37,6 @@ fun MbMathView(
 				)
 
 				webViewClient = client
-				setBackgroundColor(containerColor.toArgb())
 
 				settings.apply {
 					javaScriptEnabled = true
@@ -63,8 +62,8 @@ fun MbMathView(
 		},
 		update = { webView ->
 			webView.evaluateJavascript("updateFormula('${state.formula.replace("\\", "\\\\").replace("'", "\\'")}')", null)
-//			webView.evaluateJavascript("document.querySelector('.katex').style.fontSize = '${state.textSize}';", null)
 			webView.evaluateJavascript("setKatexFontSize(${state.textSize})", null)
+			webView.setBackgroundColor(containerColor.toArgb())
 		},
 		modifier = modifier
 	)
