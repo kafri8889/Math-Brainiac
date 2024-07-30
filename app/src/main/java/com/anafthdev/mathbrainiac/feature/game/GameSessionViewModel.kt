@@ -6,6 +6,7 @@ import com.anafthdev.mathbrainiac.data.datastore.MbPreferenceDataSource
 import com.anafthdev.mathbrainiac.foundation.base.BaseViewModel
 import com.anafthdev.mathbrainiac.foundation.common.GameCategory
 import com.anafthdev.mathbrainiac.foundation.common.GameDifficulty
+import com.anafthdev.mathbrainiac.foundation.common.LatexParser
 import com.anafthdev.mathbrainiac.foundation.common.QuestionGenerator
 import com.anafthdev.mathbrainiac.foundation.common.Timer
 import com.anafthdev.mathbrainiac.model.AnswerRecord
@@ -94,7 +95,7 @@ class GameSessionViewModel @Inject constructor(
 
                     updateState {
                         copy(
-                            answerRecords = this@GameSessionViewModel.answerRecords
+                            answerRecords = validateAnswer()
                         )
                     }
 
@@ -140,6 +141,35 @@ class GameSessionViewModel @Inject constructor(
                 }
             }
         )
+    }
+
+    /**
+     * Validate or manipulate answer before sending to game result screen.
+     */
+    private fun validateAnswer(): List<AnswerRecord> {
+        when (state.value.gameCategory) {
+            GameCategory.FractionSimplification -> {
+                for (i in answerRecords.indices) {
+                    LatexParser.parseFraction(answerRecords[i].answer)?.let {
+                        val (numerator, denominator) = it
+
+                        if (denominator == 1) {
+                            _answerRecords[i] = answerRecords[i].copy(
+                                answer = numerator.toString()
+                            )
+                        }
+                    }
+                }
+            }
+            GameCategory.BalancedEquations -> {}
+            GameCategory.SequencePatterns -> {}
+            GameCategory.RapidCalculations -> {}
+            GameCategory.TrueOrFalse -> {}
+            GameCategory.Trigonometry -> {}
+            GameCategory.Random -> {}
+        }
+
+        return answerRecords
     }
 
     private fun nextQuestion() {
