@@ -87,4 +87,6 @@ mathematics, as well as training the ability to make quick decisions.</string>
     <string name="new_high_score">New High Score</string>
     <string name="question">Question</string>
     <string name="your_answer">Your answer</string>
+    <string name="next">Next</string>
+    <string name="previous">Previous</string>
 </resources>
