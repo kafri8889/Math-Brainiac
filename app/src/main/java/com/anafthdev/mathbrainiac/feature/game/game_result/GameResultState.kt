@@ -7,5 +7,6 @@ import kotlinx.parcelize.Parcelize
 @Immutable
 @Parcelize
 data class GameResultState(
-    val isNewHighScore: Boolean = false
+    val isNewHighScore: Boolean = false,
+    val isGameValid: Boolean = true
 ): Parcelable

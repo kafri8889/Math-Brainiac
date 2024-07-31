@@ -28,7 +28,8 @@ sealed class Destination {
 
         @Serializable
         data class GameResult(
-            val isNewHighScore: Boolean
+            val isNewHighScore: Boolean,
+            val isGameValid: Boolean
         ): Destination()
     }
 

@@ -97,7 +97,7 @@ fun GameScreen(
 	gameSessionViewModel: GameSessionViewModel,
 	modifier: Modifier = Modifier,
 	onNavigationIconClicked: () -> Unit,
-	onGameFinished: (isNewHighScore: Boolean) -> Unit
+	onGameFinished: (isNewHighScore: Boolean, isGameValid: Boolean) -> Unit
 ) {
 
 	val state by viewModel.state.collectAsStateWithLifecycle()
@@ -159,7 +159,7 @@ fun GameScreen(
 	LaunchedEffect(Unit) {
 		gameSessionViewModel.event.collect { event ->
 			if (event is GameSessionEvent.GameFinished) {
-				onGameFinished(event.isNewHighScore)
+				onGameFinished(event.isNewHighScore, event.isValid)
 			}
 		}
 	}

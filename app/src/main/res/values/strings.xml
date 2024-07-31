@@ -89,4 +89,6 @@ mathematics, as well as training the ability to make quick decisions.</string>
     <string name="your_answer">Your answer</string>
     <string name="next">Next</string>
     <string name="previous">Previous</string>
+    <string name="invalid_game">Invalid Game</string>
+    <string name="invalid_game_msg">It seems like you answered the questions in a hurry. Please make sure to read and answer each question more carefully. You can try again to achieve a better result.</string>
 </resources>

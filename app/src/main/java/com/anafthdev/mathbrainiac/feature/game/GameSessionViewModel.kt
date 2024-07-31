@@ -93,54 +93,93 @@ class GameSessionViewModel @Inject constructor(
 
                     stopTimer()
 
+                    val validatedAnswerRecords = validateAnswer()
+
                     updateState {
                         copy(
-                            answerRecords = validateAnswer()
+                            answerRecords = validatedAnswerRecords
                         )
                     }
 
                     viewModelScope.launch {
+                        val isGameValid = validateGame(validatedAnswerRecords)
                         var isNewHighScore = false
 
-                        // Save XP, Coin and Score
-                        mbPreferenceDataSource.run {
-                            setCoins { it.coins + state.value.correctAnswerCount }
-                            setXp { it.xp + state.value.xp }
+                        if (isGameValid) {
+                            // The game is valid
 
-                            when (state.value.gameCategory) {
-                                GameCategory.FractionSimplification -> setFractionSimplificationHighScore {
-                                    isNewHighScore = state.value.score > it.fractionSimplification
-                                    max(it.fractionSimplification, state.value.score)
+                            // Save XP, Coin and Score
+                            mbPreferenceDataSource.run {
+                                setCoins { it.coins + state.value.correctAnswerCount }
+                                setXp { it.xp + state.value.xp }
+
+                                when (state.value.gameCategory) {
+                                    GameCategory.FractionSimplification -> setFractionSimplificationHighScore {
+                                        isNewHighScore = state.value.score > it.fractionSimplification
+                                        max(it.fractionSimplification, state.value.score)
+                                    }
+                                    GameCategory.BalancedEquations -> setBalancedEquationsHighScore {
+                                        isNewHighScore = state.value.score > it.balancedEquations
+                                        max(it.balancedEquations, state.value.score)
+                                    }
+                                    GameCategory.SequencePatterns -> setSequencePatternsHighScore {
+                                        isNewHighScore = state.value.score > it.sequencePatterns
+                                        max(it.sequencePatterns, state.value.score)
+                                    }
+                                    GameCategory.RapidCalculations -> setRapidCalculationsHighScore {
+                                        isNewHighScore = state.value.score > it.rapidCalculations
+                                        max(it.rapidCalculations, state.value.score)
+                                    }
+                                    GameCategory.TrueOrFalse -> setTrueOrFalseHighScore {
+                                        isNewHighScore = state.value.score > it.trueOrFalse
+                                        max(it.trueOrFalse, state.value.score)
+                                    }
+                                    GameCategory.Trigonometry -> setTrigonometryHighScore {
+                                        isNewHighScore = state.value.score > it.trigonometry
+                                        max(it.trigonometry, state.value.score)
+                                    }
+                                    else -> {}
                                 }
-                                GameCategory.BalancedEquations -> setBalancedEquationsHighScore {
-                                    isNewHighScore = state.value.score > it.balancedEquations
-                                    max(it.balancedEquations, state.value.score)
-                                }
-                                GameCategory.SequencePatterns -> setSequencePatternsHighScore {
-                                    isNewHighScore = state.value.score > it.sequencePatterns
-                                    max(it.sequencePatterns, state.value.score)
-                                }
-                                GameCategory.RapidCalculations -> setRapidCalculationsHighScore {
-                                    isNewHighScore = state.value.score > it.rapidCalculations
-                                    max(it.rapidCalculations, state.value.score)
-                                }
-                                GameCategory.TrueOrFalse -> setTrueOrFalseHighScore {
-                                    isNewHighScore = state.value.score > it.trueOrFalse
-                                    max(it.trueOrFalse, state.value.score)
-                                }
-                                GameCategory.Trigonometry -> setTrigonometryHighScore {
-                                    isNewHighScore = state.value.score > it.trigonometry
-                                    max(it.trigonometry, state.value.score)
-                                }
-                                else -> {}
+                            }
+                        } else {
+                            // Invalid game
+                            updateState {
+                                copy(
+                                    correctAnswerCount = 0,
+                                    score = 0,
+                                    xp = 0
+                                )
                             }
                         }
 
-                        sendEvent(GameSessionEvent.GameFinished(isNewHighScore))
+                        sendEvent(GameSessionEvent.GameFinished(isNewHighScore, isGameValid))
                     }
                 }
             }
         )
+    }
+
+    /**
+     * Validate the game result
+     *
+     * @return `true` if the game in current session is valid, false otherwise
+     */
+    private fun validateGame(records: List<AnswerRecord>): Boolean {
+        var valid = true
+
+        var totalTime = 0
+        var correctAnswer = 0
+        for (i in state.value.questions.indices) {
+            if (state.value.questions[i].correctAnswer == records[i].answer) correctAnswer++
+            totalTime += records[i].timeLeft
+        }
+
+        // if total time greater than max time * 96% (threshold), then invalid
+        if (totalTime > state.value.gameDifficulty.timePerQuestion * 10 * (96f/100f)) valid = false
+        // if correct answer greater than question size * 60% (threshold), then valid
+        if (correctAnswer >= 10 * (60f/100f)) valid = true
+
+        return valid
     }
 
     /**

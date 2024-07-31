@@ -226,10 +226,11 @@ private fun MathBrainiac() {
                         onNavigationIconClicked = {
                             navController.popBackStack<Destination.Home>(false)
                         },
-                        onGameFinished = { isNewHighScore ->
+                        onGameFinished = { isNewHighScore, isGameValid ->
                             navController.navigate(
                                 Destination.GameNav.GameResult(
-                                    isNewHighScore = isNewHighScore
+                                    isNewHighScore = isNewHighScore,
+                                    isGameValid = isGameValid
                                 )
                             )
                         }

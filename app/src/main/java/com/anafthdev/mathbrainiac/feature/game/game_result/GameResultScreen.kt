@@ -1,6 +1,7 @@
 package com.anafthdev.mathbrainiac.feature.game.game_result
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -40,6 +41,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -214,133 +216,167 @@ private fun GameResultScreenContent(
             }
         }
 
-        item {
+        if (!state.isGameValid) {
+            item {
+                Card(
+                    shape = RoundedCornerShape(16.dp),
+                    border = BorderStroke(
+                        width = 1.dp,
+                        color = MbTheme.colorScheme.red
+                    ),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MbTheme.colorScheme.redContainer
+                    ),
+                    modifier = Modifier
+                        .fillParentMaxWidth(0.92f)
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(8.dp)
+                    ) {
+                        Text(
+                            text = stringResource(id = R.string.invalid_game),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
 
-//            var currentQuestion by rememberSaveable { mutableStateOf(gameSessionState.questions[0].question) }
-//            var currentUserAnswer by rememberSaveable { mutableStateOf(gameSessionState.questions[0].question) }
-//            var currentCorrectAnswer by rememberSaveable { mutableStateOf(gameSessionState.questions[0].question) }
-
-            var currentQuestionIndex by rememberSaveable {
-                mutableIntStateOf(0)
+                        Text(
+                            text = "${stringResource(id = R.string.invalid_game_msg)} ≧◡≦",
+                            style = MaterialTheme.typography.bodyMedium,
+                            textAlign = TextAlign.Justify
+                        )
+                    }
+                }
             }
+        }
 
-            Column(
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier
-                    .fillParentMaxWidth(0.92f)
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(MbTheme.colorScheme.primaryContainer)
-                    .border(1.dp, MbTheme.colorScheme.secondary, RoundedCornerShape(16.dp))
-            ) {
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Row(
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 8.dp)
-                ) {
-                    Text(
-                        text = stringResource(id = R.string.correct_answer),
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            fontWeight = FontWeight.Medium
-                        )
-                    )
-
-                    Text(
-                        text = gameSessionState.correctAnswerCount.toString(),
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            fontWeight = FontWeight.Medium
-                        )
-                    )
+        if (state.isGameValid) {
+            item {
+                var currentQuestionIndex by rememberSaveable {
+                    mutableIntStateOf(0)
                 }
 
-                Row(
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 8.dp)
+                        .fillParentMaxWidth(0.92f)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(MbTheme.colorScheme.primaryContainer)
+                        .border(1.dp, MbTheme.colorScheme.secondary, RoundedCornerShape(16.dp))
                 ) {
-                    Text(
-                        text = stringResource(id = R.string.wrong_answer),
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            fontWeight = FontWeight.Medium
-                        )
-                    )
+                    Spacer(modifier = Modifier.height(8.dp))
 
-                    Text(
-                        text = "${gameSessionState.questions.size - gameSessionState.correctAnswerCount}",
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            fontWeight = FontWeight.Medium
-                        )
-                    )
-                }
-
-                HorizontalDivider(
-                    color = MbTheme.colorScheme.secondary
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                ResultView(
-                    question = gameSessionState.questions[currentQuestionIndex].question,
-                    userAnswer = gameSessionState.answerRecords[currentQuestionIndex].answer,
-                    correctAnswer = gameSessionState.questions[currentQuestionIndex].correctAnswer,
-                    modifier = Modifier
-                        .padding(horizontal = 8.dp)
-                        .fillMaxWidth()
-                )
-
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier
-                        .padding(horizontal = 8.dp)
-                        .fillMaxWidth()
-                ) {
-                    MbButton(
-                        enabled = currentQuestionIndex > 0,
-                        onClick = {
-                            if (currentQuestionIndex > 0) currentQuestionIndex--
-                        },
+                    Row(
+                        horizontalArrangement = Arrangement.SpaceBetween,
                         modifier = Modifier
-                            .weight(1f)
+                            .fillMaxWidth()
+                            .padding(horizontal = 8.dp)
                     ) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_arrow_left),
-                            contentDescription = null,
-                            tint = MbTheme.colorScheme.contentColorOf(MbTheme.colorScheme.primary)
+                        Text(
+                            text = stringResource(id = R.string.correct_answer),
+                            style = MaterialTheme.typography.bodyMedium.copy(
+                                fontWeight = FontWeight.Medium
+                            )
                         )
-
-                        Spacer(modifier = Modifier.width(8.dp))
 
                         Text(
-                            text = stringResource(id = R.string.previous)
+                            text = gameSessionState.correctAnswerCount.toString(),
+                            style = MaterialTheme.typography.bodyMedium.copy(
+                                fontWeight = FontWeight.Medium
+                            )
                         )
                     }
 
-                    MbButton(
-                        enabled = currentQuestionIndex < gameSessionState.questions.size - 1,
-                        onClick = {
-                            if (currentQuestionIndex < gameSessionState.questions.size - 1) currentQuestionIndex++
-                        },
+                    Row(
+                        horizontalArrangement = Arrangement.SpaceBetween,
                         modifier = Modifier
-                            .weight(1f)
+                            .fillMaxWidth()
+                            .padding(horizontal = 8.dp)
                     ) {
                         Text(
-                            text = stringResource(id = R.string.next)
+                            text = stringResource(id = R.string.wrong_answer),
+                            style = MaterialTheme.typography.bodyMedium.copy(
+                                fontWeight = FontWeight.Medium
+                            )
                         )
 
-                        Spacer(modifier = Modifier.width(8.dp))
-
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_arrow_right),
-                            contentDescription = null,
-                            tint = MbTheme.colorScheme.contentColorOf(MbTheme.colorScheme.primary)
+                        Text(
+                            text = "${gameSessionState.questions.size - gameSessionState.correctAnswerCount}",
+                            style = MaterialTheme.typography.bodyMedium.copy(
+                                fontWeight = FontWeight.Medium
+                            )
                         )
                     }
-                }
 
-                Spacer(modifier = Modifier.height(8.dp))
+                    HorizontalDivider(
+                        color = MbTheme.colorScheme.secondary
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    ResultView(
+                        question = gameSessionState.questions[currentQuestionIndex].question,
+                        userAnswer = gameSessionState.answerRecords[currentQuestionIndex].answer,
+                        correctAnswer = gameSessionState.questions[currentQuestionIndex].correctAnswer,
+                        modifier = Modifier
+                            .padding(horizontal = 8.dp)
+                            .fillMaxWidth()
+                    )
+
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier
+                            .padding(horizontal = 8.dp)
+                            .fillMaxWidth()
+                    ) {
+                        MbButton(
+                            enabled = currentQuestionIndex > 0,
+                            onClick = {
+                                if (currentQuestionIndex > 0) currentQuestionIndex--
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                        ) {
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_arrow_left),
+                                contentDescription = null,
+                                tint = MbTheme.colorScheme.contentColorOf(MbTheme.colorScheme.primary)
+                            )
+
+                            Spacer(modifier = Modifier.width(8.dp))
+
+                            Text(
+                                text = stringResource(id = R.string.previous)
+                            )
+                        }
+
+                        MbButton(
+                            enabled = currentQuestionIndex < gameSessionState.questions.size - 1,
+                            onClick = {
+                                if (currentQuestionIndex < gameSessionState.questions.size - 1) currentQuestionIndex++
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                        ) {
+                            Text(
+                                text = stringResource(id = R.string.next)
+                            )
+
+                            Spacer(modifier = Modifier.width(8.dp))
+
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_arrow_right),
+                                contentDescription = null,
+                                tint = MbTheme.colorScheme.contentColorOf(MbTheme.colorScheme.primary)
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
             }
         }
 

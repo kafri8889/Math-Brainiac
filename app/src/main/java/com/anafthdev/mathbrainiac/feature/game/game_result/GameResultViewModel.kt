@@ -18,6 +18,7 @@ class GameResultViewModel @Inject constructor(
 ) {
 
     private val isNewHighScore: Flow<Boolean> = savedStateHandle.getStateFlow("isNewHighScore", false)
+    private val isGameValid: Flow<Boolean> = savedStateHandle.getStateFlow("isGameValid", true)
 
     init {
         viewModelScope.launch {
@@ -25,6 +26,16 @@ class GameResultViewModel @Inject constructor(
                 updateState {
                     copy(
                         isNewHighScore = isNewHighScore
+                    )
+                }
+            }
+        }
+
+        viewModelScope.launch {
+            isGameValid.collectLatest { isGameValid ->
+                updateState {
+                    copy(
+                        isGameValid = isGameValid
                     )
                 }
             }
