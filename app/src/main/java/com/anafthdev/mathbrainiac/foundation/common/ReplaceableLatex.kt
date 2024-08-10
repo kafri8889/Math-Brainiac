@@ -3,93 +3,141 @@ package com.anafthdev.mathbrainiac.foundation.common
 import com.anafthdev.mathbrainiac.foundation.util.Replacement
 import com.anafthdev.mathbrainiac.foundation.util.replaceMultipleRanges
 
-interface ReplaceableLatex {
+abstract class ReplaceableLatex {
 
-    val latex: String
+    abstract val latex: String
 
-    fun replaceFraction(id: String, numerator: String, denominator: String): String
+    abstract fun replaceFraction(id: String, numerator: String, denominator: String): String
+
+    abstract fun replaceInt(id: String, num: String): String
 
     fun replaceFraction(id: String, numerator: Int, denominator: Int): String = replaceFraction(id, numerator.toString(), denominator.toString())
 
-}
-
-class ReplaceableLatexBuilder: LatexBuilder() {
-
     /**
-     * Current character position
+     * Merge two [ReplaceableLatex] to one
      */
-    private var currPos = 0
+    fun merge(other: ReplaceableLatex): ReplaceableLatex {
+        val currentLatexLength = latex.length
+        return Builder().apply {
+            append(latex)
+            append(other.latex)
 
-    private val replaceableItems = arrayListOf<ReplaceableItem>()
-
-    override fun append(s: String): ReplaceableLatexBuilder {
-        currPos += s.length
-        super.append(s)
-        return this
+            replaceableItems.forEach { addReplaceableItem(it) }
+            other.replaceableItems.forEach { addReplaceableItem(it.adjustPosition(currentLatexLength)) }
+        }.build()
     }
 
-    override fun append(s: Int): ReplaceableLatexBuilder {
-        currPos += s.toString().length
-        super.append(s)
-        return this
-    }
+    protected abstract val replaceableItems: List<ReplaceableItem>
 
-    override fun appendFraction(numerator: String, denominator: String): ReplaceableLatexBuilder {
-        val latex = "\\frac{$numerator}{$denominator}"
-        currPos += latex.length
-        super.appendFraction(numerator, denominator)
-        return this
-    }
+    class Builder : LatexBuilder() {
+        /**
+         * Current character position
+         */
+        private var currPos = 0
 
-    override fun appendFraction(numerator: Int, denominator: Int): ReplaceableLatexBuilder {
-        return appendFraction(numerator.toString(), denominator.toString())
-    }
+        private val replaceableItems = arrayListOf<ReplaceableItem>()
 
-    fun appendReplaceableFraction(
-        id: String,
-        numeratorPlaceholder: String = "?",
-        denominatorPlaceholder: String = "?"
-    ): ReplaceableLatexBuilder {
-        currPos += "\\frac{".length
-        val numeratorPos = currPos
-        currPos += "$numeratorPlaceholder}{".length
-        val denominatorPos = currPos
-        currPos += "$denominatorPlaceholder}".length
+        override fun append(vararg s: String): Builder {
+            for (ss in s) currPos += ss.length
+            super.append(*s)
+            return this
+        }
 
-        replaceableItems.add(ReplaceableFraction(id, numeratorPlaceholder, denominatorPlaceholder, numeratorPos, denominatorPos))
+        override fun append(vararg n: Int): Builder {
+            for (num in n) currPos += num.toString().length
+            super.append(*n)
+            return this
+        }
 
-        appendFraction(numeratorPlaceholder, denominatorPlaceholder)
+        override fun appendFraction(numerator: String, denominator: String): Builder {
+            val latex = "\\frac{$numerator}{$denominator}"
+            currPos += latex.length
+            super.appendFraction(numerator, denominator)
+            return this
+        }
 
-        return this
-    }
+        override fun appendFraction(numerator: Int, denominator: Int): Builder {
+            return appendFraction(numerator.toString(), denominator.toString())
+        }
 
-    fun build(): ReplaceableLatex {
-        return object : ReplaceableLatex {
-            override val latex: String
-                get() = this@ReplaceableLatexBuilder.toString()
+        fun appendReplaceableInt(
+            id: String,
+            numPlaceholder: String = "?"
+        ): Builder {
+            replaceableItems.add(ReplaceableInt(id, numPlaceholder, currPos))
+            append(numPlaceholder)
+            return this
+        }
 
-            override fun replaceFraction(id: String, numerator: String, denominator: String): String {
-                replaceableItems
-                    .find { it.id == id }
-                    ?.let {
-                        if (it is ReplaceableFraction) {
-                            return latex
-                                .replaceMultipleRanges(
-                                    listOf(
-                                        Replacement(it.numeratorPos, it.numeratorPlaceholder.length, numerator),
-                                        Replacement(it.denominatorPos, it.denominatorPlaceholder.length, denominator),
+        fun appendReplaceableFraction(
+            id: String,
+            numeratorPlaceholder: String = "?",
+            denominatorPlaceholder: String = "?"
+        ): Builder {
+            currPos += "\\frac{".length
+            val numeratorPos = currPos
+            currPos += "$numeratorPlaceholder}{".length
+            val denominatorPos = currPos
+            currPos += "$denominatorPlaceholder}".length
+
+            replaceableItems.add(ReplaceableFraction(id, numeratorPlaceholder, denominatorPlaceholder, numeratorPos, denominatorPos))
+
+            appendFraction(numeratorPlaceholder, denominatorPlaceholder)
+
+            return this
+        }
+
+        fun build(): ReplaceableLatex {
+            return object : ReplaceableLatex() {
+                override val latex: String
+                    get() = this@Builder.toString()
+
+                override val replaceableItems: List<ReplaceableItem>
+                    get() = this@Builder.replaceableItems
+
+                override fun replaceFraction(id: String, numerator: String, denominator: String): String {
+                    replaceableItems
+                        .find { it.id == id }
+                        ?.let {
+                            if (it is ReplaceableFraction) {
+                                return latex
+                                    .replaceMultipleRanges(
+                                        listOf(
+                                            Replacement(it.numeratorPos, it.numeratorPlaceholder.length, numerator),
+                                            Replacement(it.denominatorPos, it.denominatorPlaceholder.length, denominator),
+                                        )
                                     )
-                                )
+                            }
                         }
-                    }
 
-                return latex
+                    return latex
+                }
+
+                override fun replaceInt(id: String, num: String): String {
+                    replaceableItems
+                        .find { it.id == id }
+                        ?.let {
+                            if (it is ReplaceableInt) {
+                                return latex
+                                    .replaceMultipleRanges(
+                                        listOf(Replacement(it.pos, it.numPlaceholder.length, num))
+                                    )
+                            }
+                        }
+
+                    return latex
+                }
             }
+        }
+
+        fun addReplaceableItem(item: ReplaceableItem) {
+            replaceableItems.add(item)
         }
     }
 
-    private interface ReplaceableItem {
+    interface ReplaceableItem {
         val id: String
+        fun adjustPosition(offset: Int): ReplaceableItem
     }
 
     private data class ReplaceableFraction(
@@ -98,6 +146,66 @@ class ReplaceableLatexBuilder: LatexBuilder() {
         val denominatorPlaceholder: String,
         val numeratorPos: Int,
         val denominatorPos: Int
-    ): ReplaceableItem
+    ) : ReplaceableItem {
+        override fun adjustPosition(offset: Int): ReplaceableItem {
+            return copy(numeratorPos = numeratorPos + offset, denominatorPos = denominatorPos + offset)
+        }
+    }
 
+    private data class ReplaceableInt(
+        override val id: String,
+        val numPlaceholder: String,
+        val pos: Int
+    ) : ReplaceableItem {
+        override fun adjustPosition(offset: Int): ReplaceableItem {
+            return copy(pos = pos + offset)
+        }
+    }
+}
+
+fun main() {
+    val rep1 = ReplaceableLatex.Builder()
+        .append("2 + ")
+        .appendReplaceableInt("X", "X")
+        .build()
+
+    val rep2 = ReplaceableLatex.Builder()
+        .append(" = ")
+        .build()
+
+    val rep3 = ReplaceableLatex.Builder()
+        .appendReplaceableInt("YZ", "YdasdfdsZ")
+        .build()
+
+    val merged = rep1.merge(rep2).merge(rep3)
+
+    // Expected: 2 + X = YZ
+    println(merged.latex)
+
+    // Expected: 2 + 1 = YZ
+    println(merged.replaceInt("X", "1"))
+
+    // Expected: 2 + X = 3
+    // Got: 3+ X = YZ
+    println(merged.replaceInt("YZ", "3"))
+
+    println()
+
+    val fr1 = ReplaceableLatex.Builder()
+        .appendReplaceableFraction("fr1", "X", "Y")
+        .build()
+
+    val fr2 = ReplaceableLatex.Builder()
+        .append(" => ")
+        .build()
+
+    val fr3 = ReplaceableLatex.Builder()
+        .appendReplaceableFraction("fr3", "Song xinran", "Ju Jingyi")
+        .build()
+
+    val mergedFr = fr1.merge(fr2).merge(fr3)
+
+    println(mergedFr.latex)
+    println(mergedFr.replaceFraction("fr1", "2", "4"))
+    println(mergedFr.replaceFraction("fr3", "1", "2"))
 }

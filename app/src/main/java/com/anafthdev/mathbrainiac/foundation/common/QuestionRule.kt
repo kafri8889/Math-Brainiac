@@ -74,4 +74,19 @@ object QuestionRules {
 			}
 		}
 	}
+
+	open class BalancedEquationsRule {
+
+		class RandomNum(private val randomSeed: Int? = null): BalancedEquationsRule(), QuestionRule<Int> {
+			override fun getRule(gameDifficulty: GameDifficulty): Int {
+				val random = if (randomSeed == null) Random else Random(randomSeed)
+
+				return when (gameDifficulty) {
+					GameDifficulty.Easy -> random.nextInt(1, 11)
+					GameDifficulty.Medium -> random.nextInt(1, 21)
+					GameDifficulty.Hard -> random.nextInt(1, 31)
+				}
+			}
+		}
+	}
 }

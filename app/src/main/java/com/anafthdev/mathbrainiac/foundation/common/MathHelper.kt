@@ -1,5 +1,7 @@
 package com.anafthdev.mathbrainiac.foundation.common
 
+import kotlin.math.abs
+
 object MathHelper {
 
 	/**
@@ -15,6 +17,8 @@ object MathHelper {
 		}
 		return x
 	}
+
+	fun lcm(a: Int, b: Int): Int = abs(a * b) / gcd(a, b)
 
 	object FractionSimplification {
 		fun getNumeratorAndDenominatorFromDecimal(decimal: Double): Pair<Int, Int> {

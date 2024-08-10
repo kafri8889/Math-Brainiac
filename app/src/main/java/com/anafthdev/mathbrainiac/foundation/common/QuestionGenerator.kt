@@ -27,7 +27,18 @@ class QuestionGenerator {
 					)
 				}
 			}
-			GameCategory.BalancedEquations -> {}
+			GameCategory.BalancedEquations -> {
+				val generator = BalanceEquationQuestionGenerator()
+
+				repeat(amount) {
+					dest.add(
+						generator.generateQuestion(
+							id = it,
+							gameDifficulty = gameDifficulty
+						)
+					)
+				}
+			}
 			GameCategory.SequencePatterns -> {}
 			GameCategory.RapidCalculations -> {}
 			GameCategory.TrueOrFalse -> {}
@@ -194,4 +205,42 @@ private class FractionSimplificationQuestionGenerator {
 			else -> throw UnsupportedOperationException("Unsupported model: $model")
 		}
 	}
+}
+
+private class BalanceEquationQuestionGenerator {
+
+	fun generateQuestion(
+		gameDifficulty: GameDifficulty,
+		id: Int = Random.nextInt()
+	): Question {
+		val template = when (gameDifficulty) {
+			GameDifficulty.Easy -> QuestionModels.BalancedEquation.Templates.Template1(
+				supportedOperator = setOf(Operator.Plus, Operator.Minus),
+				numRange = 1..15
+			)
+			GameDifficulty.Medium -> QuestionModels.BalancedEquation.Templates.getRandomTemplate(
+				supportedOperator = setOf(Operator.Plus, Operator.Minus, Operator.Multiply),
+				randomizeOperator = true,
+				numRange = 1..10,
+				randomRange = 0..1
+			)
+			GameDifficulty.Hard -> QuestionModels.BalancedEquation.Templates.getRandomTemplate(
+				supportedOperator = setOf(Operator.Plus, Operator.Minus, Operator.Multiply, Operator.Divide),
+				randomizeOperator = true,
+				numRange = 1..10,
+				randomRange = 1..2
+			)
+		}
+
+		val (question, answers) = template.generateRandomEquation()
+
+		return Question(
+			id = id,
+			question = question,
+			answeredQuestion = question,
+			correctAnswer = answers[0].toString(),
+			answers = answers.map { it.toString() }.shuffled()
+		)
+	}
+
 }

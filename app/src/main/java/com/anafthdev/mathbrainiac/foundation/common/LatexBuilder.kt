@@ -4,13 +4,13 @@ open class LatexBuilder {
 
 	private val stringBuilder = StringBuilder()
 
-	open fun append(s: String): LatexBuilder {
-		stringBuilder.append(s)
+	open fun append(vararg s: String): LatexBuilder {
+		for (ss in s) stringBuilder.append(ss)
 		return this
 	}
 
-	open fun append(s: Int): LatexBuilder {
-		stringBuilder.append(s)
+	open fun append(vararg n: Int): LatexBuilder {
+		for (num in n) stringBuilder.append(num)
 		return this
 	}
 

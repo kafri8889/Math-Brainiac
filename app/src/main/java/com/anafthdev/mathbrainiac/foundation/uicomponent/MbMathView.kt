@@ -72,7 +72,7 @@ fun MbMathView(
 @Composable
 fun rememberMbMathState(
 	initialFormula: String = "",
-	initialTextSize: String = "128px",
+	initialTextSize: String = "96px",
 	onRenderComplete: () -> Unit = {},
 	onFontSizeChange: (Float) -> Unit = {}
 ): MbMathState {
@@ -171,42 +171,45 @@ private object MbMathHelper {
                 <div class="formula" id="formula"></div>
             </div>
             <script>
-                function updateFormula(newFormula) {
-                    var formulaElement = document.getElementById('formula');
-                    formulaElement.innerHTML = ""; // Clear existing content
-                    katex.render(newFormula, formulaElement, {
-                        throwOnError: false,
-                        displayMode: false,
-                        macros: {
-                            "\\displaystyle": ""
-                        }
-                    });
-                    formulaElement.style.visibility = 'visible'; // Show after rendering
-                    adjustFontSize();
-                    MbMathView.onRenderComplete(); // Call the Kotlin function
-                }
+    			function updateFormula(newFormula) {
+    			    var formulaElement = document.getElementById('formula');
+    			    formulaElement.innerHTML = ""; // Clear existing content
+    			    katex.render(newFormula, formulaElement, {
+    			        throwOnError: false,
+    			        displayMode: false, // Ubah ke true untuk memungkinkan multi-line
+    			        macros: {
+    			            "\\displaystyle": ""
+    			        }
+    			    });
+    			    formulaElement.style.visibility = 'visible'; // Show after rendering
+    			    setTimeout(adjustFontSize, 0); // Gunakan setTimeout untuk memastikan DOM telah diperbarui
+    			    MbMathView.onRenderComplete(); // Call the Kotlin function
+    			}
 
-                function adjustFontSize() {
-                    var formulaElement = document.getElementById('formula');
-                    var parentElement = formulaElement.parentElement;
-                    var fontSize = parseFloat(window.getComputedStyle(formulaElement).fontSize);
-                    while ((formulaElement.scrollWidth > parentElement.clientWidth || formulaElement.scrollHeight > parentElement.clientHeight) && fontSize > 1) {
-                        fontSize *= 0.9;
-                        formulaElement.style.fontSize = fontSize + 'px';
-                    }
-                    // Call the Kotlin function to update the font size
-                    MbMathView.updateFontSize(fontSize);
-                }
+    			function adjustFontSize() {
+    			    var formulaElement = document.getElementById('formula');
+    			    var parentElement = formulaElement.parentElement;
+    			    var fontSize = parseFloat(window.getComputedStyle(parentElement).fontSize);
+    			    formulaElement.style.fontSize = fontSize + 'px'; // Reset ukuran font
 
-                function setKatexFontSize(fontSize) {
-                    document.querySelectorAll('.katex').forEach(el => el.style.fontSize = fontSize);
-                }
+    			    while ((formulaElement.scrollWidth > parentElement.clientWidth || formulaElement.scrollHeight > parentElement.clientHeight) && fontSize > 1) {
+    			        fontSize *= 0.9;
+    			        formulaElement.style.fontSize = fontSize + 'px';
+    			    }
+    			    // Call the Kotlin function to update the font size
+    			    MbMathView.updateFontSize(fontSize);
+    			}
 
-                window.onload = function() {
-                    updateFormula("${formula.replace("\\", "\\\\").replace("'", "\\'")}");
-                };
-                window.onresize = adjustFontSize;
-            </script>
+    			function setKatexFontSize(fontSize) {
+    			    document.querySelector('.container').style.fontSize = fontSize;
+    			    adjustFontSize(); // Panggil adjustFontSize setelah mengubah ukuran font
+    			}
+
+    			window.onload = function() {
+    			    updateFormula("${formula.replace("\\", "\\\\").replace("'", "\\'")}");
+    			};
+    			window.onresize = adjustFontSize;
+			</script>
         </body>
         </html>
         """.trimIndent()

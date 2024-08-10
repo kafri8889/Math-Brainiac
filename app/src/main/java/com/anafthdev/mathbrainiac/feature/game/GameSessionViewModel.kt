@@ -50,10 +50,6 @@ class GameSessionViewModel @Inject constructor(
             }
 
             override fun onFinish() {
-                if (state.value.currentQuestionIndex + 1 >= state.value.questions.size) {
-                    sessionListener?.onGameFinished()
-                }
-
                 sessionListener?.onTimeFinished()
             }
         })
@@ -101,8 +97,9 @@ class GameSessionViewModel @Inject constructor(
                         )
                     }
 
+                    val isGameValid = validateGame(validatedAnswerRecords)
+
                     viewModelScope.launch {
-                        val isGameValid = validateGame(validatedAnswerRecords)
                         var isNewHighScore = false
 
                         if (isGameValid) {
@@ -169,6 +166,8 @@ class GameSessionViewModel @Inject constructor(
 
         var totalTime = 0
         var correctAnswer = 0
+
+        Timber.d("questions: ${state.value.questions}, records: $records")
         for (i in state.value.questions.indices) {
             if (state.value.questions[i].correctAnswer == records[i].answer) correctAnswer++
             totalTime += records[i].timeLeft
@@ -292,12 +291,16 @@ class GameSessionViewModel @Inject constructor(
                 timeLeft = state.value.timeLeft
             )
 
-            if (!_answerRecords.any { it.questionId == answerRecord.questionId }) {
-                sessionListener?.onQuestionAnswered(question, answerRecord)
-                _answerRecords.add(answerRecord)
+            Timber.d("Current question: $question")
+            Timber.d("Answer record to insert: $answerRecord")
+            Timber.d("Answer records before: $_answerRecords")
 
-                nextQuestion()
-            }
+            sessionListener?.onQuestionAnswered(question, answerRecord)
+            _answerRecords.add(answerRecord)
+
+            nextQuestion()
+
+            Timber.d("Answer records after: $_answerRecords")
         }
     }
 
