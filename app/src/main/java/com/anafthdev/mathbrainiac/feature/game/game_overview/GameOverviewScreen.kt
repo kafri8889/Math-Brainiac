@@ -40,6 +40,7 @@ import com.anafthdev.mathbrainiac.foundation.uicomponent.MbButton
 import com.anafthdev.mathbrainiac.foundation.uicomponent.MbIconButton
 import com.anafthdev.mathbrainiac.foundation.uicomponent.MbRadioButton
 import com.anafthdev.mathbrainiac.foundation.uicomponent.MbTopAppBar
+import kotlin.time.Duration.Companion.seconds
 
 @Preview(showSystemUi = true)
 @Composable
@@ -74,7 +75,13 @@ fun GameOverviewScreen(
 		onGameDifficultyChanged = viewModel::setGameDifficulty,
 		onNavigationIconClicked = onNavigationIconClicked,
 		onStartClicked = {
-			gameSessionViewModel.startSession(state.gameDifficulty, state.gameCategory)
+			// Beberapa kategori game ada model yang terlalu sulit, jadi timer waktu akan disamakan di semua difficulty
+			val timePerQuestion = when (state.gameCategory) {
+				GameCategory.BalancedEquations -> GameDifficulty.Easy.timePerQuestion.seconds
+				else -> state.gameDifficulty.timePerQuestion.seconds
+			}
+
+			gameSessionViewModel.startSession(state.gameDifficulty, state.gameCategory, timePerQuestion)
 			onStartClicked()
 		},
 		modifier = modifier
@@ -200,6 +207,7 @@ private fun GameOverviewScreenContent(
 		}
 
 		item {
+			// TODO: Ubah textnya ke animasi loding pas nunggu questionnya di generate
 			MbButton(
 				onClick = onStartClicked,
 				modifier = Modifier

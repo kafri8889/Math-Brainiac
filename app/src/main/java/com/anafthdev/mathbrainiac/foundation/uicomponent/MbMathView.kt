@@ -45,7 +45,10 @@ fun MbMathView(
 					setSupportZoom(false)
 				}
 
-				addJavascriptInterface(LatexRenderCompleteCallback(state.onRenderComplete, state::onFontSizeChanged), "MbMathView")
+				addJavascriptInterface(
+					LatexRenderCompleteCallback(state.onRenderComplete, state::onFontSizeChanged),
+					"MbMathView"
+				)
 
 				// Disable text selection and interaction
 				setOnTouchListener { _, _ -> true }
@@ -53,7 +56,7 @@ fun MbMathView(
 				// Load initial HTML
 				loadDataWithBaseURL(
 					"file:///android_asset/",
-					MbMathHelper.buildHtml(state.formula, state.textSize, textAlignment),
+					MbMathHelper.buildHtml(state.formula, state.textSize, textAlignment, state.displayMode),
 					"text/html",
 					"UTF-8",
 					null
@@ -73,11 +76,12 @@ fun MbMathView(
 fun rememberMbMathState(
 	initialFormula: String = "",
 	initialTextSize: String = "96px",
+	initialDisplayMode: Boolean = false,
 	onRenderComplete: () -> Unit = {},
 	onFontSizeChange: (Float) -> Unit = {}
 ): MbMathState {
 	return remember {
-		MbMathState(initialFormula, initialTextSize, onRenderComplete, onFontSizeChange)
+		MbMathState(initialFormula, initialTextSize, initialDisplayMode, onRenderComplete, onFontSizeChange)
 	}
 }
 
@@ -85,6 +89,7 @@ fun rememberMbMathState(
 class MbMathState(
 	initialFormula: String,
 	initialTextSize: String,
+	val displayMode: Boolean,
 	val onRenderComplete: () -> Unit,
 	val onFontSizeChange: (Float) -> Unit
 ) {
@@ -112,7 +117,6 @@ class MbMathState(
 	}
 }
 
-
 private class LatexRenderCompleteCallback(
 	private val callback: () -> Unit,
 	private val onFontSizeChange: (Float) -> Unit
@@ -130,7 +134,12 @@ private class LatexRenderCompleteCallback(
 
 private object MbMathHelper {
 
-	fun buildHtml(formula: String, textSize: String, textAlignment: Alignment.Horizontal): String {
+	fun buildHtml(
+		formula: String,
+		textSize: String,
+		textAlignment: Alignment.Horizontal,
+		displayMode: Boolean  // Add this parameter
+	): String {
 		return """
         <!DOCTYPE html>
         <html>
@@ -171,26 +180,26 @@ private object MbMathHelper {
                 <div class="formula" id="formula"></div>
             </div>
             <script>
-    			function updateFormula(newFormula) {
-    			    var formulaElement = document.getElementById('formula');
-    			    formulaElement.innerHTML = ""; // Clear existing content
-    			    katex.render(newFormula, formulaElement, {
-    			        throwOnError: false,
-    			        displayMode: false, // Ubah ke true untuk memungkinkan multi-line
-    			        macros: {
-    			            "\\displaystyle": ""
-    			        }
-    			    });
-    			    formulaElement.style.visibility = 'visible'; // Show after rendering
-    			    setTimeout(adjustFontSize, 0); // Gunakan setTimeout untuk memastikan DOM telah diperbarui
-    			    MbMathView.onRenderComplete(); // Call the Kotlin function
-    			}
+                function updateFormula(newFormula) {
+                    var formulaElement = document.getElementById('formula');
+                    formulaElement.innerHTML = ""; // Clear existing content
+                    katex.render(newFormula, formulaElement, {
+                        throwOnError: false,
+                        displayMode: $displayMode,  // Apply the display mode
+                        macros: {
+                            "\\displaystyle": ""
+                        }
+                    });
+                    formulaElement.style.visibility = 'visible'; // Show after rendering
+                    setTimeout(adjustFontSize, 0); // Use setTimeout to ensure the DOM is updated
+                    MbMathView.onRenderComplete(); // Call the Kotlin function
+                }
 
-    			function adjustFontSize() {
-    			    var formulaElement = document.getElementById('formula');
-    			    var parentElement = formulaElement.parentElement;
-    			    var fontSize = parseFloat(window.getComputedStyle(parentElement).fontSize);
-    			    formulaElement.style.fontSize = fontSize + 'px'; // Reset ukuran font
+                function adjustFontSize() {
+                    var formulaElement = document.getElementById('formula');
+                    var parentElement = formulaElement.parentElement;
+                    var fontSize = parseFloat(window.getComputedStyle(parentElement).fontSize);
+                    formulaElement.style.fontSize = fontSize + 'px'; // Reset font size
 
     			    while ((formulaElement.scrollWidth > parentElement.clientWidth || formulaElement.scrollHeight > parentElement.clientHeight) && fontSize > 1) {
     			        fontSize *= 0.9;
@@ -200,10 +209,10 @@ private object MbMathHelper {
     			    MbMathView.updateFontSize(fontSize);
     			}
 
-    			function setKatexFontSize(fontSize) {
-    			    document.querySelector('.container').style.fontSize = fontSize;
-    			    adjustFontSize(); // Panggil adjustFontSize setelah mengubah ukuran font
-    			}
+                function setKatexFontSize(fontSize) {
+                    document.querySelector('.container').style.fontSize = fontSize;
+                    adjustFontSize(); // Call adjustFontSize after changing the font size
+                }
 
     			window.onload = function() {
     			    updateFormula("${formula.replace("\\", "\\\\").replace("'", "\\'")}");

@@ -45,6 +45,8 @@ class QuestionGenerator {
 			GameCategory.Trigonometry -> {}
 			GameCategory.Random -> {}
 		}
+
+		println("Generated question: $dest")
 	}
 
 }
@@ -218,17 +220,16 @@ private class BalanceEquationQuestionGenerator {
 				supportedOperator = setOf(Operator.Plus, Operator.Minus),
 				numRange = 1..15
 			)
-			GameDifficulty.Medium -> QuestionModels.BalancedEquation.Templates.getRandomTemplate(
+			GameDifficulty.Medium -> QuestionModels.BalancedEquation.Templates.Template2(
 				supportedOperator = setOf(Operator.Plus, Operator.Minus, Operator.Multiply),
 				randomizeOperator = true,
-				numRange = 1..10,
-				randomRange = 0..1
+				numRange = 1..12
 			)
 			GameDifficulty.Hard -> QuestionModels.BalancedEquation.Templates.getRandomTemplate(
 				supportedOperator = setOf(Operator.Plus, Operator.Minus, Operator.Multiply, Operator.Divide),
 				randomizeOperator = true,
-				numRange = 1..10,
-				randomRange = 1..2
+				numRange = 1..16,
+				randomRange = 2..4
 			)
 		}
 

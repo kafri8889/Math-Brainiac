@@ -14,6 +14,15 @@ enum class Operator {
             Divide -> "\\div"
         }
 
+    fun inverse(): Operator {
+        return when (this) {
+            Plus -> Minus
+            Minus -> Plus
+            Multiply -> Divide
+            Divide -> Multiply
+        }
+    }
+
     companion object {
         fun fromChar(char: Char): Operator {
             return when (char) {

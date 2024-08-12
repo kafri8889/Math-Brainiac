@@ -174,7 +174,7 @@ class GameSessionViewModel @Inject constructor(
         }
 
         // if total time greater than max time * 96% (threshold), then invalid
-        if (totalTime > state.value.gameDifficulty.timePerQuestion * 10 * (96f/100f)) valid = false
+        if (totalTime > state.value.maxTime * 10 * (96f/100f)) valid = false
         // if correct answer greater than question size * 60% (threshold), then valid
         if (correctAnswer >= 10 * (60f/100f)) valid = true
 
@@ -210,6 +210,16 @@ class GameSessionViewModel @Inject constructor(
         return answerRecords
     }
 
+    /**
+     * Generate questions for the game. This function prevent to generate the question below [amount]
+     */
+    private fun generateQuestions(amount: Int, gameCategory: GameCategory, gameDifficulty: GameDifficulty, dest: MutableList<Question>) {
+        while (dest.size < amount) {
+            dest.clear()
+            questionGenerator.generate(gameDifficulty, gameCategory, amount, dest)
+        }
+    }
+
     private fun nextQuestion() {
         stopTimer()
 
@@ -241,18 +251,17 @@ class GameSessionViewModel @Inject constructor(
      */
     fun startSession(
         gameDifficulty: GameDifficulty,
-        gameCategory: GameCategory
+        gameCategory: GameCategory,
+        timePerQuestion: Duration = gameDifficulty.timePerQuestion.seconds
     ) {
         val questions = mutableListOf<Question>()
 
         isSessionRunning = true
+        generateQuestions(10, gameCategory, gameDifficulty, questions)
 
-        questions.clear()
-        questionGenerator.generate(gameDifficulty, gameCategory, dest = questions)
+        Timber.d("Generated questions for $gameCategory with difficulty $gameDifficulty: $questions")
 
-        Timber.d("Generated questions: $questions")
-
-        timer.countDown(gameDifficulty.timePerQuestion.seconds, 1.seconds)
+        timer.countDown(timePerQuestion, 1.seconds)
 
         updateState {
             copy(
@@ -260,8 +269,8 @@ class GameSessionViewModel @Inject constructor(
                 gameDifficulty = gameDifficulty,
                 questions = questions,
                 currentQuestion = questions[0],
-                maxTime = gameDifficulty.timePerQuestion,
-                timeLeft = gameDifficulty.timePerQuestion
+                maxTime = timePerQuestion.inWholeSeconds.toInt(),
+                timeLeft = timePerQuestion.inWholeSeconds.toInt()
             ).also { Timber.d("session started: $it") }
         }
     }
