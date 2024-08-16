@@ -207,7 +207,6 @@ private fun GameOverviewScreenContent(
 		}
 
 		item {
-			// TODO: Ubah textnya ke animasi loding pas nunggu questionnya di generate
 			MbButton(
 				onClick = onStartClicked,
 				modifier = Modifier

@@ -55,6 +55,7 @@ import com.anafthdev.mathbrainiac.R
 import com.anafthdev.mathbrainiac.feature.game.GameSessionState
 import com.anafthdev.mathbrainiac.feature.game.GameSessionViewModel
 import com.anafthdev.mathbrainiac.foundation.common.GameCategory
+import com.anafthdev.mathbrainiac.foundation.extension.fadeMarquee
 import com.anafthdev.mathbrainiac.foundation.theme.MathBrainiacTheme
 import com.anafthdev.mathbrainiac.foundation.theme.MbTheme
 import com.anafthdev.mathbrainiac.foundation.uicomponent.MathView
@@ -340,16 +341,11 @@ private fun GameResultScreenContent(
                             modifier = Modifier
                                 .weight(1f)
                         ) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.ic_arrow_left),
-                                contentDescription = null,
-                                tint = MbTheme.colorScheme.contentColorOf(MbTheme.colorScheme.primary)
-                            )
-
-                            Spacer(modifier = Modifier.width(8.dp))
-
                             Text(
-                                text = stringResource(id = R.string.previous)
+                                text = stringResource(id = R.string.previous),
+                                maxLines = 1,
+                                modifier = Modifier
+                                    .fadeMarquee(edgeWidth = 0.dp)
                             )
                         }
 
@@ -362,15 +358,10 @@ private fun GameResultScreenContent(
                                 .weight(1f)
                         ) {
                             Text(
-                                text = stringResource(id = R.string.next)
-                            )
-
-                            Spacer(modifier = Modifier.width(8.dp))
-
-                            Icon(
-                                painter = painterResource(id = R.drawable.ic_arrow_right),
-                                contentDescription = null,
-                                tint = MbTheme.colorScheme.contentColorOf(MbTheme.colorScheme.primary)
+                                text = stringResource(id = R.string.next),
+                                maxLines = 1,
+                                modifier = Modifier
+                                    .fadeMarquee(edgeWidth = 0.dp)
                             )
                         }
                     }

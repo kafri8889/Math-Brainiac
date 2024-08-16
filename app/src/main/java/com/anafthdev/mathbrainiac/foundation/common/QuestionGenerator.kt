@@ -1,7 +1,6 @@
 package com.anafthdev.mathbrainiac.foundation.common
 
 import com.anafthdev.mathbrainiac.model.Question
-import kotlin.random.Random
 
 class QuestionGenerator {
 
@@ -14,44 +13,37 @@ class QuestionGenerator {
         amount: Int = 10,
 		dest: MutableList<Question> = mutableListOf()
 	) {
-		when (gameCategory) {
-			GameCategory.FractionSimplification -> {
-				val generator = FractionSimplificationQuestionGenerator()
+		val generator = when (gameCategory) {
+			GameCategory.FractionSimplification -> FractionSimplificationQuestionGenerator()
+			GameCategory.BalancedEquations -> BalanceEquationQuestionGenerator()
+			else -> BalanceEquationQuestionGenerator()
+		}
 
-				repeat(amount) {
-					dest.add(
-						generator.generateFractionSimplificationQuestion(
-							id = it,
-							gameDifficulty = gameDifficulty
-						)
-					)
-				}
+		var i = 0
+		while (dest.size < amount) {
+			generator.generateQuestion(gameDifficulty, i)?.let {
+				dest.add(it)
+				i++
 			}
-			GameCategory.BalancedEquations -> {
-				val generator = BalanceEquationQuestionGenerator()
-
-				repeat(amount) {
-					dest.add(
-						generator.generateQuestion(
-							id = it,
-							gameDifficulty = gameDifficulty
-						)
-					)
-				}
-			}
-			GameCategory.SequencePatterns -> {}
-			GameCategory.RapidCalculations -> {}
-			GameCategory.TrueOrFalse -> {}
-			GameCategory.Trigonometry -> {}
-			GameCategory.Random -> {}
 		}
 
 		println("Generated question: $dest")
 	}
 
+	interface Generator {
+		/**
+		 * Generate a question based on the given [gameDifficulty] and [id].
+		 *
+		 * @return The generated question or null if question cannot be generated.
+		 */
+		fun generateQuestion(
+			gameDifficulty: GameDifficulty,
+			id: Int
+		): Question?
+	}
 }
 
-private class FractionSimplificationQuestionGenerator {
+private class FractionSimplificationQuestionGenerator: QuestionGenerator.Generator {
 
 	private data class Fraction(
 		val numerator: Int,
@@ -105,9 +97,9 @@ private class FractionSimplificationQuestionGenerator {
 		return Fraction(numerator, denominator)
 	}
 
-	fun generateFractionSimplificationQuestion(
+	override fun generateQuestion(
         gameDifficulty: GameDifficulty,
-        id: Int = Random.nextInt()
+        id: Int
 	): Question {
 		val fractions = mutableListOf<Fraction>()
 		val simplifiedFractions = mutableListOf<Fraction>()
@@ -209,12 +201,12 @@ private class FractionSimplificationQuestionGenerator {
 	}
 }
 
-private class BalanceEquationQuestionGenerator {
+private class BalanceEquationQuestionGenerator: QuestionGenerator.Generator {
 
-	fun generateQuestion(
+	override fun generateQuestion(
 		gameDifficulty: GameDifficulty,
-		id: Int = Random.nextInt()
-	): Question {
+		id: Int
+	): Question? {
 		val template = when (gameDifficulty) {
 			GameDifficulty.Easy -> QuestionModels.BalancedEquation.Templates.Template1(
 				supportedOperator = setOf(Operator.Plus, Operator.Minus),
@@ -233,7 +225,7 @@ private class BalanceEquationQuestionGenerator {
 			)
 		}
 
-		val (question, answers) = template.generateRandomEquation()
+		val (question, answers) = template.generateRandomEquation() ?: return null
 
 		return Question(
 			id = id,

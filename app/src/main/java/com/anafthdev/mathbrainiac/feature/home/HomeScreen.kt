@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.anafthdev.mathbrainiac.R
 import com.anafthdev.mathbrainiac.foundation.common.GameCategory
+import com.anafthdev.mathbrainiac.foundation.extension.fadeMarquee
 import com.anafthdev.mathbrainiac.foundation.theme.MathBrainiacTheme
 import com.anafthdev.mathbrainiac.foundation.uicomponent.GameCategoryItem
 import com.anafthdev.mathbrainiac.foundation.uicomponent.MbTopAppBar
@@ -105,7 +106,9 @@ private fun HomeScreenContent(
                     text = state.userCredential.username,
                     style = MaterialTheme.typography.titleSmall,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .fadeMarquee(edgeWidth = 0.dp)
                 )
             },
             navigationIcon = {
@@ -120,6 +123,8 @@ private fun HomeScreenContent(
                 )
             },
             actions = {
+                Spacer(modifier = Modifier.width(8.dp))
+
                 HomeScreenTopAppBarAction(
                     text = state.userPreference.coins.toString(),
                     icon = R.drawable.mb_coin
@@ -150,7 +155,7 @@ private fun HomeScreenTopAppBarAction(
     modifier: Modifier = Modifier
 ) {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
     ) {

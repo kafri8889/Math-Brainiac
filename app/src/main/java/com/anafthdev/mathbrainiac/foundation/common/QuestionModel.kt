@@ -1,6 +1,7 @@
 package com.anafthdev.mathbrainiac.foundation.common
 
 import com.anafthdev.mathbrainiac.foundation.extension.randomExcluding
+import timber.log.Timber
 import kotlin.random.Random
 
 /**
@@ -118,9 +119,9 @@ object QuestionModels {
 			/**
 			 * Generate random equation, return the question and the available answer, first element is the correct answer
 			 *
-			 * @return <Question, List<Answer>>
+			 * @return <Question, List<Answer>> or null if the equation cannot be generated
 			 */
-			abstract fun generateRandomEquation(): Pair<String, List<Int>>
+			abstract fun generateRandomEquation(): Pair<String, List<Int>>?
 
 			/**
 			 * Generate decoy answers untuk mengecoh user based on the correct answer and operator
@@ -352,7 +353,7 @@ object QuestionModels {
 
 				private fun randomOperand(numRange: IntRange) = numRange.random()
 
-				private fun findCAndDValue(leftEqResult: Int, operator: Operator): Pair<Int, Int> {
+				private fun findCAndDValue(leftEqResult: Int, operator: Operator): Pair<Int, Int>? {
 					val c: Int
 					val d: Int
 
@@ -367,6 +368,7 @@ object QuestionModels {
 						}
 						Operator.Multiply -> {
 							val factors = numRange.filter { leftEqResult % it == 0 && leftEqResult / it in numRange }
+							if (factors.isEmpty()) return null
 							c = factors.random()
 							d = leftEqResult / c
 						}
@@ -379,7 +381,7 @@ object QuestionModels {
 					return c to d
 				}
 
-				override fun generateRandomEquation(): Pair<String, List<Int>> {
+				override fun generateRandomEquation(): Pair<String, List<Int>>? {
 					var a = numRange.random()
 					val b = numRange.random()
 
@@ -396,11 +398,13 @@ object QuestionModels {
 						}
 					}
 
-					var (c, d) = findCAndDValue(leftEqResult, op2)
+					Timber.d("a: $a, b: $b, op1: $op1, op2: $op2, leftEqResult: $leftEqResult")
+
+					var (c, d) = findCAndDValue(leftEqResult, op2) ?: return null
 
 					var attempts = 4
 					while (c == a || c == b) {
-						val (mc, md) = findCAndDValue(leftEqResult, op2)
+						val (mc, md) = findCAndDValue(leftEqResult, op2) ?: return null
 						c = mc
 						d = md
 						attempts--

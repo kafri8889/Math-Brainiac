@@ -29,6 +29,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -50,6 +52,7 @@ import com.anafthdev.mathbrainiac.feature.settings.SettingScreen
 import com.anafthdev.mathbrainiac.feature.settings.SettingViewModel
 import com.anafthdev.mathbrainiac.foundation.base.sharedHiltViewModel
 import com.anafthdev.mathbrainiac.foundation.common.GameCategory
+import com.anafthdev.mathbrainiac.foundation.extension.fadeMarquee
 import com.anafthdev.mathbrainiac.foundation.theme.MathBrainiacTheme
 import com.anafthdev.mathbrainiac.foundation.theme.MbTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -119,12 +122,17 @@ private fun MathBrainiac() {
                                 ),
                                 label = {
                                     Text(
-                                        when (route) {
+                                        maxLines = 1,
+                                        textAlign = TextAlign.Center,
+                                        overflow = TextOverflow.Ellipsis,
+                                        text = when (route) {
                                             navBarRoute[0] -> stringResource(R.string.home)
                                             navBarRoute[1] -> stringResource(R.string.leaderboard)
                                             navBarRoute[2] -> stringResource(R.string.settings)
                                             else -> "Invalid route"
-                                        }
+                                        },
+                                        modifier = Modifier
+                                            .fadeMarquee(edgeWidth = 0.dp)
                                     )
                                 },
                                 icon = {

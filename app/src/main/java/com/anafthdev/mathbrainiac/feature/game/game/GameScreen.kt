@@ -26,6 +26,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -45,6 +46,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -423,6 +425,14 @@ private fun GameProgressBar(
 		modifier = modifier
 	) {
 		Text(
+			textAlign = TextAlign.Center,
+			style = LocalTextStyle.current.copy(
+				fontSize = LocalTextStyle.current.fontSize.asSp(true),
+				lineHeightStyle = LineHeightStyle(
+					alignment = LineHeightStyle.Alignment.Center,
+					trim = LineHeightStyle.Trim.Both
+				)
+			),
 			text = buildString {
 				val mTimeLeft = timeLeft()
 
