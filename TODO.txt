@@ -1,0 +1,2 @@
+Kalo udah rilis:
+- Ubah base score sama time per quesionnya, dll ke remote config, biar gampang kalo mau ubah2, gaperlu update app

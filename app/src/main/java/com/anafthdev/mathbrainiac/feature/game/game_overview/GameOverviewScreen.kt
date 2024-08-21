@@ -75,9 +75,11 @@ fun GameOverviewScreen(
 		onGameDifficultyChanged = viewModel::setGameDifficulty,
 		onNavigationIconClicked = onNavigationIconClicked,
 		onStartClicked = {
-			// Beberapa kategori game ada model yang terlalu sulit, jadi timer waktu akan disamakan di semua difficulty
+			// Beberapa kategori game ada model yang terlalu sulit atau terlalu mudah,
+			// jadi timer waktu bisa di kostumisasi
 			val timePerQuestion = when (state.gameCategory) {
 				GameCategory.BalancedEquations -> GameDifficulty.Easy.timePerQuestion.seconds
+				GameCategory.RapidCalculations -> GameDifficulty.Hard.timePerQuestion.seconds
 				else -> state.gameDifficulty.timePerQuestion.seconds
 			}
 

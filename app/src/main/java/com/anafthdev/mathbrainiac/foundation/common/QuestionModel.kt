@@ -2,6 +2,8 @@ package com.anafthdev.mathbrainiac.foundation.common
 
 import com.anafthdev.mathbrainiac.foundation.extension.randomExcluding
 import timber.log.Timber
+import kotlin.math.max
+import kotlin.math.min
 import kotlin.random.Random
 
 /**
@@ -95,7 +97,7 @@ object QuestionModels {
 		}
 	}
 
-	open class BalancedEquation: QuestionModel {
+	open class BalancedEquationAndRapidCalculation: QuestionModel {
 		companion object: QuestionModel.Models {
 			override val models: List<String>
 				get() = listOf()
@@ -193,7 +195,6 @@ object QuestionModels {
 						c = a * b
 						a = c.also { c = a }
 					}
-
 
 					val leftEq = mutableListOf(a.toString(), operator.latexStyle, b.toString())
 					val rightEq = mutableListOf(c.toString())
@@ -510,7 +511,6 @@ object QuestionModels {
 
 						e = numRange.random()
 
-						// Perbaikan di sini: Penanganan setiap operator untuk memastikan hasil yang benar
 						f = when (op4) {
 							Operator.Plus -> leftResult - e
 							Operator.Minus -> e - leftResult
@@ -581,7 +581,265 @@ object QuestionModels {
 						.build()
 				}
 			}
-		}
 
+			/**
+			 * a op b op c = d
+			 *
+			 * Category: Medium
+			 *
+			 * Inputs: left = [[a, op, b, op, c]], right = [[d]]
+			 */
+			class Template5(
+				override val numRange: IntRange = 1..12,
+				override val supportedOperator: Set<Operator> = Operator.entries.toSet(),
+				override val randomizeOperator: Boolean = true
+			): Template() {
+
+				/**
+				 * Return operator 1 and operator 2, where if one of the operators is divide,
+				 * then the other operator cannot be divide type
+				 *
+				 * @return Operator 1 and operator 2
+				 */
+				private fun getOperator(): Pair<Operator, Operator> {
+					val op1 = supportedOperator.random()
+					val op2 = ArrayList(supportedOperator).apply {
+						remove(Operator.Divide)
+					}.random()
+
+					return op1 to op2
+				}
+
+				override fun generateRandomEquation(): Pair<String, List<Int>> {
+					var a = numRange.random()
+					var b = numRange.random()
+					var c = numRange.random()
+					val (op1, op2) = getOperator()
+
+					if (op1 == Operator.Divide) {
+						val (max, min) = max(a, b) to min(a, b)
+
+						if (max % min == 0) a = max.also { b = min }
+						else a = (max * Random.nextInt(1, 6)).also { b = max }
+					}
+
+					if (op2 == Operator.Divide) {
+						val (max, min) = max(b, c) to min(b, c)
+
+						if (max % min == 0) b = max.also { c = min }
+						else b = (max * Random.nextInt(1, 6)).also { c = max }
+					}
+
+					val d = ParseTree().calculate(Parser(listOf(a.toString(), op1.symbol.toString(), b.toString(), op2.symbol.toString(), c.toString())).parse())
+
+					val leftEq = mutableListOf(a.toString(), op1.latexStyle, b.toString(), op2.latexStyle, c.toString())
+					val rightEq = mutableListOf(d.toString())
+
+					val randomIndex = if (useLeftEq) leftEq.indices.randomExcluding(1, 3) else 0
+					val correctAnswer = if (useLeftEq) leftEq[randomIndex] else rightEq[randomIndex]
+
+					if (useLeftEq) leftEq[randomIndex] = variablePlaceHolder
+					else rightEq[randomIndex] = variablePlaceHolder
+
+					return build(leftEq, rightEq).latex to listOf(correctAnswer.toInt()) + generateDecoyAnswers(correctAnswer.toInt(), op1, op2)
+				}
+
+				override fun generateDecoyAnswers(
+					correctAnswer: Int,
+					vararg operator: Operator
+				): List<Int> {
+					val decoyAnswers = mutableSetOf<Int>()
+
+					// Decoy 1: Mengubah hasil dengan mengganti operator pertama
+					val alt1 = when (operator[0]) {
+						Operator.Plus -> correctAnswer - Random.nextInt(1, 5)
+						Operator.Minus -> correctAnswer + Random.nextInt(1, 5)
+						Operator.Multiply -> if (correctAnswer != 0) correctAnswer / Random.nextInt(2, 4) else correctAnswer + Random.nextInt(1, 5)
+						Operator.Divide -> if (correctAnswer != 0) correctAnswer * Random.nextInt(2, 4) else correctAnswer + Random.nextInt(1, 5)
+					}
+					if (alt1 != correctAnswer && alt1 in numRange) decoyAnswers.add(alt1)
+
+					// Decoy 2: Mengubah hasil dengan mengganti operator kedua
+					val alt2 = when (operator[1]) {
+						Operator.Plus -> correctAnswer - Random.nextInt(1, 5)
+						Operator.Minus -> correctAnswer + Random.nextInt(1, 5)
+						Operator.Multiply -> if (correctAnswer != 0) correctAnswer / Random.nextInt(2, 4) else correctAnswer + Random.nextInt(1, 5)
+						Operator.Divide -> if (correctAnswer != 0) correctAnswer * Random.nextInt(2, 4) else correctAnswer + Random.nextInt(1, 5)
+					}
+					if (alt2 != correctAnswer && alt2 in numRange) decoyAnswers.add(alt2)
+
+					// Decoy 3: Mengubah hasil dengan melakukan operasi terbalik (invers)
+					val alt3 = when (operator[0]) {
+						Operator.Plus -> correctAnswer + Random.nextInt(1, 5)
+						Operator.Minus -> correctAnswer - Random.nextInt(1, 5)
+						Operator.Multiply -> if (correctAnswer != 0) correctAnswer * Random.nextInt(2, 4) else correctAnswer + Random.nextInt(1, 5)
+						Operator.Divide -> if (correctAnswer != 0) correctAnswer / Random.nextInt(2, 4) else correctAnswer + Random.nextInt(1, 5)
+					}
+					if (alt3 != correctAnswer && alt3 in numRange) decoyAnswers.add(alt3)
+
+					// Decoy 4: Random value yang masih dalam rentang angka tapi bukan jawaban benar
+					while (decoyAnswers.size < 3) {
+						val randomDecoy = numRange.random()
+						if (randomDecoy != correctAnswer) decoyAnswers.add(randomDecoy)
+					}
+
+					return decoyAnswers.toMutableList().apply {
+						if (correctAnswer < 0) {
+							val i = indices.random()
+							if (get(i) > 0) set(i, -get(i))
+						}
+					}
+				}
+
+				override fun build(leftEq: List<String>, rightEq: List<String>): ReplaceableLatex {
+					return ReplaceableLatex.Builder()
+						.append("${appendBracketForNegativeNumber(leftEq[0])} ")
+						.append("${leftEq[1]} ")
+						.append("${appendBracketForNegativeNumber(leftEq[2])} ")
+						.append("${leftEq[3]} ")
+						.append(appendBracketForNegativeNumber(leftEq[4]))
+						.append(" = ")
+						.append(appendBracketForNegativeNumber(rightEq[0]))
+						.build()
+				}
+			}
+
+			/**
+			 * a op b op c op d = e
+			 *
+			 * Category: Hard
+			 *
+			 * Inputs: left = [[a, op, b, op, c, op, d]], right = [[e]]
+			 */
+			class Template6(
+				override val numRange: IntRange = 1..12,
+				override val supportedOperator: Set<Operator> = Operator.entries.toSet(),
+				override val randomizeOperator: Boolean = true
+			): Template() {
+
+				/**
+				 * Rule:
+				 * - Max one [Operator.Divide] operator
+				 * - Max two [Operator.Multiply] operator
+				 * @return Operator 1, operator 2, and operator 3
+				 */
+				private fun getOperator(): Triple<Operator, Operator, Operator> {
+					val operators = supportedOperator.toMutableList()
+
+					val op1 = operators.random()
+					if (op1 == Operator.Divide) operators.remove(Operator.Divide)
+					val op2 = operators.random()
+					if (op2 == Operator.Divide) operators.remove(Operator.Divide)
+					if (op1 == Operator.Multiply && op2 == Operator.Multiply) operators.remove(Operator.Multiply)
+					val op3 = operators.random()
+
+					return Triple(op1, op2, op3)
+				}
+
+				private fun getValidDivisor(dividend: Int): Int {
+					val validDivisors = numRange.filter { dividend % it == 0 }
+					return if (validDivisors.isNotEmpty()) validDivisors.random() else numRange.random()
+				}
+
+				override fun generateRandomEquation(): Pair<String, List<Int>> {
+					val a = numRange.random()
+					var b = numRange.random()
+					var c = numRange.random()
+					var d = numRange.random()
+					val (op1, op2, op3) = getOperator()
+
+					// Logic untuk operator pembagian
+					if (op1 == Operator.Divide) {
+						b = getValidDivisor(a)
+					}
+
+					if (op2 == Operator.Divide) {
+						c = getValidDivisor(b)
+					}
+
+					if (op3 == Operator.Divide) {
+						d = getValidDivisor(c)
+					}
+
+					val e = ParseTree().calculate(Parser(
+						listOf(a.toString(), op1.symbol.toString(), b.toString(), op2.symbol.toString(), c.toString(), op3.symbol.toString(), d.toString())
+					).parse())
+
+					val leftEq = mutableListOf(a.toString(), op1.latexStyle, b.toString(), op2.latexStyle, c.toString(), op3.latexStyle, d.toString())
+					val rightEq = mutableListOf(e.toString())
+
+					val randomIndex = if (useLeftEq) leftEq.indices.randomExcluding(1, 3, 5) else 0
+					val correctAnswer = if (useLeftEq) leftEq[randomIndex] else rightEq[randomIndex]
+
+					if (useLeftEq) leftEq[randomIndex] = variablePlaceHolder
+					else rightEq[randomIndex] = variablePlaceHolder
+
+					return build(leftEq, rightEq).latex to listOf(correctAnswer.toInt()) + generateDecoyAnswers(correctAnswer.toInt(), op1, op2, op3)
+				}
+
+				override fun generateDecoyAnswers(
+					correctAnswer: Int,
+					vararg operator: Operator
+				): List<Int> {
+					val decoyAnswers = mutableSetOf<Int>()
+
+					// 1. Modifikasi operator
+					operator.forEach { op ->
+						val altAnswer = when (op) {
+							Operator.Plus -> correctAnswer - Random.nextInt(1, 5)
+							Operator.Minus -> correctAnswer + Random.nextInt(1, 5)
+							Operator.Multiply -> if (correctAnswer != 0) correctAnswer / Random.nextInt(2, 4) else correctAnswer + Random.nextInt(1, 3)
+							Operator.Divide -> if (correctAnswer != 0) correctAnswer * Random.nextInt(2, 4) else correctAnswer + Random.nextInt(1, 3)
+						}
+
+						if (altAnswer != correctAnswer && altAnswer > 0) {
+							decoyAnswers.add(altAnswer)
+						}
+						if (decoyAnswers.size == 3) return decoyAnswers.toList()
+					}
+
+					// 2. Pertukaran urutan operasi
+					val shuffledOperators = operator.toList().shuffled()
+					val shuffledAnswer = when (shuffledOperators[0]) {
+						Operator.Plus -> correctAnswer + Random.nextInt(1, 3)
+						Operator.Minus -> correctAnswer - Random.nextInt(1, 3)
+						Operator.Multiply -> if (correctAnswer != 0) correctAnswer / Random.nextInt(2, 4) else correctAnswer + Random.nextInt(1, 3)
+						Operator.Divide -> if (correctAnswer != 0) correctAnswer * Random.nextInt(2, 4) else correctAnswer + Random.nextInt(1, 3)
+					}
+
+					if (shuffledAnswer != correctAnswer && shuffledAnswer > 0) {
+						decoyAnswers.add(shuffledAnswer)
+					}
+					if (decoyAnswers.size == 3) return decoyAnswers.toList()
+
+					// 3. Tambahkan decoy answers secara acak
+					while (decoyAnswers.size < 3) {
+						val randomDecoy = numRange.random()
+						if (randomDecoy != correctAnswer) decoyAnswers.add(randomDecoy)
+					}
+
+					return decoyAnswers.toMutableList().apply {
+						if (correctAnswer < 0) {
+							val i = indices.random()
+							if (get(i) > 0) set(i, -get(i))
+						}
+					}
+				}
+
+				override fun build(leftEq: List<String>, rightEq: List<String>): ReplaceableLatex {
+					return ReplaceableLatex.Builder()
+						.append("${appendBracketForNegativeNumber(leftEq[0])} ")
+						.append("${leftEq[1]} ")
+						.append("${appendBracketForNegativeNumber(leftEq[2])} ")
+						.append("${leftEq[3]} ")
+						.append("${appendBracketForNegativeNumber(leftEq[4])} ")
+						.append("${leftEq[5]} ")
+						.append(appendBracketForNegativeNumber(leftEq[6]))
+						.append(" = ")
+						.append(appendBracketForNegativeNumber(rightEq[0]))
+						.build()
+				}
+			}
+		}
 	}
 }

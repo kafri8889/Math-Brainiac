@@ -16,6 +16,7 @@ class QuestionGenerator {
 		val generator = when (gameCategory) {
 			GameCategory.FractionSimplification -> FractionSimplificationQuestionGenerator()
 			GameCategory.BalancedEquations -> BalanceEquationQuestionGenerator()
+			GameCategory.RapidCalculations -> RapidCalculationQuestionGenerator()
 			else -> BalanceEquationQuestionGenerator()
 		}
 
@@ -208,20 +209,49 @@ private class BalanceEquationQuestionGenerator: QuestionGenerator.Generator {
 		id: Int
 	): Question? {
 		val template = when (gameDifficulty) {
-			GameDifficulty.Easy -> QuestionModels.BalancedEquation.Templates.Template1(
+			GameDifficulty.Easy -> QuestionModels.BalancedEquationAndRapidCalculation.Templates.Template1(
 				supportedOperator = setOf(Operator.Plus, Operator.Minus),
 				numRange = 1..15
 			)
-			GameDifficulty.Medium -> QuestionModels.BalancedEquation.Templates.Template2(
+			GameDifficulty.Medium -> QuestionModels.BalancedEquationAndRapidCalculation.Templates.Template2(
 				supportedOperator = setOf(Operator.Plus, Operator.Minus, Operator.Multiply),
 				randomizeOperator = true,
 				numRange = 1..12
 			)
-			GameDifficulty.Hard -> QuestionModels.BalancedEquation.Templates.getRandomTemplate(
+			GameDifficulty.Hard -> QuestionModels.BalancedEquationAndRapidCalculation.Templates.getRandomTemplate(
 				supportedOperator = setOf(Operator.Plus, Operator.Minus, Operator.Multiply, Operator.Divide),
 				randomizeOperator = true,
 				numRange = 1..16,
 				randomRange = 2..4
+			)
+		}
+
+		val (question, answers) = template.generateRandomEquation() ?: return null
+
+		return Question(
+			id = id,
+			question = question,
+			answeredQuestion = question,
+			correctAnswer = answers[0].toString(),
+			answers = answers.map { it.toString() }.shuffled()
+		)
+	}
+
+}
+
+private class RapidCalculationQuestionGenerator: QuestionGenerator.Generator {
+
+	override fun generateQuestion(
+		gameDifficulty: GameDifficulty,
+		id: Int
+	): Question? {
+		val template = when (gameDifficulty) {
+			GameDifficulty.Easy -> QuestionModels.BalancedEquationAndRapidCalculation.Templates.Template1()
+			GameDifficulty.Medium -> QuestionModels.BalancedEquationAndRapidCalculation.Templates.Template5(
+				numRange = 1..15
+			)
+			GameDifficulty.Hard -> QuestionModels.BalancedEquationAndRapidCalculation.Templates.Template6(
+				numRange = 1..15
 			)
 		}
 
