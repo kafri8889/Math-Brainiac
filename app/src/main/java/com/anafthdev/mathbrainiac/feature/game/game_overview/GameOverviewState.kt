@@ -11,5 +11,6 @@ import kotlinx.parcelize.Parcelize
 data class GameOverviewState(
     val gameCategory: GameCategory = GameCategory.Random,
     val gameDifficulty: GameDifficulty = GameDifficulty.Easy,
+    val isEndlessModeEnabled: Boolean = false,
     val highScore: Int = 0
 ): Parcelable

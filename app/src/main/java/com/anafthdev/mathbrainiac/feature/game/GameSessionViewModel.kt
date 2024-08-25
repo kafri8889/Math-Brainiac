@@ -97,7 +97,8 @@ class GameSessionViewModel @Inject constructor(
                         )
                     }
 
-                    val isGameValid = validateGame(validatedAnswerRecords)
+                    val isGameValid = if (state.value.isEndlessMode) true
+                    else validateGame(validatedAnswerRecords)
 
                     viewModelScope.launch {
                         var isNewHighScore = false
@@ -147,6 +148,12 @@ class GameSessionViewModel @Inject constructor(
                                     xp = 0
                                 )
                             }
+                        }
+
+                        if (state.value.isEndlessMode) updateState {
+                            copy(
+                                questions = questions.dropLast(QUESTION_ADDITION)  // Remove the generated last question
+                            )
                         }
 
                         sendEvent(GameSessionEvent.GameFinished(isNewHighScore, isGameValid))
@@ -229,7 +236,7 @@ class GameSessionViewModel @Inject constructor(
         viewModelScope.launch {
             val state = state.value
 
-            if (state.currentQuestionIndex + 1 >= state.questions.size) {
+            if (state.currentQuestionIndex + 1 >= state.questions.size && !state.isEndlessMode) {
                 sessionListener?.onGameFinished()
                 return@launch
             }
@@ -238,7 +245,10 @@ class GameSessionViewModel @Inject constructor(
                 copy(
                     currentQuestionIndex = state.currentQuestionIndex + 1,
                     currentQuestion = state.questions[state.currentQuestionIndex + 1],
-                    timeLeft = state.maxTime
+                    timeLeft = state.maxTime,
+                    questions = questions.toMutableList().apply {
+                        questionGenerator.generate(gameDifficulty, gameCategory, size + QUESTION_ADDITION, this)
+                    }
                 )
             }
 
@@ -252,12 +262,13 @@ class GameSessionViewModel @Inject constructor(
     fun startSession(
         gameDifficulty: GameDifficulty,
         gameCategory: GameCategory,
-        timePerQuestion: Duration = gameDifficulty.timePerQuestion.seconds
+        timePerQuestion: Duration = gameDifficulty.timePerQuestion.seconds,
+        endlessMode: Boolean = false
     ) {
         val questions = mutableListOf<Question>()
 
         isSessionRunning = true
-        generateQuestions(10, gameCategory, gameDifficulty, questions)
+        generateQuestions(if (endlessMode) 2 else 10, gameCategory, gameDifficulty, questions)
 
         Timber.d("Generated questions for $gameCategory with difficulty $gameDifficulty: $questions")
 
@@ -270,7 +281,8 @@ class GameSessionViewModel @Inject constructor(
                 questions = questions,
                 currentQuestion = questions[0],
                 maxTime = timePerQuestion.inWholeSeconds.toInt(),
-                timeLeft = timePerQuestion.inWholeSeconds.toInt()
+                timeLeft = timePerQuestion.inWholeSeconds.toInt(),
+                isEndlessMode = endlessMode
             ).also { Timber.d("session started: $it") }
         }
     }
@@ -291,7 +303,9 @@ class GameSessionViewModel @Inject constructor(
 
     fun recordAnswer(answer: String) {
         state.value.currentQuestion?.let { question ->
-            Timber.d("Is answer correct (questionId: ${question.id})? ${answer == question.correctAnswer}")
+            val isCorrect = answer == question.correctAnswer
+
+            Timber.d("Is answer correct (questionId: ${question.id})? $isCorrect")
 
             val answerRecord = AnswerRecord(
                 id = Random.nextInt(),
@@ -306,6 +320,11 @@ class GameSessionViewModel @Inject constructor(
 
             sessionListener?.onQuestionAnswered(question, answerRecord)
             _answerRecords.add(answerRecord)
+
+            if (state.value.isEndlessMode && !isCorrect) {
+                sessionListener?.onGameFinished()
+                return
+            }
 
             nextQuestion()
 
@@ -354,6 +373,13 @@ class GameSessionViewModel @Inject constructor(
          * Called when the game is finished (all question answered)
          */
         fun onGameFinished()
+    }
+
+    companion object {
+        /**
+         * Question addition for endless mode, every user answered a question, then a new question will be generated.
+         */
+        const val QUESTION_ADDITION = 1
     }
 
 }

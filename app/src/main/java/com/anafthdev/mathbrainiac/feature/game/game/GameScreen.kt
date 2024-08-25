@@ -216,8 +216,9 @@ private fun GameScreenContent(
 			},
 			actions = {
 				Text(
-					text = "${gameSessionState.currentQuestionIndex + 1}/${gameSessionState.questions.size}",
-					style = MaterialTheme.typography.bodyMedium
+					style = MaterialTheme.typography.bodyMedium,
+					text = if (gameSessionState.isEndlessMode) "${gameSessionState.currentQuestionIndex + 1}"
+					else "${gameSessionState.currentQuestionIndex + 1}/${gameSessionState.questions.size}"
 				)
 
 				Spacer(modifier = Modifier.width(8.dp))

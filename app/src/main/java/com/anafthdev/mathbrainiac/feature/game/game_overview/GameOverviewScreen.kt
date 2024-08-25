@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.Icon
@@ -24,6 +25,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -36,9 +38,11 @@ import com.anafthdev.mathbrainiac.feature.game.GameSessionViewModel
 import com.anafthdev.mathbrainiac.foundation.common.GameCategory
 import com.anafthdev.mathbrainiac.foundation.common.GameDifficulty
 import com.anafthdev.mathbrainiac.foundation.theme.MathBrainiacTheme
+import com.anafthdev.mathbrainiac.foundation.theme.MbTheme
 import com.anafthdev.mathbrainiac.foundation.uicomponent.MbButton
 import com.anafthdev.mathbrainiac.foundation.uicomponent.MbIconButton
 import com.anafthdev.mathbrainiac.foundation.uicomponent.MbRadioButton
+import com.anafthdev.mathbrainiac.foundation.uicomponent.MbSwitch
 import com.anafthdev.mathbrainiac.foundation.uicomponent.MbTopAppBar
 import kotlin.time.Duration.Companion.seconds
 
@@ -49,10 +53,12 @@ private fun GameOverviewScreenPreview() {
 
 	MathBrainiacTheme {
 		GameOverviewScreenContent(
+			isEndlessModeEnabled = false,
 			gameCategory = GameCategory.SequencePatterns,
 			highScore = 3000,
 			onGameDifficultyChanged = { state = state.copy(gameDifficulty = it) },
 			onNavigationIconClicked = {},
+			onEndlessModeToggled = {},
 			onStartClicked = {}
 		)
 	}
@@ -70,9 +76,11 @@ fun GameOverviewScreen(
 	val state by viewModel.state.collectAsStateWithLifecycle()
 
 	GameOverviewScreenContent(
+		isEndlessModeEnabled = state.isEndlessModeEnabled,
 		gameCategory = state.gameCategory,
 		highScore = state.highScore,
 		onGameDifficultyChanged = viewModel::setGameDifficulty,
+		onEndlessModeToggled = viewModel::toggleEndlessMode,
 		onNavigationIconClicked = onNavigationIconClicked,
 		onStartClicked = {
 			// Beberapa kategori game ada model yang terlalu sulit atau terlalu mudah,
@@ -83,7 +91,7 @@ fun GameOverviewScreen(
 				else -> state.gameDifficulty.timePerQuestion.seconds
 			}
 
-			gameSessionViewModel.startSession(state.gameDifficulty, state.gameCategory, timePerQuestion)
+			gameSessionViewModel.startSession(state.gameDifficulty, state.gameCategory, timePerQuestion, state.isEndlessModeEnabled)
 			onStartClicked()
 		},
 		modifier = modifier
@@ -96,8 +104,10 @@ fun GameOverviewScreen(
 private fun GameOverviewScreenContent(
 	gameCategory: GameCategory,
 	highScore: Int,
+	isEndlessModeEnabled: Boolean,
 	modifier: Modifier = Modifier,
 	onGameDifficultyChanged: (GameDifficulty) -> Unit,
+	onEndlessModeToggled: (Boolean) -> Unit,
 	onNavigationIconClicked: () -> Unit,
 	onStartClicked: () -> Unit
 ) {
@@ -202,6 +212,35 @@ private fun GameOverviewScreenContent(
 				modifier = Modifier
 					.fillParentMaxWidth(0.92f)
 			)
+		}
+
+		item {
+			Spacer(modifier = Modifier.height(16.dp))
+		}
+
+		item {
+			Row(
+				verticalAlignment = Alignment.CenterVertically,
+				horizontalArrangement = Arrangement.spacedBy(8.dp),
+				modifier = Modifier
+					.fillParentMaxWidth(0.92f)
+					.clip(RoundedCornerShape(16.dp))
+					.background(MbTheme.colorScheme.primaryContainer)
+					.padding(8.dp)
+			) {
+				Text(
+					text = "Endless Mode",
+					style = MaterialTheme.typography.titleMedium,
+					modifier = Modifier.weight(1f)
+				)
+
+				MbSwitch(
+					checked = isEndlessModeEnabled,
+					onCheckedChange = { isChecked ->
+						onEndlessModeToggled(isChecked)
+					}
+				)
+			}
 		}
 
 		item {

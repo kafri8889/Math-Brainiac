@@ -24,6 +24,7 @@ import kotlinx.parcelize.Parcelize
 data class GameSessionState(
 	val timeLeft: Int = 0,
 	val maxTime: Int = 0,
+	val isEndlessMode: Boolean = false,
 	val questions: List<Question> = emptyList(),
 	val answerRecords: List<AnswerRecord> = emptyList(),
 	val currentQuestion: Question? = null,

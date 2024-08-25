@@ -54,4 +54,12 @@ class GameOverviewViewModel @Inject constructor(
 			)
 		}
 	}
+
+	fun toggleEndlessMode(enabled: Boolean) {
+		updateState {
+			copy(
+				isEndlessModeEnabled = enabled
+			)
+		}
+	}
 }
