@@ -8,6 +8,8 @@ object LatexParser {
      * @return numerator and denominator, null if can't parse
      */
     fun parseFraction(latex: String): Pair<Int, Int>? {
+        if (latex.isBlank()) return null
+
         // Menghapus spasi dan escape character di awal
         val cleanedLatex = if (latex[0] == '\\') {
             latex.trim().removePrefix("\\frac")

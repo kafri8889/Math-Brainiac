@@ -247,7 +247,7 @@ class GameSessionViewModel @Inject constructor(
                     currentQuestion = state.questions[state.currentQuestionIndex + 1],
                     timeLeft = state.maxTime,
                     questions = questions.toMutableList().apply {
-                        questionGenerator.generate(gameDifficulty, gameCategory, size + QUESTION_ADDITION, this)
+                        if (isEndlessMode) questionGenerator.generate(gameDifficulty, gameCategory, size + QUESTION_ADDITION, this)
                     }
                 )
             }
