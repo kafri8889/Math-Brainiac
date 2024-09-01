@@ -17,6 +17,7 @@ class QuestionGenerator {
 			GameCategory.FractionSimplification -> FractionSimplificationQuestionGenerator()
 			GameCategory.BalancedEquations -> BalanceEquationQuestionGenerator()
 			GameCategory.RapidCalculations -> RapidCalculationQuestionGenerator()
+			GameCategory.SequencePatterns -> SequencePatternQuestionGenerator()
 			else -> BalanceEquationQuestionGenerator()
 		}
 
@@ -266,4 +267,73 @@ private class RapidCalculationQuestionGenerator: QuestionGenerator.Generator {
 		)
 	}
 
+}
+
+private class SequencePatternQuestionGenerator: QuestionGenerator.Generator {
+
+	override fun generateQuestion(
+		gameDifficulty: GameDifficulty,
+		id: Int
+	): Question {
+		val decoyAnswers = mutableListOf<Int>()
+
+		val answer: Int?
+		val question = when (val model = QuestionModels.SequencePattern.models.random()) {
+			QuestionModels.SequencePattern.ArithmeticSequence.id -> {
+				val a = QuestionRules.SequencePatternRule.RandomA().getRule(gameDifficulty)
+				val d = QuestionRules.SequencePatternRule.RandomD().getRule(gameDifficulty)
+				val n = QuestionRules.SequencePatternRule.RandomN(true).getRule(gameDifficulty)
+				val minStartN = QuestionRules.SequencePatternRule.RandomN.MIN_ARITHMETIC_N - 2
+				val sequenceIndexForQuestion =  (minStartN..<n).random()
+				answer = QuestionModels.SequencePattern.getMultiLevelArithmeticSequence(a, sequenceIndexForQuestion + 1, listOf(d))
+				QuestionModels.SequencePattern.ArithmeticSequence(a, d, n, sequenceIndexForQuestion).also {
+					decoyAnswers.addAll(it.generateDecoyAnswer())
+				}.toReplaceableLatex()
+			}
+			QuestionModels.SequencePattern.GeometricSequence.id -> {
+				val a = QuestionRules.SequencePatternRule.RandomA().getRule(gameDifficulty)
+				val r = QuestionRules.SequencePatternRule.RandomR().getRule(gameDifficulty)
+				val n = QuestionRules.SequencePatternRule.RandomN(false).getRule(gameDifficulty)
+				val minStartN = QuestionRules.SequencePatternRule.RandomN.MIN_GEOMETRIC_N - 1
+				val sequenceIndexForQuestion =  (minStartN..<n).random()
+				answer = QuestionModels.SequencePattern.getGeometricSequence(a, r, sequenceIndexForQuestion + 1)
+				QuestionModels.SequencePattern.GeometricSequence(a, r, n, sequenceIndexForQuestion).also {
+					decoyAnswers.addAll(it.generateDecoyAnswer())
+				}.toReplaceableLatex()
+			}
+			QuestionModels.SequencePattern.MultiLevelArithmeticSequence.id -> {
+				val a = QuestionRules.SequencePatternRule.RandomA().getRule(gameDifficulty)
+				val n = QuestionRules.SequencePatternRule.RandomN(true).getRule(gameDifficulty)
+				val levels = QuestionRules.SequencePatternRule.RandomLevels().getRule(gameDifficulty)
+				val minStartN = QuestionRules.SequencePatternRule.RandomN.MIN_ARITHMETIC_N - 2
+				val sequenceIndexForQuestion =  (minStartN..<n).random()
+				answer = QuestionModels.SequencePattern.getMultiLevelArithmeticSequence(a, sequenceIndexForQuestion + 1, levels)
+				QuestionModels.SequencePattern.MultiLevelArithmeticSequence(a, n, levels, sequenceIndexForQuestion).also {
+					decoyAnswers.addAll(it.generateDecoyAnswer())
+				}.toReplaceableLatex()
+			}
+			QuestionModels.SequencePattern.FindUn.id -> {
+				val a = QuestionRules.SequencePatternRule.RandomA().getRule(gameDifficulty)
+				val d = QuestionRules.SequencePatternRule.RandomD().getRule(gameDifficulty)
+				val nForQuestion = QuestionRules.SequencePatternRule.RandomNForQuestion().getRule(gameDifficulty)
+				val n = QuestionRules.SequencePatternRule.RandomN(true).getRule(gameDifficulty)
+				answer = QuestionModels.SequencePattern.getMultiLevelArithmeticSequence(a, nForQuestion, listOf(d))
+				QuestionModels.SequencePattern.FindUn(a, d, n, nForQuestion).also {
+					decoyAnswers.addAll(it.generateDecoyAnswer())
+				}.toReplaceableLatex()
+			}
+			else -> throw UnsupportedOperationException("Unsupported model: $model")
+		}
+
+		return Question(
+			id = id,
+			question = question.latex,
+			answeredQuestion = question.replaceInt(QuestionModels.SequencePattern.REPLACEABLE_SEQUENCE_LATEX_ID, answer.toString()),
+			correctAnswer = answer.toString(),
+			answers = decoyAnswers
+				.also { it.add(0, answer) }
+				.map { it.toString() }
+				.shuffled()
+		)
+	}
 }

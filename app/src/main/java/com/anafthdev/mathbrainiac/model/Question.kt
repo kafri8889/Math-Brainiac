@@ -19,6 +19,7 @@ data class Question(
 	 *
 	 * if the question is `1 + 1 = ?` and [correctAnswer] is `2`, then the answered question is `1 + 1 = 2`
 	 */
+	@Deprecated(message = "maybe not used")
 	val answeredQuestion: String,
 	/**
 	 * The correct answer as LaTeX string

@@ -1,9 +1,11 @@
 package com.anafthdev.mathbrainiac.foundation.common
 
 import com.anafthdev.mathbrainiac.foundation.extension.randomExcluding
+import com.anafthdev.mathbrainiac.foundation.extension.randomExcludingOrNull
 import timber.log.Timber
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.pow
 import kotlin.random.Random
 
 /**
@@ -839,6 +841,312 @@ object QuestionModels {
 						.append(appendBracketForNegativeNumber(rightEq[0]))
 						.build()
 				}
+			}
+		}
+	}
+
+	/**
+	 * Example question:
+	 * - `2, 4, 6, ?, 10` | a = 2, d = 2
+	 * - `3, 9, 27, 81, ?` | a = 3, r = 3
+	 * - `2, 4, 7, 11, 16, ?` | a = 2, initialD = 2, increasedD = 1
+	 */
+	open class SequencePattern: QuestionModel {
+		companion object: QuestionModel.Models {
+			const val REPLACEABLE_SEQUENCE_LATEX_ID = "sequence"
+			override val models: List<String>
+				get() = listOf(
+					ArithmeticSequence.id,
+					GeometricSequence.id,
+					MultiLevelArithmeticSequence.id,
+					FindUn.id
+				)
+
+			/**
+			 * Get geometric sequence at [n]
+			 */
+			fun getGeometricSequence(a: Int, r: Int, n: Int): Int = a * r.toDouble().pow(n - 1).toInt()
+			private fun generateGeometricSequence(a: Int, r: Int, n: Int): List<Int> = (1..n).map { getGeometricSequence(a, r, it) }
+
+			/**
+			 * Generates a sequence of numbers based on a multi-level arithmetic progression.
+			 *
+			 * This function calculates each term in the sequence using the formula:
+			 *
+			 * `Un = a + (n-1)/1! * b + (n-1)(n-2)/2! * c + (n-1)(n-2)(n-3)/3! * d + ...`
+			 *
+			 * where `a` is the initial value, and `levels` is a list containing the coefficients
+			 * for each level of the progression.
+			 *
+			 * @param a the initial value of the sequence.
+			 * @param n the number of terms to generate in the sequence.
+			 * @param levels a list of integers representing the coefficients for each level of the sequence.
+			 *               The first element corresponds to the coefficient for the (n-1) * b term, the second
+			 *               to the (n-1)(n-2)/2 * c term, and so on.
+			 * @return a list of integers representing the generated sequence.
+			 * @throws IllegalStateException if the levels list is empty.
+			 */
+			private fun generateMultiLevelArithmeticSequence(a: Int, n: Int, levels: List<Int>): List<Int> {
+				if (levels.isEmpty()) throw IllegalStateException("Levels cannot be empty!")
+
+				val sequences = mutableListOf<Int>()
+
+				(1..n).forEach { i ->
+					sequences.add(getMultiLevelArithmeticSequence(a, i, levels))
+				}
+
+				return sequences
+			}
+
+			/**
+			 * Get a multi-level arithmetic sequence at [n].
+			 *
+			 * This function calculates each term in the sequence using the formula:
+			 *
+			 * `Un = a + (n-1)/1! * b + (n-1)(n-2)/2! * c + (n-1)(n-2)(n-3)/3! * d + ...`
+			 *
+			 * where `a` is the initial value, and `levels` is a list containing the coefficients
+			 * for each level of the progression.
+			 *
+			 * @param a the initial value of the sequence.
+			 * @param n the number at n.
+			 * @param levels a list of integers representing the coefficients for each level of the sequence.
+			 *               The first element corresponds to the coefficient for the (n-1) * b term, the second
+			 *               to the (n-1)(n-2)/2 * c term, and so on.
+			 * @return a number at the nth term of the sequence.
+			 * @throws IllegalStateException if the levels list is empty.
+			 */
+			fun getMultiLevelArithmeticSequence(a: Int, n: Int, levels: List<Int>): Int {
+				if (levels.isEmpty()) throw IllegalStateException("Levels cannot be empty!")
+
+				val getFormulaForLevelN: (level: Int, n: Int, multiplier: Int) -> Int = { level, m, mul ->
+					var numerator = 1
+					val denominator = (1..level).reduce { acc, i -> acc * i }
+
+					for (i in 1..level) numerator *= (m - i)
+
+					numerator *= mul
+
+					numerator / denominator
+				}
+
+				var un = a
+				for (j in 1..levels.size) {
+					un += getFormulaForLevelN(j, n, levels[j - 1])
+				}
+
+				return un
+			}
+		}
+
+		/**
+		 * Formula: `Un = a + (n - 1) * b`
+		 *
+		 * @property a The first term of the sequence
+		 * @property d The common difference of the sequence
+		 * @property n The number of terms in the sequence
+		 */
+		class ArithmeticSequence(
+			val a: Int,
+			val d: Int,
+			val n: Int,
+			private val sequenceIndexForQuestion: Int = (0..<n).random(),
+		): QuestionModel.Model() {
+			companion object: ID {
+				override val id: String
+					get() = this::class.java.name
+			}
+
+			private val sequences = generateMultiLevelArithmeticSequence(a, n, listOf(d))
+
+			override fun toReplaceableLatex(): ReplaceableLatex {
+				val builder = ReplaceableLatex.Builder()
+
+				sequences.forEachIndexed { i, n ->
+					if (i == sequenceIndexForQuestion) builder.appendReplaceableInt(
+						REPLACEABLE_SEQUENCE_LATEX_ID
+					) else builder.append(n)
+
+					if (i != sequences.lastIndex) builder.append(", ")
+				}
+
+				return builder.build()
+			}
+
+			fun generateDecoyAnswer(): List<Int> {
+				Timber.d("Generate decoy answer for arithmetic sequence: $a, $d, $n, $sequenceIndexForQuestion, $sequences")
+				val min = sequences[sequenceIndexForQuestion - 1] + 1
+				val max = sequences.getOrNull(sequenceIndexForQuestion + 1) ?: sequences[sequenceIndexForQuestion]
+				val r1 = sequences[sequenceIndexForQuestion] - d / 2
+				val r2 = sequences[sequenceIndexForQuestion] + d / 2
+				val r3 = (min..max).randomExcludingOrNull(5, sequences[sequenceIndexForQuestion], r1, r2)
+				return listOf(
+					r1,
+					r2,
+					r3 ?: (sequences[0]..sequences[sequences.lastIndex]).randomExcluding(sequences[sequenceIndexForQuestion], r1, r2)
+				)
+			}
+		}
+
+		/**
+		 * Formula: `Un = a * r ^ (n - 1)`
+		 *
+		 * @property a The first term of the sequence
+		 * @property r The ratio of the sequence
+		 * @property n The number of terms in the sequence
+		 */
+		class GeometricSequence(
+			val a: Int,
+			val r: Int,
+			val n: Int,
+			private val sequenceIndexForQuestion: Int = (0..<n).random(),
+		): QuestionModel.Model() {
+			companion object: ID {
+				override val id: String
+					get() = this::class.java.name
+			}
+
+			private val sequences = generateGeometricSequence(a, r, n)
+
+			override fun toReplaceableLatex(): ReplaceableLatex {
+				val builder = ReplaceableLatex.Builder()
+
+				sequences.forEachIndexed { i, n ->
+					if (i == sequenceIndexForQuestion) builder.appendReplaceableInt(
+						REPLACEABLE_SEQUENCE_LATEX_ID
+					) else builder.append(n)
+
+					if (i != sequences.lastIndex) builder.append(", ")
+				}
+
+				return builder.build()
+			}
+
+			fun generateDecoyAnswer(): List<Int> {
+				Timber.d("Generate decoy answer for geometric sequence: $a, $r, $n, $sequenceIndexForQuestion, $sequences")
+				val min = sequences[sequenceIndexForQuestion - 1] + 1
+				val max = sequences.getOrNull(sequenceIndexForQuestion + 1) ?: sequences[sequenceIndexForQuestion]
+				val r1 = sequences[sequenceIndexForQuestion] - r / 2
+				val r2 = sequences[sequenceIndexForQuestion] + r / 2
+				val r3 = (min..max).randomExcludingOrNull(5, sequences[sequenceIndexForQuestion], r1, r2)
+				return listOf(
+					r1,
+					r2,
+					r3 ?: (sequences[0]..sequences[sequences.lastIndex]).randomExcluding(sequences[sequenceIndexForQuestion], r1, r2)
+				)
+			}
+		}
+
+		/**
+		 * Formula: `Un = a + (n - 1) * b + ((n - 1) * (n - 2) * c) / 2! + ((n - 1) * (n - 2) * (n - 3) * d) / 3! + ...`
+		 *
+		 * @property a The first term of the sequence
+		 * @property n The number of terms in the sequence
+		 * @property levels The levels of the multi-level arithmetic sequence. e.g `[b, c, d, ...]`
+		 *
+		 * @see <a href="https://matematikaakuntansi.blogspot.com/2018/03/multi-storey-arithmetic-sequence.html">Multi-storey Arithmetic Sequence</a>
+		 */
+		class MultiLevelArithmeticSequence(
+			val a: Int,
+			val n: Int,
+			private val levels: List<Int>,
+			private val sequenceIndexForQuestion: Int = (0..<n).random()
+		): QuestionModel.Model() {
+			companion object: ID {
+				override val id: String
+					get() = this::class.java.name
+			}
+
+			private val sequences = generateMultiLevelArithmeticSequence(a, n, levels)
+
+			override fun toReplaceableLatex(): ReplaceableLatex {
+				val builder = ReplaceableLatex.Builder()
+
+				sequences.forEachIndexed { i, n ->
+					if (i == sequenceIndexForQuestion) builder.appendReplaceableInt(
+						REPLACEABLE_SEQUENCE_LATEX_ID
+					) else builder.append(n)
+
+					if (i != sequences.lastIndex) builder.append(", ")
+				}
+
+				return builder.build()
+			}
+
+			fun generateDecoyAnswer(): List<Int> {
+				Timber.d("Generate decoy answer for multi-level arithmetic sequence: $a, $levels, $n, $sequenceIndexForQuestion, $sequences")
+				val min = sequences[sequenceIndexForQuestion - 1] + 1
+				val max = sequences.getOrNull(sequenceIndexForQuestion + 1) ?: sequences[sequenceIndexForQuestion]
+				val r1 = (min..max).randomExcluding(sequences[sequenceIndexForQuestion])
+				val r2 = (min..max).randomExcluding(sequences[sequenceIndexForQuestion], r1)
+				val r3 = (min..max).randomExcluding(sequences[sequenceIndexForQuestion], r1, r2)
+				return listOf(r1, r2, r3)
+			}
+		}
+
+		/**
+		 * Formula: `Un = a + (n - 1) * b`
+		 *
+		 * For example:
+		 * - [a] = 2
+		 * - [n] = 5
+		 * - [nForQuestion] = 10
+		 *
+		 * The generated question will be:
+		 * ```
+		 * 2, 7, 12, 17, 22, ...
+		 *
+		 * U10 = ?
+		 * ```
+		 *
+		 * @property a The first term of the sequence
+		 * @property n The number of terms in the sequence
+		 * @property nForQuestion The number of terms for the question
+		 */
+		class FindUn(
+			val a: Int,
+			val d: Int,
+			val n: Int,
+			private val nForQuestion: Int
+		): QuestionModel.Model() {
+			companion object: ID {
+				override val id: String
+					get() = this::class.java.name
+			}
+
+			private val sequences = generateMultiLevelArithmeticSequence(a, n, listOf(d))
+
+			override fun toReplaceableLatex(): ReplaceableLatex {
+				val builder = ReplaceableLatex.Builder()
+
+				sequences.forEach { n ->
+					builder.append("$n, ")
+				}
+
+				with(builder) {
+					append("...")
+					append("\\\\ ")  // Latex line break (new line)
+					append("a_{$nForQuestion} = ")
+					appendReplaceableInt(REPLACEABLE_SEQUENCE_LATEX_ID)
+				}
+
+				return builder.build()
+			}
+
+			fun generateDecoyAnswer(): List<Int> {
+				Timber.d("Generate decoy answer for find un sequence: $a, $d, $n, $nForQuestion, $sequences")
+				val answer = getMultiLevelArithmeticSequence(a, nForQuestion, listOf(d))
+				val min = getMultiLevelArithmeticSequence(a, nForQuestion - 1, listOf(d)) + 1
+				val max = getMultiLevelArithmeticSequence(a, nForQuestion + 1, listOf(d))
+				val r1 = answer - d / 2
+				val r2 = answer + d / 2
+				val r3 = (min..max).randomExcludingOrNull(5, answer, r1, r2)
+
+				return listOf(
+					r1,
+					r2,
+					r3 ?: (sequences[0]..sequences[sequences.lastIndex]).randomExcluding(answer, r1, r2)
+				)
 			}
 		}
 	}

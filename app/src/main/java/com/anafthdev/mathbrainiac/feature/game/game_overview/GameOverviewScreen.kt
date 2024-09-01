@@ -88,6 +88,7 @@ fun GameOverviewScreen(
 			val timePerQuestion = when (state.gameCategory) {
 				GameCategory.BalancedEquations -> GameDifficulty.Easy.timePerQuestion.seconds
 				GameCategory.RapidCalculations -> GameDifficulty.Hard.timePerQuestion.seconds
+				GameCategory.SequencePatterns -> GameDifficulty.Easy.timePerQuestion.seconds
 				else -> state.gameDifficulty.timePerQuestion.seconds
 			}
 

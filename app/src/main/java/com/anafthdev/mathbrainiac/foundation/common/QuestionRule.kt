@@ -75,16 +75,142 @@ object QuestionRules {
 		}
 	}
 
-	open class BalancedEquationsRule {
+	open class SequencePatternRule {
 
-		class RandomNum(private val randomSeed: Int? = null): BalancedEquationsRule(), QuestionRule<Int> {
+		/**
+		 * Randomize `a` value based on the game difficulty.
+		 *
+		 * `a` is the first term of the sequence. in `Un = a + (n - 1) * d` or `Un = a * r^(n - 1)` formula
+		 *
+		 * @property forArithmeticSequence If true, the sequence will be arithmetic, otherwise it will be geometric
+		 * @property randomSeed If not null, the random seed will be used to generate the sequence
+		 */
+		class RandomA(
+			private val forArithmeticSequence: Boolean = true,
+			private val randomSeed: Int? = null
+		): SequencePatternRule(), QuestionRule<Int> {
 			override fun getRule(gameDifficulty: GameDifficulty): Int {
 				val random = if (randomSeed == null) Random else Random(randomSeed)
 
 				return when (gameDifficulty) {
-					GameDifficulty.Easy -> random.nextInt(1, 11)
-					GameDifficulty.Medium -> random.nextInt(1, 21)
-					GameDifficulty.Hard -> random.nextInt(1, 31)
+					GameDifficulty.Easy -> if (forArithmeticSequence) random.nextInt(1, 9) else random.nextInt(1, 6)
+					GameDifficulty.Medium -> if (forArithmeticSequence) random.nextInt(3, 16) else random.nextInt(2, 11)
+					GameDifficulty.Hard -> if (forArithmeticSequence) random.nextInt(5, 21) else random.nextInt(3, 16)
+				}
+			}
+		}
+
+		/**
+		 * Randomize `d` value based on the game difficulty.
+		 *
+		 * `d` is the common difference of the sequence. in `Un = a + (n - 1) * d` formula
+		 *
+		 * @property randomSeed If not null, the random seed will be used to generate the sequence
+		 */
+		class RandomD(
+			private val randomSeed: Int? = null
+		): SequencePatternRule(), QuestionRule<Int> {
+			override fun getRule(gameDifficulty: GameDifficulty): Int {
+				val random = if (randomSeed == null) Random else Random(randomSeed)
+
+				return when (gameDifficulty) {
+					GameDifficulty.Easy -> random.nextInt(2, 6)
+					GameDifficulty.Medium -> random.nextInt(3, 11)
+					GameDifficulty.Hard -> random.nextInt(6, 21)
+				}
+			}
+		}
+
+		/**
+		 * Randomize `r` value based on the game difficulty.
+		 *
+		 * `r` is the ratio of the sequence. in `Un = a * r^(n - 1)` formula
+		 *
+		 * @property randomSeed If not null, the random seed will be used to generate the sequence
+		 */
+		class RandomR(
+			private val randomSeed: Int? = null
+		): SequencePatternRule(), QuestionRule<Int> {
+			override fun getRule(gameDifficulty: GameDifficulty): Int {
+				val random = if (randomSeed == null) Random else Random(randomSeed)
+
+				return when (gameDifficulty) {
+					GameDifficulty.Easy -> random.nextInt(2, 5)
+					GameDifficulty.Medium -> random.nextInt(2, 6)
+					GameDifficulty.Hard -> random.nextInt(2, 7)
+				}
+			}
+		}
+
+		/**
+		 * Randomize `n` value based on the game difficulty.
+		 *
+		 * `n` is the number of terms in the sequence.
+		 *
+		 * @property randomSeed If not null, the random seed will be used to generate the sequence
+		 */
+		class RandomN(
+			private val forArithmeticSequence: Boolean,
+			private val randomSeed: Int? = null
+		): SequencePatternRule(), QuestionRule<Int> {
+			companion object {
+				const val MIN_ARITHMETIC_N = 7
+				const val MIN_GEOMETRIC_N = 4
+			}
+
+			override fun getRule(gameDifficulty: GameDifficulty): Int {
+				val random = if (randomSeed == null) Random else Random(randomSeed)
+
+				return when (gameDifficulty) {
+					GameDifficulty.Easy -> if (forArithmeticSequence) random.nextInt(MIN_ARITHMETIC_N, 12) else random.nextInt(
+						MIN_GEOMETRIC_N, 7)
+					GameDifficulty.Medium -> if (forArithmeticSequence) random.nextInt(MIN_ARITHMETIC_N, 12) else random.nextInt(
+						MIN_GEOMETRIC_N, 7)
+					GameDifficulty.Hard -> if (forArithmeticSequence) random.nextInt(MIN_ARITHMETIC_N, 12) else random.nextInt(
+						MIN_GEOMETRIC_N, 7)
+				}
+			}
+		}
+
+		/**
+		 * Randomize `n` value based on the game difficulty.
+		 *
+		 * `n` is the number of terms in the sequence.
+		 *
+		 * @property randomSeed If not null, the random seed will be used to generate the sequence
+		 */
+		class RandomNForQuestion(
+			private val randomSeed: Int? = null
+		): SequencePatternRule(), QuestionRule<Int> {
+			override fun getRule(gameDifficulty: GameDifficulty): Int {
+				val random = if (randomSeed == null) Random else Random(randomSeed)
+
+				return when (gameDifficulty) {
+					GameDifficulty.Easy -> random.nextInt(10, 20)
+					GameDifficulty.Medium -> random.nextInt(12, 25)
+					GameDifficulty.Hard -> random.nextInt(15, 30)
+				}
+			}
+		}
+
+		/**
+		 * Randomize sequence pattern level value based on the game difficulty.
+		 *
+		 * `level` is the level in multi-level sequence pattern
+		 *
+		 * @property randomSeed If not null, the random seed will be used to generate the sequence
+		 */
+		class RandomLevels(
+			private val levelSize: Int = 2,
+			private val randomSeed: Int? = null
+		): SequencePatternRule(), QuestionRule<List<Int>> {
+			override fun getRule(gameDifficulty: GameDifficulty): List<Int> {
+				val random = if (randomSeed == null) Random else Random(randomSeed)
+
+				return when (gameDifficulty) {
+					GameDifficulty.Easy -> buildList { repeat(levelSize) { add(random.nextInt(1, 4)) } }
+					GameDifficulty.Medium -> buildList { repeat(levelSize) { add(random.nextInt(2, 6)) } }
+					GameDifficulty.Hard -> buildList { repeat(levelSize) { add(random.nextInt(3, 11)) } }
 				}
 			}
 		}
