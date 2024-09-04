@@ -18,6 +18,7 @@ class QuestionGenerator {
 			GameCategory.BalancedEquations -> BalanceEquationQuestionGenerator()
 			GameCategory.RapidCalculations -> RapidCalculationQuestionGenerator()
 			GameCategory.SequencePatterns -> SequencePatternQuestionGenerator()
+			GameCategory.TrueOrFalse -> TrueOrFalseQuestionGenerator()
 			else -> BalanceEquationQuestionGenerator()
 		}
 
@@ -210,16 +211,16 @@ private class BalanceEquationQuestionGenerator: QuestionGenerator.Generator {
 		id: Int
 	): Question? {
 		val template = when (gameDifficulty) {
-			GameDifficulty.Easy -> QuestionModels.BalancedEquationAndRapidCalculation.Templates.Template1(
+			GameDifficulty.Easy -> QuestionModels.Equation.Templates.Template1(
 				supportedOperator = setOf(Operator.Plus, Operator.Minus),
 				numRange = 1..15
 			)
-			GameDifficulty.Medium -> QuestionModels.BalancedEquationAndRapidCalculation.Templates.Template2(
+			GameDifficulty.Medium -> QuestionModels.Equation.Templates.Template2(
 				supportedOperator = setOf(Operator.Plus, Operator.Minus, Operator.Multiply),
 				randomizeOperator = true,
 				numRange = 1..12
 			)
-			GameDifficulty.Hard -> QuestionModels.BalancedEquationAndRapidCalculation.Templates.getRandomTemplate(
+			GameDifficulty.Hard -> QuestionModels.Equation.Templates.getRandomTemplate(
 				supportedOperator = setOf(Operator.Plus, Operator.Minus, Operator.Multiply, Operator.Divide),
 				randomizeOperator = true,
 				numRange = 1..16,
@@ -247,11 +248,11 @@ private class RapidCalculationQuestionGenerator: QuestionGenerator.Generator {
 		id: Int
 	): Question? {
 		val template = when (gameDifficulty) {
-			GameDifficulty.Easy -> QuestionModels.BalancedEquationAndRapidCalculation.Templates.Template1()
-			GameDifficulty.Medium -> QuestionModels.BalancedEquationAndRapidCalculation.Templates.Template5(
+			GameDifficulty.Easy -> QuestionModels.Equation.Templates.Template1()
+			GameDifficulty.Medium -> QuestionModels.Equation.Templates.Template5(
 				numRange = 1..15
 			)
-			GameDifficulty.Hard -> QuestionModels.BalancedEquationAndRapidCalculation.Templates.Template6(
+			GameDifficulty.Hard -> QuestionModels.Equation.Templates.Template6(
 				numRange = 1..15
 			)
 		}
@@ -334,6 +335,54 @@ private class SequencePatternQuestionGenerator: QuestionGenerator.Generator {
 				.also { it.add(0, answer) }
 				.map { it.toString() }
 				.shuffled()
+		)
+	}
+}
+
+private class TrueOrFalseQuestionGenerator: QuestionGenerator.Generator {
+	override fun generateQuestion(gameDifficulty: GameDifficulty, id: Int): Question? {
+		val models = when (gameDifficulty) {
+			GameDifficulty.Easy -> listOf(
+				QuestionModels.TrueOrFalse.Model1.id,
+				QuestionModels.TrueOrFalse.Model2.id,
+			)
+			GameDifficulty.Medium -> listOf(
+				QuestionModels.TrueOrFalse.Model3.id,
+				QuestionModels.TrueOrFalse.Model4.id,
+			)
+			GameDifficulty.Hard -> QuestionModels.TrueOrFalse.models
+		}
+
+		val (question, answer) = when (val model = models.random()) {
+			QuestionModels.TrueOrFalse.Model1.id -> {
+				QuestionModels.TrueOrFalse.Model1(
+					supportedOperator = Operator.entries.toSet(),
+					numRange = 1..12
+				).generateRandomEquation()
+			}
+			QuestionModels.TrueOrFalse.Model2.id -> {
+				QuestionModels.TrueOrFalse.Model2(
+					supportedOperator = Operator.entries.toSet(),
+					numRange = 1..12
+				).generateRandomEquation()
+			}
+			QuestionModels.TrueOrFalse.Model3.id -> {
+				QuestionModels.TrueOrFalse.Model3(
+					supportedOperator = Operator.entries.toSet(),
+					numRange = 1..12
+				).generateRandomEquation().let {
+					it ?: return null
+				}
+			}
+			else -> throw UnsupportedOperationException("Unsupported model: $model")
+		}
+
+		return Question(
+			id = id,
+			question = question,
+			answeredQuestion = question,
+			correctAnswer = answer.toString(),
+			answers = listOf(true.toString(), false.toString())
 		)
 	}
 }

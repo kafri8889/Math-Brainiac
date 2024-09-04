@@ -1,6 +1,8 @@
 package com.anafthdev.mathbrainiac.foundation.common
 
 import kotlin.math.abs
+import kotlin.math.sqrt
+
 
 object MathHelper {
 
@@ -19,6 +21,20 @@ object MathHelper {
 	}
 
 	fun lcm(a: Int, b: Int): Int = abs(a * b) / gcd(a, b)
+
+	fun getAllFactors(n: Int): Set<Int> {
+		val factors: MutableSet<Int> = HashSet()
+		val step = if (n % 2 == 0) 1 else 2
+		var i = 1
+		while (i <= sqrt(n.toDouble())) {
+			if (n % i == 0) {
+				factors.add(i)
+				factors.add(n / i)
+			}
+			i += step
+		}
+		return factors
+	}
 
 	object FractionSimplification {
 		fun getNumeratorAndDenominatorFromDecimal(decimal: Double): Pair<Int, Int> {

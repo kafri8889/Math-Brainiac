@@ -57,6 +57,7 @@ import com.anafthdev.mathbrainiac.data.LocalQuestionDataProvider
 import com.anafthdev.mathbrainiac.feature.game.GameSessionEvent
 import com.anafthdev.mathbrainiac.feature.game.GameSessionState
 import com.anafthdev.mathbrainiac.feature.game.GameSessionViewModel
+import com.anafthdev.mathbrainiac.foundation.common.GameCategory
 import com.anafthdev.mathbrainiac.foundation.extension.asSp
 import com.anafthdev.mathbrainiac.foundation.theme.MathBrainiacTheme
 import com.anafthdev.mathbrainiac.foundation.theme.MbTheme
@@ -164,6 +165,15 @@ fun GameScreen(
 				onGameFinished(event.isNewHighScore, event.isValid)
 			}
 		}
+	}
+
+	LaunchedEffect(gameSessionState.gameCategory) {
+		viewModel.setGamePad(
+			when (gameSessionState.gameCategory) {
+				GameCategory.TrueOrFalse -> GamePad.TrueOrFalse
+				else -> GamePad.MultipleChoice
+			}
+		)
 	}
 
 	GameScreenContent(
@@ -305,13 +315,14 @@ private fun GameScreenInnerContent(
 			)
 			GamePad.TrueOrFalse -> TrueOrFalsePad(
 				onFalseClicked = {
-
+					onAnswerClicked(false.toString())
 				},
 				onTrueClicked = {
-
+					onAnswerClicked(true.toString())
 				},
 				modifier = Modifier
 					.fillMaxWidth(0.92f)
+					.padding(bottom = 24.dp)
 			)
 			GamePad.Num -> {}
 		}

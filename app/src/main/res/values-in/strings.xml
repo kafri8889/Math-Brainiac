@@ -89,4 +89,6 @@ matematika, serta melatih kemampuan dalam membuat keputusan cepat.</string>
     <string name="previous">Sebelumnya</string>
     <string name="invalid_game">Game tidak valid</string>
     <string name="invalid_game_msg">Sepertinya Anda menjawab pertanyaan dengan terburu-buru. Pastikan untuk membaca dan menjawab setiap pertanyaan dengan lebih teliti. Anda bisa mencoba lagi untuk mendapatkan hasil yang lebih baik.</string>
+    <string name="true_txt">Benar</string>
+    <string name="false_txt">Salah</string>
 </resources>

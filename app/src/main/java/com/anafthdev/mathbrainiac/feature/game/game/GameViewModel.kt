@@ -2,6 +2,7 @@ package com.anafthdev.mathbrainiac.feature.game.game
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import com.anafthdev.mathbrainiac.data.GamePad
 import com.anafthdev.mathbrainiac.foundation.base.BaseViewModel
 import com.anafthdev.mathbrainiac.foundation.common.Timer
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -49,6 +50,14 @@ class GameViewModel @Inject constructor(
 	fun startCountDownTimer(onFinished: () -> Unit) {
 		countDownTimer.start()
 		onCountDownTimerFinished = onFinished
+	}
+
+	fun setGamePad(gamePad: GamePad) {
+		updateState {
+			copy(
+				gamePad = gamePad
+			)
+		}
 	}
 
 	companion object {

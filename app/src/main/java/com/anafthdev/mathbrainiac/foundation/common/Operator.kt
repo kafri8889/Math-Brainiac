@@ -44,5 +44,20 @@ enum class Operator {
                 else -> throw IllegalArgumentException("Illegal operator: $char")
             }
         }
+
+        fun isOperator(s: String): Boolean {
+            if (s.length == 1) {
+                try {
+                    fromChar(s[0])
+                    return true
+                } catch (e: IllegalArgumentException) { return false }
+            }
+
+            val supportedOperator = listOf(
+                "+", "-", "*", "/", "\\times", "\\div"
+            )
+
+            return s in supportedOperator
+        }
     }
 }

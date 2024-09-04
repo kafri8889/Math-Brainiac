@@ -36,3 +36,40 @@ fun IntRange.randomExcludingOrNull(attempts: Int, vararg exclusion: Int): Int? {
 
     return ran
 }
+
+/**
+ * Random the [Collection]
+ *
+ * @param exclusion exclusion index
+ */
+fun <T> Collection<T>.randomExcluding(vararg exclusion: T): T {
+    var ran: T? = null
+
+    while (ran == null || ran in exclusion) {
+        ran = this.random(Random)
+    }
+
+    return ran
+}
+
+/**
+ * Random the [Collection]
+ *
+ * @param exclusion exclusion index
+ * @param attempts attempts to generate a random number, if attempts is reached, return null
+ * @return random [T] or null if the [Collection] is empty,
+ */
+fun <T> Collection<T>.randomExcludingOrNull(attempts: Int, vararg exclusion: T): T? {
+    if (isEmpty()) return null
+
+    var ran: T? = null
+    var n = attempts
+
+    while (ran == null || ran in exclusion) {
+        ran = this.random(Random)
+        n--
+        if (n <= 0) return null
+    }
+
+    return ran
+}

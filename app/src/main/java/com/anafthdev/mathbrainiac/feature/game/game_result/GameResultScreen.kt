@@ -320,8 +320,22 @@ private fun GameResultScreenContent(
 
                     ResultView(
                         question = gameSessionState.questions[currentQuestionIndex].question,
-                        userAnswer = gameSessionState.answerRecords[currentQuestionIndex].answer,
-                        correctAnswer = gameSessionState.questions[currentQuestionIndex].correctAnswer,
+                        userAnswer = buildString {
+                            val answer = gameSessionState.answerRecords[currentQuestionIndex].answer
+                            append(
+                                if (gameSessionState.gameCategory == GameCategory.TrueOrFalse) stringResource(
+                                    if (answer == "true") R.string.true_txt else R.string.false_txt
+                                ) else answer
+                            )
+                        },
+                        correctAnswer = buildString {
+                            val answer = gameSessionState.questions[currentQuestionIndex].correctAnswer
+                            append(
+                                if (gameSessionState.gameCategory == GameCategory.TrueOrFalse) stringResource(
+                                    if (answer == "true") R.string.true_txt else R.string.false_txt
+                                ) else answer
+                            )
+                        },
                         modifier = Modifier
                             .padding(horizontal = 8.dp)
                             .fillMaxWidth()

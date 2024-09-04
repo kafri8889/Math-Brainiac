@@ -1,5 +1,6 @@
 package com.anafthdev.mathbrainiac.foundation.common
 
+import com.anafthdev.mathbrainiac.foundation.extension.nextBoolean
 import com.anafthdev.mathbrainiac.foundation.extension.randomExcluding
 import com.anafthdev.mathbrainiac.foundation.extension.randomExcludingOrNull
 import timber.log.Timber
@@ -99,7 +100,10 @@ object QuestionModels {
 		}
 	}
 
-	open class BalancedEquationAndRapidCalculation: QuestionModel {
+	/**
+	 * Common model for math equation
+	 */
+	open class Equation: QuestionModel {
 		companion object: QuestionModel.Models {
 			override val models: List<String>
 				get() = listOf()
@@ -107,9 +111,12 @@ object QuestionModels {
 
 		abstract class Template {
 
-			protected val useLeftEq = Random.nextInt(0, 2) == 1
+			protected val useLeftEq = Random.nextBoolean()
 
-			protected val variablePlaceHolder: String = "?"
+			/**
+			 * Replace actual value with this variable, if null then the variable will not be replaced
+			 */
+			var variablePlaceHolder: String? = "?"
 
 			abstract val supportedOperator: Set<Operator>
 
@@ -133,7 +140,7 @@ object QuestionModels {
 			protected abstract fun generateDecoyAnswers(correctAnswer: Int, vararg operator: Operator): List<Int>
 
 			/**
-			 * Build the equation from given left and right equation
+			 * Build the equation from the given left and right equation
 			 */
 			protected abstract fun build(leftEq: List<String>, rightEq: List<String>): ReplaceableLatex
 
@@ -204,7 +211,9 @@ object QuestionModels {
 					val randomIndex = leftEq.indices.randomExcluding(1)
 					val correctAnswer = leftEq[randomIndex]
 
-					leftEq[randomIndex] = variablePlaceHolder
+					variablePlaceHolder?.let {
+						leftEq[randomIndex] = it
+					}
 
 					return build(leftEq, rightEq).latex to listOf(correctAnswer.toInt()) + generateDecoyAnswers(correctAnswer.toInt(), operator)
 				}
@@ -299,7 +308,9 @@ object QuestionModels {
 					val randomIndex = leftEq.indices.randomExcluding(1, 3)
 					val correctAnswer = leftEq[randomIndex]
 
-					leftEq[randomIndex] = variablePlaceHolder
+					variablePlaceHolder?.let {
+						leftEq[randomIndex] = it
+					}
 
 					return build(leftEq, rightEq).latex to listOf(correctAnswer.toInt()) + generateDecoyAnswers(correctAnswer.toInt(), op1, op2)
 				}
@@ -423,8 +434,11 @@ object QuestionModels {
 
 					val correctAnswer = if (useLeftEq) leftEq[randomIndex] else rightEq[randomIndex]
 
-					if (useLeftEq) leftEq[randomIndex] = variablePlaceHolder
-					else rightEq[randomIndex] = variablePlaceHolder
+					if (useLeftEq) variablePlaceHolder?.let {
+						leftEq[randomIndex] = it
+					} else variablePlaceHolder?.let {
+						rightEq[randomIndex] = it
+					}
 
 					return build(leftEq, rightEq).latex to listOf(correctAnswer.toInt()) + generateDecoyAnswers(correctAnswer.toInt(), op1, op2)
 				}
@@ -531,8 +545,11 @@ object QuestionModels {
 
 					val correctAnswer = if (useLeftEq) leftEq[randomIndex] else rightEq[randomIndex]
 
-					if (useLeftEq) leftEq[randomIndex] = variablePlaceHolder
-					else rightEq[randomIndex] = variablePlaceHolder
+					if (useLeftEq) variablePlaceHolder?.let {
+						leftEq[randomIndex] = it
+					} else variablePlaceHolder?.let {
+						rightEq[randomIndex] = it
+					}
 
 					return build(leftEq, rightEq).latex to listOf(correctAnswer.toInt()) + generateDecoyAnswers(correctAnswer.toInt(), op1, op2, op3, op4)
 				}
@@ -632,7 +649,7 @@ object QuestionModels {
 						else b = (max * Random.nextInt(1, 6)).also { c = max }
 					}
 
-					val d = ParseTree().calculate(Parser(listOf(a.toString(), op1.symbol.toString(), b.toString(), op2.symbol.toString(), c.toString())).parse())
+					val d = Parser(Lexer("$a ${op1.symbol} $b ${op2.symbol} $c").tokenize()).parse().accept(CommonVisitor())
 
 					val leftEq = mutableListOf(a.toString(), op1.latexStyle, b.toString(), op2.latexStyle, c.toString())
 					val rightEq = mutableListOf(d.toString())
@@ -640,8 +657,11 @@ object QuestionModels {
 					val randomIndex = if (useLeftEq) leftEq.indices.randomExcluding(1, 3) else 0
 					val correctAnswer = if (useLeftEq) leftEq[randomIndex] else rightEq[randomIndex]
 
-					if (useLeftEq) leftEq[randomIndex] = variablePlaceHolder
-					else rightEq[randomIndex] = variablePlaceHolder
+					if (useLeftEq) variablePlaceHolder?.let {
+						leftEq[randomIndex] = it
+					} else variablePlaceHolder?.let {
+						rightEq[randomIndex] = it
+					}
 
 					return build(leftEq, rightEq).latex to listOf(correctAnswer.toInt()) + generateDecoyAnswers(correctAnswer.toInt(), op1, op2)
 				}
@@ -763,9 +783,7 @@ object QuestionModels {
 						d = getValidDivisor(c)
 					}
 
-					val e = ParseTree().calculate(Parser(
-						listOf(a.toString(), op1.symbol.toString(), b.toString(), op2.symbol.toString(), c.toString(), op3.symbol.toString(), d.toString())
-					).parse())
+					val e = Parser(Lexer("$a ${op1.symbol} $b ${op2.symbol} $c ${op3.symbol} $d").tokenize()).parse().accept(CommonVisitor())
 
 					val leftEq = mutableListOf(a.toString(), op1.latexStyle, b.toString(), op2.latexStyle, c.toString(), op3.latexStyle, d.toString())
 					val rightEq = mutableListOf(e.toString())
@@ -773,8 +791,11 @@ object QuestionModels {
 					val randomIndex = if (useLeftEq) leftEq.indices.randomExcluding(1, 3, 5) else 0
 					val correctAnswer = if (useLeftEq) leftEq[randomIndex] else rightEq[randomIndex]
 
-					if (useLeftEq) leftEq[randomIndex] = variablePlaceHolder
-					else rightEq[randomIndex] = variablePlaceHolder
+					if (useLeftEq) variablePlaceHolder?.let {
+						leftEq[randomIndex] = it
+					} else variablePlaceHolder?.let {
+						rightEq[randomIndex] = it
+					}
 
 					return build(leftEq, rightEq).latex to listOf(correctAnswer.toInt()) + generateDecoyAnswers(correctAnswer.toInt(), op1, op2, op3)
 				}
@@ -1147,6 +1168,424 @@ object QuestionModels {
 					r2,
 					r3 ?: (sequences[0]..sequences[sequences.lastIndex]).randomExcluding(answer, r1, r2)
 				)
+			}
+		}
+	}
+
+	class TrueOrFalse: QuestionModel {
+		companion object: QuestionModel.Models {
+			override val models: List<String>
+				get() = listOf(
+					Model1.id,
+					Model2.id,
+					Model3.id,
+					Model4.id,
+				)
+		}
+
+		abstract class TrueOrFalseModel {
+			protected val isTrueAnswer = Random.nextBoolean(50)
+			protected val useLeftEq = Random.nextBoolean(50)
+
+			abstract val supportedOperator: Set<Operator>
+
+			abstract val numRange: IntRange
+
+			/**
+			 * Generate random equation, return the question and the answer
+			 *
+			 * @return `<Question, Boolean>` or null if the equation cannot be generated
+			 */
+			abstract fun generateRandomEquation(): Pair<String, Boolean>?
+
+			/**
+			 * Build the equation from the given left and right equation
+			 */
+			protected abstract fun build(leftEq: List<String>, rightEq: List<String>): ReplaceableLatex
+
+			/**
+			 * Append the bracket `()` if [num] < 0. If [num] is not a number, return [num]
+			 */
+			protected fun appendBracketForNegativeNumber(num: String): String {
+				num.toIntOrNull().let {
+					return if (it == null) num else if (it < 0) "(${num})" else num
+				}
+			}
+		}
+
+		/**
+		 * a op b = c
+		 *
+		 * Inputs: left = [[a, op, b]], right = [[c]]
+		 */
+		class Model1(
+			override val supportedOperator: Set<Operator>,
+			override val numRange: IntRange
+		): TrueOrFalseModel() {
+			companion object: QuestionModel.Model.ID {
+				override val id: String
+					get() = this::class.java.name
+			}
+
+			private fun parseExpression(a: Int, operator: Operator, b: Int): Int {
+				return Parser(Lexer("$a ${operator.symbol} $b").tokenize()).parse().accept(CommonVisitor())
+			}
+
+			override fun generateRandomEquation(): Pair<String, Boolean> {
+				var a = numRange.random()
+				var b = numRange.random()
+				val operator = supportedOperator.random()
+
+				var c = parseExpression(a, operator, b)
+
+				// Special case for operator == Divide
+				if (operator == Operator.Divide) {
+					c = a * b
+					a = c.also { c = a }
+				}
+
+				if (!isTrueAnswer) {
+					if (useLeftEq) {
+						if (operator == Operator.Divide) {
+							b = MathHelper.getAllFactors(a)
+								.sorted()
+								.drop(1) // all number have "1" as a factor, drop that
+								.randomExcludingOrNull(5, b) ?: a
+						} else {
+							a = numRange.random()
+							b = numRange.random()
+
+							var left = parseExpression(a, operator, b)
+
+							// If left result equals c, repeat until different
+							while (left == c) {
+								a = numRange.random()
+								b = numRange.random()
+
+								left = parseExpression(a, operator, b)
+							}
+						}
+					} else { // Randomize right equation (c)
+						var newC = parseExpression(numRange.random(), operator, numRange.random())
+
+						// if newC equals c, repeat
+						while (newC == c) {
+							newC = parseExpression(numRange.random(), operator, numRange.random())
+						}
+
+						c = newC
+					}
+				}
+
+				// Handling if an incorrect answer occurs
+				var newIsTrueAnswer = isTrueAnswer
+				if (!isTrueAnswer && parseExpression(a, operator, b) == c) {
+					newIsTrueAnswer = true
+				}
+
+				return build(
+					mutableListOf(a.toString(), operator.latexStyle, b.toString()),
+					mutableListOf(c.toString())
+				).latex to newIsTrueAnswer
+			}
+
+			override fun build(leftEq: List<String>, rightEq: List<String>): ReplaceableLatex {
+				return ReplaceableLatex.Builder()
+					.append("${appendBracketForNegativeNumber(leftEq[0])} ")
+					.append("${leftEq[1]} ")
+					.append(appendBracketForNegativeNumber(leftEq[2]))
+					.append(" = ")
+					.append(appendBracketForNegativeNumber(rightEq[0]))
+					.build()
+			}
+		}
+
+		/**
+		 * a op b op c = d
+		 *
+		 * Inputs: left = [[a, op, b, op, c]], right = [[d]]
+		 */
+		class Model2(
+			override val numRange: IntRange,
+			override val supportedOperator: Set<Operator>
+		): TrueOrFalseModel() {
+			companion object: QuestionModel.Model.ID {
+				override val id: String
+					get() = this::class.java.name
+			}
+
+			private fun parseExpression(m: Int, op1: Operator, n: Int, op2: Operator, o: Int): Int {
+				return Parser(Lexer("$m ${op1.symbol} $n ${op2.symbol} $o").tokenize()).parse().accept(CommonVisitor())
+			}
+
+			override fun generateRandomEquation(): Pair<String, Boolean> {
+				var a = numRange.random()
+				var b = numRange.random()
+				var c = numRange.random()
+				val operator1 = supportedOperator.random()
+				val operator2 = if (operator1 == Operator.Divide) {
+					supportedOperator.toMutableList()
+						.apply { remove(Operator.Divide) }
+						.random()
+				} else supportedOperator.random()
+
+				// Pastikan pembagian menghasilkan bilangan bulat
+				if (operator1 == Operator.Divide) {
+					b = MathHelper.getAllFactors(a).sorted().let {
+						if (it.size == 1) it[0]
+						else it.drop(1).randomExcludingOrNull(5, b) ?: a
+					}
+				}
+
+				if (operator2 == Operator.Divide) {
+					c = MathHelper.getAllFactors(b).sorted().let {
+						if (it.size == 1) it[0]
+						else it.drop(1).randomExcludingOrNull(5, c) ?: b
+					}
+				}
+
+				// Buat persamaan kiri
+				val leftEqResult = parseExpression(a, operator1, b, operator2, c)
+				var d = leftEqResult
+
+				// Jika false, modifikasi salah satu sisi
+				if (!isTrueAnswer) {
+					if (useLeftEq) {
+						// Acak sisi kiri (a, b, c, operator1, operator2)
+						do {
+							a = numRange.random()
+							b = numRange.random()
+							c = numRange.random()
+
+							if (operator1 == Operator.Divide) {
+								b = MathHelper.getAllFactors(a).sorted().let {
+									if (it.size == 1) it[0]
+									else it.drop(1).randomExcludingOrNull(5, b) ?: a
+								}
+							}
+
+							if (operator2 == Operator.Divide) {
+								c = MathHelper.getAllFactors(b).sorted().let {
+									if (it.size == 1) it[0]
+									else it.drop(1).randomExcludingOrNull(5, c) ?: b
+								}
+							}
+
+							// Hitung ulang nilai kiri
+							d = parseExpression(a, operator1, b, operator2, c)
+						} while (d == leftEqResult) // Ulang jika hasilnya sama
+					} else {
+						// Acak nilai kanan (d)
+						var newD: Int
+						do {
+							newD = parseExpression(numRange.random(), operator1, numRange.random(), operator2, numRange.random())
+						} while (newD == d)
+
+						d = newD
+					}
+				}
+
+				// Handling if an incorrect answer occurs
+				var newIsTrueAnswer = isTrueAnswer
+				if (!isTrueAnswer && parseExpression(a, operator1, b, operator2, c) == d) {
+					newIsTrueAnswer = true
+				}
+
+				// Bangun persamaan dan kembalikan hasilnya
+				return build(
+					listOf(a.toString(), operator1.latexStyle, b.toString(), operator2.latexStyle, c.toString()),
+					listOf(d.toString())
+				).latex to newIsTrueAnswer
+			}
+
+			override fun build(leftEq: List<String>, rightEq: List<String>): ReplaceableLatex {
+				return ReplaceableLatex.Builder()
+					.append("${appendBracketForNegativeNumber(leftEq[0])} ")
+					.append("${leftEq[1]} ")
+					.append("${appendBracketForNegativeNumber(leftEq[2])} ")
+					.append("${leftEq[3]} ")
+					.append(appendBracketForNegativeNumber(leftEq[4]))
+					.append(" = ")
+					.append(appendBracketForNegativeNumber(rightEq[0]))
+					.build()
+			}
+		}
+
+		/**
+		 * a op b = c op d
+		 *
+		 * Inputs: left = [[a, op, b]], right = [[c, op, d]]
+		 */
+		class Model3(
+			override val numRange: IntRange,
+			override val supportedOperator: Set<Operator>
+		): TrueOrFalseModel() {
+			companion object: QuestionModel.Model.ID {
+				override val id: String
+					get() = this::class.java.name
+			}
+
+			private fun randomOperand(numRange: IntRange) = numRange.random()
+
+			private fun findCAndDValue(leftEqResult: Int, operator: Operator): Pair<Int, Int>? {
+				val c: Int
+				val d: Int
+
+				when (operator) {
+					Operator.Plus -> {
+						c = numRange.random()
+						d = leftEqResult - c
+					}
+					Operator.Minus -> {
+						c = numRange.random()
+						d = c - leftEqResult
+					}
+					Operator.Multiply -> {
+						val factors = numRange.filter { leftEqResult % it == 0 && leftEqResult / it in numRange }
+						if (factors.isEmpty()) return null
+						c = factors.random()
+						d = leftEqResult / c
+					}
+					Operator.Divide -> {
+						d = numRange.random()
+						c = leftEqResult * d
+					}
+				}
+
+				return c to d
+			}
+
+			private fun parseExpression(m: Int, operator: Operator, n: Int): Int {
+				return Parser(Lexer("$m ${operator.symbol} $n").tokenize()).parse().accept(CommonVisitor())
+			}
+
+			override fun generateRandomEquation(): Pair<String, Boolean>? {
+				var a = numRange.random()
+				var b = numRange.random()
+
+				val op1 = supportedOperator.random()
+				val op2 = if (op1 == Operator.Divide) {
+					supportedOperator.toMutableList()
+						.apply { remove(Operator.Divide) }
+						.random()
+				} else supportedOperator.random()
+
+				val leftEqResult = when (op1) {
+					Operator.Plus -> a + b
+					Operator.Minus -> a - b
+					Operator.Multiply -> a * b
+					Operator.Divide -> {
+						a *= b
+						a / b
+					}
+				}
+
+				Timber.d("a: $a, b: $b, op1: $op1, op2: $op2, leftEqResult: $leftEqResult")
+				Timber.d("use leftEq? $useLeftEq")
+
+				var (c, d) = findCAndDValue(leftEqResult, op2) ?: return null
+
+				var attempts = 4
+				while (c == a || c == b) {
+					val (mc, md) = findCAndDValue(leftEqResult, op2) ?: return null
+					c = mc
+					d = md
+					attempts--
+
+					if (attempts <= 0) break
+				}
+
+				if (!isTrueAnswer) {
+					if (useLeftEq) {
+						val right = parseExpression(c, op2, d)
+
+						if (op1 == Operator.Divide) {
+							b = MathHelper.getAllFactors(a)
+								.sorted()
+								.drop(1) // all number have "1" as a factor, drop that
+								.randomExcludingOrNull(5, b) ?: a
+						} else {
+							a = numRange.random()
+							b = numRange.random()
+
+							var left = parseExpression(a, op1, b)
+
+							while (left == right) {
+								a = numRange.random()
+								b = numRange.random()
+
+								left = parseExpression(a, op1, b)
+							}
+						}
+					} else {
+						val left = parseExpression(a, op1, b)
+
+						if (op2 == Operator.Divide) {
+							d = MathHelper.getAllFactors(c)
+								.sorted()
+								.drop(1) // all number have "1" as a factor, drop that
+								.randomExcludingOrNull(5, d) ?: c
+						} else {
+							c = numRange.random()
+							d = numRange.random()
+
+							var right = parseExpression(c, op2, d)
+
+							while (left == right) {
+								c = numRange.random()
+								d = numRange.random()
+
+								right = parseExpression(c, op2, d)
+							}
+						}
+					}
+				}
+
+				val leftEq = mutableListOf(a.toString(), op1.latexStyle, b.toString())
+				val rightEq = mutableListOf(c.toString(), op2.latexStyle, d.toString())
+
+				// Handling if an incorrect answer occurs
+				var newIsTrueAnswer = isTrueAnswer
+				if (!isTrueAnswer && parseExpression(a, op1, b) == parseExpression(c, op2, d)) {
+					newIsTrueAnswer = true
+				}
+
+				return build(leftEq, rightEq).latex to newIsTrueAnswer
+			}
+
+			override fun build(leftEq: List<String>, rightEq: List<String>): ReplaceableLatex {
+				return ReplaceableLatex.Builder()
+					.append("${appendBracketForNegativeNumber(leftEq[0])} ")
+					.append("${leftEq[1]} ")
+					.append(appendBracketForNegativeNumber(leftEq[2]))
+					.append(" = ")
+					.append("${appendBracketForNegativeNumber(rightEq[0])} ")
+					.append("${rightEq[1]} ")
+					.append(appendBracketForNegativeNumber(rightEq[2]))
+					.build()
+			}
+		}
+
+		/**
+		 * a op b op c = d op 2
+		 *
+		 * Inputs: left = [[a, op, b, op c]], right = [[d, op, e]]
+		 */
+		class Model4(
+			override val numRange: IntRange,
+			override val supportedOperator: Set<Operator>
+		): TrueOrFalseModel() {
+			companion object: QuestionModel.Model.ID {
+				override val id: String
+					get() = this::class.java.name
+			}
+
+			override fun generateRandomEquation(): Pair<String, Boolean>? {
+
+			}
+
+			override fun build(leftEq: List<String>, rightEq: List<String>): ReplaceableLatex {
+
 			}
 		}
 	}

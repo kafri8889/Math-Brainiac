@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
@@ -77,7 +78,10 @@ private fun PadContainer(
 	Box(
 		contentAlignment = Alignment.Center,
 		modifier = modifier
-			.size(SIZE)
+			.sizeIn(
+				minWidth = SIZE,
+				minHeight = SIZE
+			)
 			.clip(CircleShape)
 			.background(containerColor)
 			.clickable { onClick() }
@@ -92,5 +96,5 @@ private fun PadContainer(
 	}
 }
 
-private val SIZE = 72.dp
+private val SIZE = 96.dp
 private val ICON_SIZE = 32.dp
