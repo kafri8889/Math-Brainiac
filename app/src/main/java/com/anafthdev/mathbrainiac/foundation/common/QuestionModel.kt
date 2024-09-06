@@ -1179,7 +1179,6 @@ object QuestionModels {
 					Model1.id,
 					Model2.id,
 					Model3.id,
-					Model4.id,
 				)
 		}
 
@@ -1217,10 +1216,14 @@ object QuestionModels {
 		 * a op b = c
 		 *
 		 * Inputs: left = [[a, op, b]], right = [[c]]
+		 *
+		 * @param numRangeForDivision num range when the operator is [Operator.Divide]
 		 */
 		class Model1(
 			override val supportedOperator: Set<Operator>,
-			override val numRange: IntRange
+			override val numRange: IntRange,
+			private val numRangeForDivision: IntRange,
+			private val numRangeForMultiplication: IntRange,
 		): TrueOrFalseModel() {
 			companion object: QuestionModel.Model.ID {
 				override val id: String
@@ -1232,9 +1235,17 @@ object QuestionModels {
 			}
 
 			override fun generateRandomEquation(): Pair<String, Boolean> {
-				var a = numRange.random()
-				var b = numRange.random()
 				val operator = supportedOperator.random()
+				var a = when (operator) {
+					Operator.Divide -> numRangeForDivision.random()
+					Operator.Multiply -> numRangeForMultiplication.random()
+					else -> numRange.random()
+				}
+				var b = when (operator) {
+					Operator.Divide -> numRangeForDivision.random()
+					Operator.Multiply -> numRangeForMultiplication.random()
+					else -> numRange.random()
+				}
 
 				var c = parseExpression(a, operator, b)
 
@@ -1265,15 +1276,17 @@ object QuestionModels {
 								left = parseExpression(a, operator, b)
 							}
 						}
-					} else { // Randomize right equation (c)
-						var newC = parseExpression(numRange.random(), operator, numRange.random())
+					} else {
+						// Modify c instead of randomizing it
+						val modifier = listOf(-1, 1).random() // Randomly choose whether to add or subtract
+						val adjustmentFactor = (0..2).random() // Randomly choose how much to modify (0, 1, or 2)
 
-						// if newC equals c, repeat
-						while (newC == c) {
-							newC = parseExpression(numRange.random(), operator, numRange.random())
+						c += (if (modifier == 1) a else b) + adjustmentFactor * modifier
+
+						// Ensure that c is still different enough to not be exactly equal to the correct result
+						while (c == parseExpression(a, operator, b)) {
+							c += modifier * adjustmentFactor // Further modify to ensure difference
 						}
-
-						c = newC
 					}
 				}
 
@@ -1307,7 +1320,9 @@ object QuestionModels {
 		 */
 		class Model2(
 			override val numRange: IntRange,
-			override val supportedOperator: Set<Operator>
+			override val supportedOperator: Set<Operator>,
+			private val numRangeForDivision: IntRange,
+			private val numRangeForMultiplication: IntRange,
 		): TrueOrFalseModel() {
 			companion object: QuestionModel.Model.ID {
 				override val id: String
@@ -1319,15 +1334,27 @@ object QuestionModels {
 			}
 
 			override fun generateRandomEquation(): Pair<String, Boolean> {
-				var a = numRange.random()
-				var b = numRange.random()
-				var c = numRange.random()
 				val operator1 = supportedOperator.random()
 				val operator2 = if (operator1 == Operator.Divide) {
 					supportedOperator.toMutableList()
 						.apply { remove(Operator.Divide) }
 						.random()
 				} else supportedOperator.random()
+				var a = when (operator1) {
+					Operator.Divide -> numRangeForDivision.random()
+					Operator.Multiply -> numRangeForMultiplication.random()
+					else -> numRange.random()
+				}
+				var b = when {
+					operator1 == Operator.Divide || operator2 == Operator.Divide -> numRangeForDivision.random()
+					operator1 == Operator.Multiply || operator2 == Operator.Multiply -> numRangeForMultiplication.random()
+					else -> numRange.random()
+				}
+				var c = when (operator2) {
+					Operator.Divide -> numRangeForDivision.random()
+					Operator.Multiply -> numRangeForMultiplication.random()
+					else -> numRange.random()
+				}
 
 				// Pastikan pembagian menghasilkan bilangan bulat
 				if (operator1 == Operator.Divide) {
@@ -1353,9 +1380,21 @@ object QuestionModels {
 					if (useLeftEq) {
 						// Acak sisi kiri (a, b, c, operator1, operator2)
 						do {
-							a = numRange.random()
-							b = numRange.random()
-							c = numRange.random()
+							a = when (operator1) {
+								Operator.Divide -> numRangeForDivision.random()
+								Operator.Multiply -> numRangeForMultiplication.random()
+								else -> numRange.random()
+							}
+							b = when {
+								operator1 == Operator.Divide || operator2 == Operator.Divide -> numRangeForDivision.random()
+								operator1 == Operator.Multiply || operator2 == Operator.Multiply -> numRangeForMultiplication.random()
+								else -> numRange.random()
+							}
+							c = when (operator2) {
+								Operator.Divide -> numRangeForDivision.random()
+								Operator.Multiply -> numRangeForMultiplication.random()
+								else -> numRange.random()
+							}
 
 							if (operator1 == Operator.Divide) {
 								b = MathHelper.getAllFactors(a).sorted().let {
@@ -1375,13 +1414,17 @@ object QuestionModels {
 							d = parseExpression(a, operator1, b, operator2, c)
 						} while (d == leftEqResult) // Ulang jika hasilnya sama
 					} else {
-						// Acak nilai kanan (d)
-						var newD: Int
-						do {
-							newD = parseExpression(numRange.random(), operator1, numRange.random(), operator2, numRange.random())
-						} while (newD == d)
+						// Modify d instead of randomizing it completely
+						val modifier = listOf(-1, 1).random() // Randomly choose whether to add or subtract
+						val adjustmentFactor = (0..2).random() // Randomly choose how much to modify (0, 1, or 2)
 
-						d = newD
+						// Start by calculating a value based on a, b, and c, then adjust it slightly
+						d += (if (modifier == 1) listOf(a, b, c).random() else -listOf(a, b, c).random()) + adjustmentFactor * modifier
+
+						// Ensure that d is still different enough to not be exactly equal to the correct result
+						while (d == parseExpression(a, operator1, b, operator2, c)) {
+							d += modifier * adjustmentFactor // Further modify to ensure difference
+						}
 					}
 				}
 
@@ -1424,8 +1467,6 @@ object QuestionModels {
 				override val id: String
 					get() = this::class.java.name
 			}
-
-			private fun randomOperand(numRange: IntRange) = numRange.random()
 
 			private fun findCAndDValue(leftEqResult: Int, operator: Operator): Pair<Int, Int>? {
 				val c: Int
@@ -1563,29 +1604,6 @@ object QuestionModels {
 					.append("${rightEq[1]} ")
 					.append(appendBracketForNegativeNumber(rightEq[2]))
 					.build()
-			}
-		}
-
-		/**
-		 * a op b op c = d op 2
-		 *
-		 * Inputs: left = [[a, op, b, op c]], right = [[d, op, e]]
-		 */
-		class Model4(
-			override val numRange: IntRange,
-			override val supportedOperator: Set<Operator>
-		): TrueOrFalseModel() {
-			companion object: QuestionModel.Model.ID {
-				override val id: String
-					get() = this::class.java.name
-			}
-
-			override fun generateRandomEquation(): Pair<String, Boolean>? {
-
-			}
-
-			override fun build(leftEq: List<String>, rightEq: List<String>): ReplaceableLatex {
-
 			}
 		}
 	}

@@ -342,28 +342,28 @@ private class SequencePatternQuestionGenerator: QuestionGenerator.Generator {
 private class TrueOrFalseQuestionGenerator: QuestionGenerator.Generator {
 	override fun generateQuestion(gameDifficulty: GameDifficulty, id: Int): Question? {
 		val models = when (gameDifficulty) {
+			GameDifficulty.Medium, GameDifficulty.Hard -> QuestionModels.TrueOrFalse.models
 			GameDifficulty.Easy -> listOf(
 				QuestionModels.TrueOrFalse.Model1.id,
 				QuestionModels.TrueOrFalse.Model2.id,
 			)
-			GameDifficulty.Medium -> listOf(
-				QuestionModels.TrueOrFalse.Model3.id,
-				QuestionModels.TrueOrFalse.Model4.id,
-			)
-			GameDifficulty.Hard -> QuestionModels.TrueOrFalse.models
 		}
 
 		val (question, answer) = when (val model = models.random()) {
 			QuestionModels.TrueOrFalse.Model1.id -> {
 				QuestionModels.TrueOrFalse.Model1(
 					supportedOperator = Operator.entries.toSet(),
-					numRange = 1..12
+					numRange = 1..50,
+					numRangeForDivision = 1..12,
+					numRangeForMultiplication = 1..15
 				).generateRandomEquation()
 			}
 			QuestionModels.TrueOrFalse.Model2.id -> {
 				QuestionModels.TrueOrFalse.Model2(
 					supportedOperator = Operator.entries.toSet(),
-					numRange = 1..12
+					numRange = 1..50,
+					numRangeForDivision = 1..12,
+					numRangeForMultiplication = 1..15,
 				).generateRandomEquation()
 			}
 			QuestionModels.TrueOrFalse.Model3.id -> {
