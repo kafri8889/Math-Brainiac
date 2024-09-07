@@ -15,8 +15,12 @@ interface HighScoreRepository {
 
 	suspend fun setRapidCalculationsHighScore(score: (HighScore) -> Int)
 
-	suspend fun setTrigonometryHighScore(score: (HighScore) -> Int)
+//	suspend fun setTrigonometryHighScore(score: (HighScore) -> Int)
 
 	suspend fun setTrueOrFalseHighScore(score: (HighScore) -> Int)
+
+	suspend fun setModuloArithmeticHighScore(score: (HighScore) -> Int)
+
+	suspend fun setMatrixHighScore(score: (HighScore) -> Int)
 
 }

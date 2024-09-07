@@ -8,6 +8,7 @@ message ProtoHighScore {
   int32 balancedEquations = 2;
   int32 sequencePatterns = 3;
   int32 rapidCalculations = 4;
-  int32 trigonometry = 5;
-  int32 trueOrFalse = 6;
+  int32 trueOrFalse = 5;
+  int32 moduloArithmetic = 6;
+  int32 matrix = 7;
 }

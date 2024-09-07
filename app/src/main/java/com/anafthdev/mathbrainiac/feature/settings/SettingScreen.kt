@@ -130,6 +130,10 @@ fun SettingScreen(
 
 	val state by viewModel.state.collectAsStateWithLifecycle()
 
+	// TODO: Tambahin setting buat milih style,
+	//  - perkalian: \times, \cdot, \bullet, *
+	//  - pembagian: \, \div
+
 	SettingScreenContent(
 		state = state,
 		onSoundChange = viewModel::setSoundEnabled,

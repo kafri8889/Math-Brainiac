@@ -20,7 +20,7 @@ class GameOverviewViewModel @Inject constructor(
 	defaultState = GameOverviewState()
 ) {
 
-	private val argGameCategory = savedStateHandle.getStateFlow("gameCategory", GameCategory.Random)
+	private val argGameCategory = savedStateHandle.getStateFlow("gameCategory", GameCategory.FractionSimplification)
 
 	init {
 		viewModelScope.launch {
@@ -38,8 +38,10 @@ class GameOverviewViewModel @Inject constructor(
 							GameCategory.BalancedEquations -> highScore.balancedEquations
 							GameCategory.SequencePatterns -> highScore.sequencePatterns
 							GameCategory.RapidCalculations -> highScore.rapidCalculations
-							GameCategory.Trigonometry -> highScore.trigonometry
-							else -> 0
+							GameCategory.TrueOrFalse -> highScore.trueOrFalse
+							GameCategory.ModuloArithmetic -> highScore.moduloArithmetic
+							GameCategory.Matrix -> highScore.matrix
+//							GameCategory.Trigonometry -> highScore.trigonometry
 						}
 					)
 				}

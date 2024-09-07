@@ -676,8 +676,8 @@ object QuestionModels {
 					val alt1 = when (operator[0]) {
 						Operator.Plus -> correctAnswer - Random.nextInt(1, 5)
 						Operator.Minus -> correctAnswer + Random.nextInt(1, 5)
-						Operator.Multiply -> if (correctAnswer != 0) correctAnswer / Random.nextInt(2, 4) else correctAnswer + Random.nextInt(1, 5)
-						Operator.Divide -> if (correctAnswer != 0) correctAnswer * Random.nextInt(2, 4) else correctAnswer + Random.nextInt(1, 5)
+						Operator.Multiply -> if (correctAnswer != 0) correctAnswer / Random.nextInt(2, 4) else Random.nextInt(1, 5)
+						Operator.Divide -> if (correctAnswer != 0) correctAnswer * Random.nextInt(2, 4) else Random.nextInt(1, 5)
 					}
 					if (alt1 != correctAnswer && alt1 in numRange) decoyAnswers.add(alt1)
 
@@ -685,8 +685,8 @@ object QuestionModels {
 					val alt2 = when (operator[1]) {
 						Operator.Plus -> correctAnswer - Random.nextInt(1, 5)
 						Operator.Minus -> correctAnswer + Random.nextInt(1, 5)
-						Operator.Multiply -> if (correctAnswer != 0) correctAnswer / Random.nextInt(2, 4) else correctAnswer + Random.nextInt(1, 5)
-						Operator.Divide -> if (correctAnswer != 0) correctAnswer * Random.nextInt(2, 4) else correctAnswer + Random.nextInt(1, 5)
+						Operator.Multiply -> if (correctAnswer != 0) correctAnswer / Random.nextInt(2, 4) else Random.nextInt(1, 5)
+						Operator.Divide -> if (correctAnswer != 0) correctAnswer * Random.nextInt(2, 4) else Random.nextInt(1, 5)
 					}
 					if (alt2 != correctAnswer && alt2 in numRange) decoyAnswers.add(alt2)
 
@@ -694,8 +694,8 @@ object QuestionModels {
 					val alt3 = when (operator[0]) {
 						Operator.Plus -> correctAnswer + Random.nextInt(1, 5)
 						Operator.Minus -> correctAnswer - Random.nextInt(1, 5)
-						Operator.Multiply -> if (correctAnswer != 0) correctAnswer * Random.nextInt(2, 4) else correctAnswer + Random.nextInt(1, 5)
-						Operator.Divide -> if (correctAnswer != 0) correctAnswer / Random.nextInt(2, 4) else correctAnswer + Random.nextInt(1, 5)
+						Operator.Multiply -> if (correctAnswer != 0) correctAnswer * Random.nextInt(2, 4) else Random.nextInt(1, 5)
+						Operator.Divide -> if (correctAnswer != 0) correctAnswer / Random.nextInt(2, 4) else Random.nextInt(1, 5)
 					}
 					if (alt3 != correctAnswer && alt3 in numRange) decoyAnswers.add(alt3)
 
@@ -811,8 +811,8 @@ object QuestionModels {
 						val altAnswer = when (op) {
 							Operator.Plus -> correctAnswer - Random.nextInt(1, 5)
 							Operator.Minus -> correctAnswer + Random.nextInt(1, 5)
-							Operator.Multiply -> if (correctAnswer != 0) correctAnswer / Random.nextInt(2, 4) else correctAnswer + Random.nextInt(1, 3)
-							Operator.Divide -> if (correctAnswer != 0) correctAnswer * Random.nextInt(2, 4) else correctAnswer + Random.nextInt(1, 3)
+							Operator.Multiply -> if (correctAnswer != 0) correctAnswer / Random.nextInt(2, 4) else Random.nextInt(1, 3)
+							Operator.Divide -> if (correctAnswer != 0) correctAnswer * Random.nextInt(2, 4) else Random.nextInt(1, 3)
 						}
 
 						if (altAnswer != correctAnswer && altAnswer > 0) {
@@ -826,8 +826,8 @@ object QuestionModels {
 					val shuffledAnswer = when (shuffledOperators[0]) {
 						Operator.Plus -> correctAnswer + Random.nextInt(1, 3)
 						Operator.Minus -> correctAnswer - Random.nextInt(1, 3)
-						Operator.Multiply -> if (correctAnswer != 0) correctAnswer / Random.nextInt(2, 4) else correctAnswer + Random.nextInt(1, 3)
-						Operator.Divide -> if (correctAnswer != 0) correctAnswer * Random.nextInt(2, 4) else correctAnswer + Random.nextInt(1, 3)
+						Operator.Multiply -> if (correctAnswer != 0) correctAnswer / Random.nextInt(2, 4) else Random.nextInt(1, 3)
+						Operator.Divide -> if (correctAnswer != 0) correctAnswer * Random.nextInt(2, 4) else Random.nextInt(1, 3)
 					}
 
 					if (shuffledAnswer != correctAnswer && shuffledAnswer > 0) {
@@ -1603,6 +1603,102 @@ object QuestionModels {
 					.append("${appendBracketForNegativeNumber(rightEq[0])} ")
 					.append("${rightEq[1]} ")
 					.append(appendBracketForNegativeNumber(rightEq[2]))
+					.build()
+			}
+		}
+	}
+
+	class ModuloArithmetic: QuestionModel {
+		companion object: QuestionModel.Models {
+			const val REPLACEABLE_MOD_ID_ANSWER = "mod_answer"
+			override val models: List<String>
+				get() = listOf(
+					Model1.id
+				)
+		}
+
+		/**
+		 * `a mod b = ?`
+		 */
+		class Model1(
+			val a: Int,
+			val b: Int
+		): QuestionModel.Model() {
+			companion object: ID {
+				override val id: String
+					get() = this::class.java.name
+			}
+
+			fun generateModuloChoices(a: Int, b: Int): List<Int> {
+				// Jawaban benar
+				val correctAnswer = a % b
+
+				// Fungsi untuk membuat jawaban salah yang mirip, tanpa loop tak terbatas
+				fun generateFakeAnswer(correctAnswer: Int, b: Int): Int? {
+					var fakeAnswer = correctAnswer
+					var attempt = 5
+					while (fakeAnswer == correctAnswer) {
+						if (attempt <= 0) return null
+						// Menghasilkan jawaban salah dalam rentang 0 hingga b-1 yang tidak sama dengan correctAnswer
+						fakeAnswer = (correctAnswer + Random.nextInt(-2, 3)).let {
+							if (it < 0) it + b else it % b
+						}
+						attempt--
+					}
+					return fakeAnswer
+				}
+
+				// Membuat 3 jawaban salah yang berbeda dari correctAnswer
+				val fakeAnswers = mutableSetOf<Int>()
+				while (fakeAnswers.size < 3) {
+					val fakeAnswer = generateFakeAnswer(correctAnswer, b)
+					if (fakeAnswer != null) fakeAnswers.add(fakeAnswer)
+					else for (i in 0 until 20) { // Fallback jika tidak dapat jawaban
+						if (i !in fakeAnswers && i != correctAnswer) {
+							fakeAnswers.add(i)
+							break
+						}
+					}
+				}
+
+				// Gabungkan jawaban benar dan jawaban salah, lalu acak
+				val choices = mutableListOf(correctAnswer)
+				choices.addAll(fakeAnswers)
+				choices.shuffle()
+
+				return choices
+			}
+
+			override fun toReplaceableLatex(): ReplaceableLatex {
+				return ReplaceableLatex.Builder()
+					.append(a)
+					.append(" \\bmod ")
+					.append(b)
+					.append(" = ")
+					.appendReplaceableInt(REPLACEABLE_MOD_ID_ANSWER)
+					.build()
+			}
+		}
+	}
+
+	class Matrix: QuestionModel {
+		companion object: QuestionModel.Models {
+			override val models: List<String>
+				get() = listOf(
+					Addition.id
+				)
+		}
+
+		class Addition(
+
+		): QuestionModel.Model() {
+			companion object: ID {
+				override val id: String
+					get() = this::class.java.name
+			}
+
+			override fun toReplaceableLatex(): ReplaceableLatex {
+				return ReplaceableLatex.Builder()
 					.build()
 			}
 		}

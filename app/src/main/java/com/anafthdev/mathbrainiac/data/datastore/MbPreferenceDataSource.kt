@@ -113,18 +113,34 @@ class MbPreferenceDataSource @Inject constructor(
         }
     }
 
-    suspend fun setTrigonometryHighScore(score: (ProtoHighScore) -> Int) {
-        highScoreDataStore.updateData {
-            it.copy(
-                trigonometry = score(it)
-            )
-        }
-    }
+//    suspend fun setTrigonometryHighScore(score: (ProtoHighScore) -> Int) {
+//        highScoreDataStore.updateData {
+//            it.copy(
+//                trigonometry = score(it)
+//            )
+//        }
+//    }
 
     suspend fun setTrueOrFalseHighScore(score: (ProtoHighScore) -> Int) {
         highScoreDataStore.updateData {
             it.copy(
                 trueOrFalse = score(it)
+            )
+        }
+    }
+
+    suspend fun setModuloArithmeticHighScore(score: (ProtoHighScore) -> Int) {
+        highScoreDataStore.updateData {
+            it.copy(
+                moduloArithmetic = score(it)
+            )
+        }
+    }
+
+    suspend fun setMatrixHighScore(score: (ProtoHighScore) -> Int) {
+        highScoreDataStore.updateData {
+            it.copy(
+                matrix = score(it)
             )
         }
     }

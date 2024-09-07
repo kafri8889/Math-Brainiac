@@ -8,8 +8,10 @@ enum class GameCategory {
     SequencePatterns,
     RapidCalculations,
     TrueOrFalse,
-    Trigonometry,
-    Random;
+    ModuloArithmetic,
+    Matrix;
+//    Trigonometry,
+//    Random;
 
     val localizedName: Int
         get() = when (this) {
@@ -18,8 +20,10 @@ enum class GameCategory {
             SequencePatterns -> R.string.sequence_patterns
             RapidCalculations -> R.string.rapid_calculations
             TrueOrFalse -> R.string.true_or_false
-            Trigonometry -> R.string.trigonometry
-            Random -> R.string.random
+            ModuloArithmetic -> R.string.modulo_arithmetic
+            Matrix -> R.string.matrix
+//            Trigonometry -> R.string.trigonometry
+//            Random -> R.string.random
         }
 
     val shortDescription: Int
@@ -29,8 +33,10 @@ enum class GameCategory {
             SequencePatterns -> R.string.short_desc_sequence_patterns
             RapidCalculations -> R.string.short_desc_rapid_calculations
             TrueOrFalse -> R.string.short_desc_true_or_false
-            Trigonometry -> R.string.short_desc_trigonometry
-            Random -> R.string.short_desc_random
+            ModuloArithmetic -> R.string.short_desc_modulo_arithmetic
+            Matrix -> R.string.short_desc_matrix
+//            Trigonometry -> R.string.short_desc_trigonometry
+//            Random -> R.string.short_desc_random
         }
 
     val longDescription: Int
@@ -40,7 +46,9 @@ enum class GameCategory {
             SequencePatterns -> R.string.long_desc_sequence_patterns
             RapidCalculations -> R.string.long_desc_rapid_calculations
             TrueOrFalse -> R.string.long_desc_true_or_false
-            Trigonometry -> R.string.long_desc_trigonometry
-            Random -> R.string.long_desc_random
+            ModuloArithmetic -> R.string.long_desc_modulo_arithmetic
+            Matrix -> R.string.long_desc_matrix
+//            Trigonometry -> R.string.long_desc_trigonometry
+//            Random -> R.string.long_desc_random
         }
 }

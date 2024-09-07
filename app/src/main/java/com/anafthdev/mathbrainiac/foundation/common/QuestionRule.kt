@@ -215,4 +215,38 @@ object QuestionRules {
 			}
 		}
 	}
+
+	open class ModuloArithmeticRule {
+
+		class RandomValue(
+			private val randomSeed: Int? = null
+		): ModuloArithmeticRule(), QuestionRule<Int> {
+			override fun getRule(gameDifficulty: GameDifficulty): Int {
+				val random = if (randomSeed == null) Random else Random(randomSeed)
+
+				return when (gameDifficulty) {
+					GameDifficulty.Easy -> random.nextInt(1, 21)
+					GameDifficulty.Medium -> random.nextInt(2, 31)
+					GameDifficulty.Hard -> random.nextInt(2, 51)
+				}
+			}
+		}
+
+		class RandomValueFromN(
+			private val n: Int,
+			private val randomSeed: Int? = null
+		): ModuloArithmeticRule(), QuestionRule<Int> {
+			override fun getRule(gameDifficulty: GameDifficulty): Int {
+				val random = if (randomSeed == null) Random else Random(randomSeed)
+
+				return try {
+					when (gameDifficulty) {
+						GameDifficulty.Easy -> random.nextInt(n, 21)
+						GameDifficulty.Medium -> random.nextInt(n, 31)
+						GameDifficulty.Hard -> random.nextInt(n, 51)
+					}
+				} catch (e: IllegalArgumentException) { n }
+			}
+		}
+	}
 }

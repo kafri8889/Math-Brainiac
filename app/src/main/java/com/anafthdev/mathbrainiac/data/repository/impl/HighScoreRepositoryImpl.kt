@@ -19,8 +19,10 @@ class HighScoreRepositoryImpl @Inject constructor(
 				balancedEquations = it.balancedEquations,
 				sequencePatterns = it.sequencePatterns,
 				rapidCalculations = it.rapidCalculations,
-				trigonometry = it.trigonometry,
-				trueOrFalse = it.trueOrFalse
+//				trigonometry = it.trigonometry,
+				trueOrFalse = it.trueOrFalse,
+				moduloArithmetic = it.moduloArithmetic,
+				matrix = it.matrix
 			)
 		}
 
@@ -40,12 +42,20 @@ class HighScoreRepositoryImpl @Inject constructor(
 		mbPreferenceDataSource.setRapidCalculationsHighScore { score(it.toHighScore()) }
 	}
 
-	override suspend fun setTrigonometryHighScore(score: (HighScore) -> Int) {
-		mbPreferenceDataSource.setTrigonometryHighScore { score(it.toHighScore()) }
-	}
+//	override suspend fun setTrigonometryHighScore(score: (HighScore) -> Int) {
+//		mbPreferenceDataSource.setTrigonometryHighScore { score(it.toHighScore()) }
+//	}
 
 	override suspend fun setTrueOrFalseHighScore(score: (HighScore) -> Int) {
 		mbPreferenceDataSource.setTrueOrFalseHighScore { score(it.toHighScore()) }
+	}
+
+	override suspend fun setModuloArithmeticHighScore(score: (HighScore) -> Int) {
+		mbPreferenceDataSource.setModuloArithmeticHighScore { score(it.toHighScore()) }
+	}
+
+	override suspend fun setMatrixHighScore(score: (HighScore) -> Int) {
+		mbPreferenceDataSource.setMatrixHighScore { score(it.toHighScore()) }
 	}
 }
 
@@ -54,6 +64,8 @@ private fun ProtoHighScore.toHighScore() = HighScore(
 	balancedEquations = balancedEquations,
 	sequencePatterns = sequencePatterns,
 	rapidCalculations = rapidCalculations,
-	trigonometry = trigonometry,
-	trueOrFalse = trueOrFalse
+//	trigonometry = trigonometry,
+	trueOrFalse = trueOrFalse,
+	moduloArithmetic = moduloArithmetic,
+	matrix = matrix
 )

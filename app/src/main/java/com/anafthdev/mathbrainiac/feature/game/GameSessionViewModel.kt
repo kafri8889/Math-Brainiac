@@ -132,11 +132,18 @@ class GameSessionViewModel @Inject constructor(
                                         isNewHighScore = state.value.score > it.trueOrFalse
                                         max(it.trueOrFalse, state.value.score)
                                     }
-                                    GameCategory.Trigonometry -> setTrigonometryHighScore {
-                                        isNewHighScore = state.value.score > it.trigonometry
-                                        max(it.trigonometry, state.value.score)
+                                    GameCategory.ModuloArithmetic -> setModuloArithmeticHighScore {
+                                        isNewHighScore = state.value.score > it.moduloArithmetic
+                                        max(it.moduloArithmetic, state.value.score)
                                     }
-                                    else -> {}
+                                    GameCategory.Matrix -> setMatrixHighScore {
+                                        isNewHighScore = state.value.score > it.matrix
+                                        max(it.matrix, state.value.score)
+                                    }
+//                                    GameCategory.Trigonometry -> setTrigonometryHighScore {
+//                                        isNewHighScore = state.value.score > it.trigonometry
+//                                        max(it.trigonometry, state.value.score)
+//                                    }
                                 }
                             }
                         } else {
@@ -210,8 +217,10 @@ class GameSessionViewModel @Inject constructor(
             GameCategory.SequencePatterns -> {}
             GameCategory.RapidCalculations -> {}
             GameCategory.TrueOrFalse -> {}
-            GameCategory.Trigonometry -> {}
-            GameCategory.Random -> {}
+            GameCategory.ModuloArithmetic -> {}
+            GameCategory.Matrix -> {}
+//            GameCategory.Trigonometry -> {}
+//            GameCategory.Random -> {}
         }
 
         return answerRecords

@@ -11,6 +11,8 @@ data class HighScore(
 	val balancedEquations: Int,
 	val sequencePatterns: Int,
 	val rapidCalculations: Int,
-	val trigonometry: Int,
-	val trueOrFalse: Int
+//	val trigonometry: Int,
+	val trueOrFalse: Int,
+	val moduloArithmetic: Int,
+	val matrix: Int
 ): Parcelable

@@ -89,6 +89,7 @@ fun GameOverviewScreen(
 				GameCategory.BalancedEquations -> GameDifficulty.Easy.timePerQuestion.seconds
 				GameCategory.RapidCalculations -> GameDifficulty.Hard.timePerQuestion.seconds
 				GameCategory.SequencePatterns -> GameDifficulty.Easy.timePerQuestion.seconds
+				GameCategory.ModuloArithmetic -> GameDifficulty.Hard.timePerQuestion.seconds
 				else -> state.gameDifficulty.timePerQuestion.seconds
 			}
 
@@ -155,34 +156,32 @@ private fun GameOverviewScreenContent(
 			Spacer(modifier = Modifier.height(16.dp))
 		}
 
-		if (gameCategory != GameCategory.Random) {
-			item {
-				Row(
-					verticalAlignment = Alignment.CenterVertically,
+		item {
+			Row(
+				verticalAlignment = Alignment.CenterVertically,
+				modifier = Modifier
+					.fillParentMaxWidth(0.92f)
+			) {
+				Icon(
+					painter = painterResource(id = R.drawable.ic_cup),
+					contentDescription = null
+				)
+
+				Text(
+					text = stringResource(id = R.string.high_score),
+					style = MaterialTheme.typography.bodyMedium,
 					modifier = Modifier
-						.fillParentMaxWidth(0.92f)
-				) {
-					Icon(
-						painter = painterResource(id = R.drawable.ic_cup),
-						contentDescription = null
-					)
+						.weight(1f)
+						.padding(horizontal = 16.dp)
+				)
 
-					Text(
-						text = stringResource(id = R.string.high_score),
-						style = MaterialTheme.typography.bodyMedium,
-						modifier = Modifier
-							.weight(1f)
-							.padding(horizontal = 16.dp)
-					)
-
-					Text(
-						text = "$highScore",
-						style = MaterialTheme.typography.bodyMedium,
-					)
-				}
-
-				Spacer(modifier = Modifier.height(16.dp))
+				Text(
+					text = "$highScore",
+					style = MaterialTheme.typography.bodyMedium,
+				)
 			}
+
+			Spacer(modifier = Modifier.height(16.dp))
 		}
 
 		item {

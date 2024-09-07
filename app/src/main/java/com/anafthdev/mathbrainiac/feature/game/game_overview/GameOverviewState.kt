@@ -9,7 +9,7 @@ import kotlinx.parcelize.Parcelize
 @Parcelize
 @Immutable
 data class GameOverviewState(
-    val gameCategory: GameCategory = GameCategory.Random,
+    val gameCategory: GameCategory = GameCategory.FractionSimplification,
     val gameDifficulty: GameDifficulty = GameDifficulty.Easy,
     val isEndlessModeEnabled: Boolean = false,
     val highScore: Int = 0

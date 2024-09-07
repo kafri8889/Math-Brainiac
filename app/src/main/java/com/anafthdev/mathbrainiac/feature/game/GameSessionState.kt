@@ -30,7 +30,7 @@ data class GameSessionState(
 	val currentQuestion: Question? = null,
 	val currentQuestionIndex: Int = 0,
 	val gameDifficulty: GameDifficulty = GameDifficulty.Easy,
-	val gameCategory: GameCategory = GameCategory.Random,
+	val gameCategory: GameCategory = GameCategory.FractionSimplification,
 	val correctAnswerCount: Int = 0,
 	val score: Int = 0,
 	val xp: Int = 0

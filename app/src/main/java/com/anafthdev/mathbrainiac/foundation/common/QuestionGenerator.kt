@@ -1,6 +1,8 @@
 package com.anafthdev.mathbrainiac.foundation.common
 
+import com.anafthdev.mathbrainiac.foundation.extension.nextBoolean
 import com.anafthdev.mathbrainiac.model.Question
+import kotlin.random.Random
 
 class QuestionGenerator {
 
@@ -19,6 +21,7 @@ class QuestionGenerator {
 			GameCategory.RapidCalculations -> RapidCalculationQuestionGenerator()
 			GameCategory.SequencePatterns -> SequencePatternQuestionGenerator()
 			GameCategory.TrueOrFalse -> TrueOrFalseQuestionGenerator()
+			GameCategory.ModuloArithmetic -> ModuloArithmeticQuestionGenerator()
 			else -> BalanceEquationQuestionGenerator()
 		}
 
@@ -383,6 +386,41 @@ private class TrueOrFalseQuestionGenerator: QuestionGenerator.Generator {
 			answeredQuestion = question,
 			correctAnswer = answer.toString(),
 			answers = listOf(true.toString(), false.toString())
+		)
+	}
+}
+
+private class ModuloArithmeticQuestionGenerator: QuestionGenerator.Generator {
+
+	override fun generateQuestion(gameDifficulty: GameDifficulty, id: Int): Question {
+		val answers: List<Int>
+		val shouldAGreaterThanB = Random.nextBoolean(75)
+		val b = QuestionRules.ModuloArithmeticRule.RandomValue().getRule(gameDifficulty)
+		val a = if (shouldAGreaterThanB) {
+			QuestionRules.ModuloArithmeticRule.RandomValueFromN(b).getRule(gameDifficulty)
+		} else QuestionRules.ModuloArithmeticRule.RandomValue().getRule(gameDifficulty)
+
+		val question = when (val model = QuestionModels.ModuloArithmetic.models.random()) {
+			QuestionModels.ModuloArithmetic.Model1.id -> {
+				QuestionModels.ModuloArithmetic.Model1(
+					a = a,
+					b = b
+				).apply {
+					answers = generateModuloChoices(a, b)
+				}.toReplaceableLatex()
+			}
+			else -> throw UnsupportedOperationException("Unsupported model: $model")
+		}
+
+		return Question(
+			id = id,
+			question = question.latex,
+			answeredQuestion = question.replaceInt(
+				id = QuestionModels.ModuloArithmetic.REPLACEABLE_MOD_ID_ANSWER,
+				num = (a % b).toString()
+			),
+			correctAnswer = (a % b).toString(),
+			answers = answers.map { it.toString() }
 		)
 	}
 }

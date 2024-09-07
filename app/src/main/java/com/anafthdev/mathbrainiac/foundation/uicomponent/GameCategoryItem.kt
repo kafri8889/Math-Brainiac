@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -72,6 +73,7 @@ fun GameCategoryItem(
             when (category) {
                 GameCategory.BalancedEquations -> TextGameCategoryIcon(text = "2 + x = 8 - x")
                 GameCategory.SequencePatterns -> TextGameCategoryIcon(text = "2, 4, 8, 6, x")
+                GameCategory.ModuloArithmetic -> TextGameCategoryIcon(text = "7 mod 3 = ?")
                 GameCategory.TrueOrFalse -> Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -96,8 +98,9 @@ fun GameCategoryItem(
                         id = when (category) {
                             GameCategory.FractionSimplification -> R.drawable.ic_frac_simple
                             GameCategory.RapidCalculations -> R.drawable.ic_flash_circle
-                            GameCategory.Trigonometry -> R.drawable.ic_trigonometry
-                            GameCategory.Random -> R.drawable.ic_shuffle
+                            GameCategory.Matrix -> R.drawable.ic_matrix
+//                            GameCategory.Trigonometry -> R.drawable.ic_trigonometry
+//                            GameCategory.Random -> R.drawable.ic_shuffle
                             else -> throw UnsupportedOperationException("The ${category.name} category has no icon, create your own icon with composable!")
                         }
                     ),
@@ -145,6 +148,23 @@ private fun TextGameCategoryIcon(
             textAlign = TextAlign.Center,
             fontWeight = FontWeight.Bold,
             fontSize = MaterialTheme.typography.titleSmall.fontSize.asSp(true)
+        )
+    }
+}
+
+@Composable
+private fun LatexGameCategoryIcon(
+    latex: String
+) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .height(32.dp)
+    ) {
+        MathView(
+            formula = latex,
+            modifier = Modifier
+                .fillMaxSize()
         )
     }
 }

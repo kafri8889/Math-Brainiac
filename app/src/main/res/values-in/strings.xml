@@ -11,6 +11,8 @@
     <string name="rapid_calculations">Hitung Cepat</string>
     <string name="trigonometry">Trigonometri</string>
     <string name="true_or_false">Benar atau Salah</string>
+    <string name="modulo_arithmetic">Aritmatika Modular</string>
+    <string name="matrix">Matriks</string>
 
     <string name="short_desc_random">Mengacak berbagai kategori game untuk tantangan yang beragam</string>
     <string name="short_desc_fraction_simplification">Sederhanakan pecahan menjadi bentuk paling sederhana</string>
@@ -19,6 +21,8 @@
     <string name="short_desc_rapid_calculations">Selesaikan operasi matematika dasar dengan cepat</string>
     <string name="short_desc_trigonometry">Mencari nilai sinus, cosinus, tangen, atau segitiga sempurna</string>
     <string name="short_desc_true_or_false">Tentukan apakah persamaan yang diberikan benar atau salah</string>
+    <string name="short_desc_modulo_arithmetic">Temukan hasil sisa pembagian menggunakan operasi modulo.</string>
+    <string name="short_desc_matrix">Lakukan operasi dasar pada matriks, seperti penjumlahan, pengurangan, dan perkalian.</string>
 
     <string name="long_desc_random">Dalam kategori ini, kamu akan mendapatkan campuran soal dari berbagai kategori
 game yang ada. Setiap sesi akan menyajikan soal-soal dari kategori berbeda seperti Quick Math, True or False,
@@ -48,6 +52,11 @@ sebagai benar atau salah. Setiap soal akan menyajikan operasi matematika, sepert
 perkalian, atau pembagian, dan kamu harus cepat menentukan apakah hasilnya benar atau salah.
 Kategori ini dirancang untuk meningkatkan kecepatan dan ketepatan kamu dalam mengevaluasi perhitungan
 matematika, serta melatih kemampuan dalam membuat keputusan cepat.</string>
+    <string name="long_desc_modulo_arithmetic">Dalam kategori Modulo Arithmetic, kamu akan dihadapkan dengan soal-soal yang berfokus pada operasi aritmatika modular.
+        Aritmatika modular adalah operasi matematika yang melibatkan sisa hasil pembagian. Misalnya, ketika kamu membagi 7 dengan 3, hasilnya adalah 2 dengan sisa 1.
+        Di sini, operasi modulo menghitung sisa tersebut, dalam hal ini 7 mod 3 = 1.
+        Tantangan ini melatih kemampuan kamu untuk berpikir cepat dan memahami konsep sisa pembagian dalam berbagai skenario matematika.</string>
+    <string name="long_desc_matrix">Dalam kategori Matrix Operations, kamu akan berlatih melakukan operasi dasar pada matriks, termasuk penjumlahan, pengurangan, dan perkalian. Matriks adalah susunan bilangan dalam baris dan kolom yang digunakan dalam berbagai bidang matematika, termasuk aljabar linear, fisika, dan komputer grafis.</string>
 
     <string name="input_method">Metode Input</string>
     <string name="sound">Suara</string>
