@@ -21,11 +21,11 @@ interface QuestionModel {
 		val models: List<String>
 	}
 
-	abstract class Model {
+	interface Model {
 		/**
 		 * Converts the model to [ReplaceableLatex].
 		 */
-		abstract fun toReplaceableLatex(): ReplaceableLatex
+		fun toReplaceableLatex(): ReplaceableLatex
 
 		interface ID {
 			/**
@@ -59,7 +59,7 @@ object QuestionModels {
 		class ProperFractionModel(
 			private val numerator: Int,
 			private val denominator: Int
-		): QuestionModel.Model() {
+		): QuestionModel.Model {
 			override fun toReplaceableLatex(): ReplaceableLatex {
 				return ReplaceableLatex.Builder()
 					.appendFraction(numerator, denominator)
@@ -68,7 +68,7 @@ object QuestionModels {
 					.build()
 			}
 
-			companion object: ID {
+			companion object: QuestionModel.Model.ID {
 				override val id: String
 					get() = this::class.java.name
 			}
@@ -83,7 +83,7 @@ object QuestionModels {
 			private val numerator: Int,
 			private val denominator: Int,
 			private val whole: Int
-		): QuestionModel.Model() {
+		): QuestionModel.Model {
 			override fun toReplaceableLatex(): ReplaceableLatex {
 				return ReplaceableLatex.Builder()
 					.append(whole)
@@ -93,7 +93,7 @@ object QuestionModels {
 					.build()
 			}
 
-			companion object: ID {
+			companion object: QuestionModel.Model.ID {
 				override val id: String
 					get() = this::class.java.name
 			}
@@ -972,8 +972,8 @@ object QuestionModels {
 			val d: Int,
 			val n: Int,
 			private val sequenceIndexForQuestion: Int = (0..<n).random(),
-		): QuestionModel.Model() {
-			companion object: ID {
+		): QuestionModel.Model {
+			companion object: QuestionModel.Model.ID {
 				override val id: String
 					get() = this::class.java.name
 			}
@@ -1021,8 +1021,8 @@ object QuestionModels {
 			val r: Int,
 			val n: Int,
 			private val sequenceIndexForQuestion: Int = (0..<n).random(),
-		): QuestionModel.Model() {
-			companion object: ID {
+		): QuestionModel.Model {
+			companion object: QuestionModel.Model.ID {
 				override val id: String
 					get() = this::class.java.name
 			}
@@ -1072,8 +1072,8 @@ object QuestionModels {
 			val n: Int,
 			private val levels: List<Int>,
 			private val sequenceIndexForQuestion: Int = (0..<n).random()
-		): QuestionModel.Model() {
-			companion object: ID {
+		): QuestionModel.Model {
+			companion object: QuestionModel.Model.ID {
 				override val id: String
 					get() = this::class.java.name
 			}
@@ -1129,8 +1129,8 @@ object QuestionModels {
 			val d: Int,
 			val n: Int,
 			private val nForQuestion: Int
-		): QuestionModel.Model() {
-			companion object: ID {
+		): QuestionModel.Model {
+			companion object: QuestionModel.Model.ID {
 				override val id: String
 					get() = this::class.java.name
 			}
@@ -1623,8 +1623,8 @@ object QuestionModels {
 		class Model1(
 			val a: Int,
 			val b: Int
-		): QuestionModel.Model() {
-			companion object: ID {
+		): QuestionModel.Model {
+			companion object: QuestionModel.Model.ID {
 				override val id: String
 					get() = this::class.java.name
 			}
@@ -1681,24 +1681,147 @@ object QuestionModels {
 		}
 	}
 
-	class Matrix: QuestionModel {
+	abstract class Matrix: QuestionModel {
 		companion object: QuestionModel.Models {
 			override val models: List<String>
 				get() = listOf(
-					Addition.id
+					Addition.id,
+					Subtraction.id,
+					Multiplication.id
 				)
 		}
 
-		class Addition(
+		/**
+		 * Get answer from given [matrix1] and [matrix2]
+		 */
+		abstract fun getAnswer(): List<List<Int>>
 
-		): QuestionModel.Model() {
-			companion object: ID {
+		/**
+		 * Generate fake answer
+		 */
+		abstract fun generateFakeAnswer(
+			correctAnswer: List<List<Int>>
+		): List<List<Int>>
+
+		class Addition(
+			private val matrix1: List<List<Int>>,
+			private val matrix2: List<List<Int>>
+		): Matrix(), QuestionModel.Model {
+			companion object: QuestionModel.Model.ID {
 				override val id: String
 					get() = this::class.java.name
 			}
 
+			override fun getAnswer(): List<List<Int>> {
+				return MathHelper.sumMatrices(matrix1, matrix2)
+			}
+
+			override fun generateFakeAnswer(
+				correctAnswer: List<List<Int>>
+			): List<List<Int>> {
+				val decoyMatrix = correctAnswer.map { it.toMutableList() }
+
+				// Modify a few elements in the correctAnswer to create a decoy
+				val randomRow = correctAnswer.indices.random()
+				val randomCol = correctAnswer[randomRow].indices.random()
+
+				// Adjust the value randomly
+				val adjustment = listOf(-1, 1).random() // Either increase or decrease
+				decoyMatrix[randomRow][randomCol] += adjustment
+
+				return decoyMatrix
+			}
+
 			override fun toReplaceableLatex(): ReplaceableLatex {
 				return ReplaceableLatex.Builder()
+					.appendMatrix(matrix1.map { it.map { it.toString() } })
+					.append(" + ")
+					.appendMatrix(matrix2.map { it.map { it.toString() } })
+					.build()
+			}
+		}
+
+		class Subtraction(
+			private val matrix1: List<List<Int>>,
+			private val matrix2: List<List<Int>>
+		): Matrix(), QuestionModel.Model {
+			companion object: QuestionModel.Model.ID {
+				override val id: String
+					get() = this::class.java.name
+			}
+
+			override fun getAnswer(): List<List<Int>> {
+				return MathHelper.subtractMatrices(matrix1, matrix2)
+			}
+
+			override fun generateFakeAnswer(correctAnswer: List<List<Int>>): List<List<Int>> {
+				// Create a copy of the correct answer
+				val fakeAnswer = correctAnswer.map { it.toMutableList() }
+
+				// Modify some elements to generate decoy answer
+				val randomRow = correctAnswer.indices.random()
+				val randomCol = correctAnswer[randomRow].indices.random()
+
+				// Adjust the value of one random element to create a fake answer
+				val adjustment = listOf(-1, 1).random() // Randomly either decrease or increase
+				fakeAnswer[randomRow][randomCol] += adjustment
+
+				// Optionally, modify more than one element to make the decoy more challenging
+				if (Random.nextBoolean()) {
+					val anotherRow = correctAnswer.indices.random()
+					val anotherCol = correctAnswer[anotherRow].indices.random()
+					fakeAnswer[anotherRow][anotherCol] += listOf(-2, 2).random() // A slightly larger change
+				}
+
+				return fakeAnswer
+			}
+
+			override fun toReplaceableLatex(): ReplaceableLatex {
+				return ReplaceableLatex.Builder()
+					.appendMatrix(matrix1.map { it.map { it.toString() } })
+					.append(" - ")
+					.appendMatrix(matrix2.map { it.map { it.toString() } })
+					.build()
+			}
+		}
+
+		class Multiplication(
+			private val matrix1: List<List<Int>>,
+			private val matrix2: List<List<Int>>
+		): Matrix(), QuestionModel.Model {
+			companion object: QuestionModel.Model.ID {
+				override val id: String
+					get() = this::class.java.name
+			}
+
+			override fun getAnswer(): List<List<Int>> {
+				return MathHelper.multiplyMatrices(matrix1, matrix2)
+			}
+
+			override fun generateFakeAnswer(correctAnswer: List<List<Int>>): List<List<Int>> {
+				// Create a copy of the correct answer
+				val fakeAnswer = correctAnswer.map { it.toMutableList() }
+
+				// Modify some elements to generate a decoy answer
+				for (i in correctAnswer.indices) {
+					for (j in correctAnswer[i].indices) {
+						// Randomly decide whether to modify an element
+						if (Random.nextBoolean()) {
+							// Apply a slight adjustment to the element
+							val adjustment = listOf(-1, 1).random() * (1 + Random.nextInt(2)) // Random small change
+							fakeAnswer[i][j] += adjustment
+						}
+					}
+				}
+
+				return fakeAnswer
+			}
+
+			override fun toReplaceableLatex(): ReplaceableLatex {
+				return ReplaceableLatex.Builder()
+					.appendMatrix(matrix1.map { it.map { it.toString() } })
+					.append(" * ") // TODO: Ubah sesuai preferensi setting
+					.appendMatrix(matrix2.map { it.map { it.toString() } })
 					.build()
 			}
 		}

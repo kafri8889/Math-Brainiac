@@ -67,6 +67,7 @@ import com.anafthdev.mathbrainiac.foundation.uicomponent.MbIconButton
 import com.anafthdev.mathbrainiac.foundation.uicomponent.MbProgressBar
 import com.anafthdev.mathbrainiac.foundation.uicomponent.MbTopAppBar
 import com.anafthdev.mathbrainiac.foundation.uicomponent.MultipleChoicePad
+import com.anafthdev.mathbrainiac.foundation.uicomponent.MultipleChoicePadDefaults
 import com.anafthdev.mathbrainiac.foundation.uicomponent.TrueOrFalsePad
 import com.anafthdev.mathbrainiac.model.Question
 import kotlinx.collections.immutable.persistentListOf
@@ -113,6 +114,7 @@ fun GameScreen(
 	 * When user press back button or navigation icon, show end game confirmation dialog
 	 */
 	var isEndGameConfirmationBottomSheetVisible by rememberSaveable { mutableStateOf(false) }
+	var hasNavigate by remember { mutableStateOf(false) }
 
 	BackHandler {
 		isEndGameConfirmationBottomSheetVisible = true
@@ -161,8 +163,9 @@ fun GameScreen(
 
 	LaunchedEffect(Unit) {
 		gameSessionViewModel.event.collect { event ->
-			if (event is GameSessionEvent.GameFinished) {
+			if (event is GameSessionEvent.GameFinished && !hasNavigate) {
 				onGameFinished(event.isNewHighScore, event.isValid)
+				hasNavigate = true
 			}
 		}
 	}
@@ -243,6 +246,7 @@ private fun GameScreenContent(
 				timeLeft = gameSessionState.timeLeft,
 				maxTime = gameSessionState.maxTime,
 				gamePad = state.gamePad,
+				gameCategory = gameSessionState.gameCategory,
 				currentQuestion = gameSessionState.currentQuestion,
 				onAnswerClicked = onAnswerClicked,
 				modifier = Modifier
@@ -272,6 +276,7 @@ private fun GameScreenInnerContent(
 	timeLeft: Int,
 	maxTime: Int,
 	gamePad: GamePad,
+	gameCategory: GameCategory,
 	currentQuestion: Question?,
 	modifier: Modifier = Modifier,
 	onAnswerClicked: (String) -> Unit
@@ -295,10 +300,11 @@ private fun GameScreenInnerContent(
 		QuestionBar(
 			modifier = Modifier
 				.fillMaxWidth(0.92f)
-				.heightIn(max = 128.dp)
+				.height(192.dp)
 		) {
 			MathView(
 				formula = currentQuestion?.question ?: "",
+				displayMode = true,
 				modifier = Modifier
 					.fillMaxSize()
 			)
@@ -310,6 +316,8 @@ private fun GameScreenInnerContent(
 			GamePad.MultipleChoice -> MultipleChoicePad(
 				answers = currentQuestion?.answers?.toImmutableList() ?: persistentListOf(),
 				onAnswerClicked = onAnswerClicked,
+				padHeight = if (gameCategory == GameCategory.Matrix) 96.dp
+				else MultipleChoicePadDefaults.ANSWER_PAD_MIN_HEIGHT,
 				modifier = Modifier
 					.fillMaxWidth(0.92f)
 			)
@@ -465,7 +473,7 @@ private fun QuestionBar(
 		contentAlignment = Alignment.Center,
 		content = content,
 		modifier = modifier
-			.heightIn(72.dp)
+			.heightIn(128.dp)
 			.clip(RoundedCornerShape(16.dp))
 			.background(MbTheme.colorScheme.primaryContainer)
 			.padding(16.dp)

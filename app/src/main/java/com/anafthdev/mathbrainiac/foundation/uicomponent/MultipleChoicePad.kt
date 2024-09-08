@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -22,9 +23,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.anafthdev.mathbrainiac.foundation.theme.MathBrainiacTheme
 import com.anafthdev.mathbrainiac.foundation.theme.MbTheme
+import com.anafthdev.mathbrainiac.foundation.uicomponent.MultipleChoicePadDefaults.ANSWER_PAD_MAX_WIDTH
+import com.anafthdev.mathbrainiac.foundation.uicomponent.MultipleChoicePadDefaults.ANSWER_PAD_MIN_HEIGHT
+import com.anafthdev.mathbrainiac.foundation.uicomponent.MultipleChoicePadDefaults.ANSWER_PAD_MIN_WIDTH
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
@@ -53,6 +58,7 @@ private fun MultipleChoicePadPreview() {
 fun MultipleChoicePad(
 	answers: ImmutableList<String>,
 	modifier: Modifier = Modifier,
+	padHeight: Dp = ANSWER_PAD_MIN_HEIGHT,
 	onAllPadRendered: () -> Unit = {},
 	onAnswerClicked: (String) -> Unit
 ) {
@@ -92,6 +98,7 @@ fun MultipleChoicePad(
 						minHeight = ANSWER_PAD_MIN_HEIGHT,
 						maxWidth = ANSWER_PAD_MAX_WIDTH
 					)
+					.height(padHeight)
 					.clip(RoundedCornerShape(8.dp))
 					.background(MbTheme.colorScheme.primary)
 					.border(1.dp, MbTheme.colorScheme.secondary, RoundedCornerShape(8.dp))
@@ -114,6 +121,9 @@ fun MultipleChoicePad(
 	}
 }
 
-private val ANSWER_PAD_MAX_WIDTH = 72.dp
-private val ANSWER_PAD_MIN_WIDTH = 56.dp
-private val ANSWER_PAD_MIN_HEIGHT = 64.dp
+object MultipleChoicePadDefaults {
+
+	val ANSWER_PAD_MAX_WIDTH = 72.dp
+	val ANSWER_PAD_MIN_WIDTH = 56.dp
+	val ANSWER_PAD_MIN_HEIGHT = 64.dp
+}

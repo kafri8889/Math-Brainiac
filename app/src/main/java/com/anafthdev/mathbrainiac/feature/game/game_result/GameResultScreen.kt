@@ -318,28 +318,30 @@ private fun GameResultScreenContent(
 
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    ResultView(
-                        question = gameSessionState.questions[currentQuestionIndex].question,
-                        userAnswer = buildString {
-                            val answer = gameSessionState.answerRecords[currentQuestionIndex].answer
-                            append(
-                                if (gameSessionState.gameCategory == GameCategory.TrueOrFalse) stringResource(
-                                    if (answer == "true") R.string.true_txt else R.string.false_txt
-                                ) else answer
-                            )
-                        },
-                        correctAnswer = buildString {
-                            val answer = gameSessionState.questions[currentQuestionIndex].correctAnswer
-                            append(
-                                if (gameSessionState.gameCategory == GameCategory.TrueOrFalse) stringResource(
-                                    if (answer == "true") R.string.true_txt else R.string.false_txt
-                                ) else answer
-                            )
-                        },
-                        modifier = Modifier
-                            .padding(horizontal = 8.dp)
-                            .fillMaxWidth()
-                    )
+                    if (gameSessionState.questions.isNotEmpty()) {
+                        ResultView(
+                            question = gameSessionState.questions[currentQuestionIndex].question,
+                            userAnswer = buildString {
+                                val answer = gameSessionState.answerRecords[currentQuestionIndex].answer
+                                append(
+                                    if (gameSessionState.gameCategory == GameCategory.TrueOrFalse) stringResource(
+                                        if (answer == "true") R.string.true_txt else R.string.false_txt
+                                    ) else answer
+                                )
+                            },
+                            correctAnswer = buildString {
+                                val answer = gameSessionState.questions[currentQuestionIndex].correctAnswer
+                                append(
+                                    if (gameSessionState.gameCategory == GameCategory.TrueOrFalse) stringResource(
+                                        if (answer == "true") R.string.true_txt else R.string.false_txt
+                                    ) else answer
+                                )
+                            },
+                            modifier = Modifier
+                                .padding(horizontal = 8.dp)
+                                .fillMaxWidth()
+                        )
+                    }
 
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),

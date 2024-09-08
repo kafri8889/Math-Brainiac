@@ -23,6 +23,20 @@ open class LatexBuilder {
 		return appendFraction(numerator.toString(), denominator.toString())
 	}
 
+	open fun appendMatrix(matrix: List<List<String>>): LatexBuilder {
+		stringBuilder.append("\\begin{bmatrix}")
+		for (i in matrix.indices) {
+			for (j in matrix[i].indices) {
+				stringBuilder.append(matrix[i][j])
+				if (j < matrix[i].lastIndex) stringBuilder.append(" & ")
+			}
+			if (i != matrix.lastIndex) stringBuilder.append("\\\\")
+		}
+		stringBuilder.append("\\end{bmatrix}")
+
+		return this
+	}
+
 	override fun toString(): String {
 		return stringBuilder.toString()
 	}

@@ -2,6 +2,9 @@ package com.anafthdev.mathbrainiac.foundation.common
 
 import com.anafthdev.mathbrainiac.foundation.extension.nextBoolean
 import com.anafthdev.mathbrainiac.model.Question
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import kotlin.random.Random
 
 class QuestionGenerator {
@@ -22,7 +25,7 @@ class QuestionGenerator {
 			GameCategory.SequencePatterns -> SequencePatternQuestionGenerator()
 			GameCategory.TrueOrFalse -> TrueOrFalseQuestionGenerator()
 			GameCategory.ModuloArithmetic -> ModuloArithmeticQuestionGenerator()
-			else -> BalanceEquationQuestionGenerator()
+			GameCategory.Matrix -> MatrixQuestionGenerator()
 		}
 
 		var i = 0
@@ -422,5 +425,142 @@ private class ModuloArithmeticQuestionGenerator: QuestionGenerator.Generator {
 			correctAnswer = (a % b).toString(),
 			answers = answers.map { it.toString() }
 		)
+	}
+}
+
+private class MatrixQuestionGenerator: QuestionGenerator.Generator {
+	override fun generateQuestion(gameDifficulty: GameDifficulty, id: Int): Question? {
+		// Gunakan coroutine untuk menjalankan generate matrix di background
+		return runBlocking {
+			withContext(Dispatchers.Default) {
+				generateMatrixQuestion(gameDifficulty, id)
+			}
+		}
+	}
+
+	private fun generateMatrixQuestion(gameDifficulty: GameDifficulty, id: Int): Question? {
+		val model = QuestionModels.Matrix.models.random()
+		val (m, n) = QuestionRules.MatrixRule.RandomSize(
+			shouldSizeBeEquals = Random.nextBoolean(60)
+		).getRule(gameDifficulty)
+
+		val elementRule = QuestionRules.MatrixRule.RandomElement()
+
+		val matrix1 = mutableListOf<List<Int>>()
+		val matrix2 = mutableListOf<List<Int>>()
+
+		buildMatrix(m to n, matrix1) {
+			elementRule.getRule(gameDifficulty)
+		}
+
+		if (model == QuestionModels.Matrix.Multiplication.id) {
+			val (_, p) = QuestionRules.MatrixRule.RandomSize(
+				shouldSizeBeEquals = Random.nextBoolean(60)
+			).getRule(gameDifficulty)
+
+			buildMatrix(n to p, matrix2) {
+				QuestionRules.MatrixRule.RandomElementForMultiplication().getRule(gameDifficulty)
+			}
+		} else buildMatrix(m to n, matrix2) {
+			elementRule.getRule(gameDifficulty)
+		}
+
+		val answer: String
+		val answers = mutableListOf<String>()
+
+		val question = when (model) {
+			QuestionModels.Matrix.Addition.id -> {
+				QuestionModels.Matrix.Addition(
+					matrix1 = matrix1,
+					matrix2 = matrix2,
+				).apply {
+					answer = generateAnswerAndFakes(this, answers)
+				}.toReplaceableLatex()
+			}
+			QuestionModels.Matrix.Subtraction.id -> {
+				QuestionModels.Matrix.Subtraction(
+					matrix1 = matrix1,
+					matrix2 = matrix2,
+				).apply {
+					answer = generateAnswerAndFakes(this, answers)
+				}.toReplaceableLatex()
+			}
+			QuestionModels.Matrix.Multiplication.id -> {
+				QuestionModels.Matrix.Multiplication(
+					matrix1 = matrix1,
+					matrix2 = matrix2,
+				).apply {
+					answer = generateAnswerAndFakes(this, answers)
+				}.toReplaceableLatex()
+			}
+			else -> throw UnsupportedOperationException("Unsupported model: $model")
+		}
+
+		return Question(
+			id = id,
+			question = question.latex,
+			answeredQuestion = "",
+			correctAnswer = answer,
+			answers = answers.shuffled()
+		)
+	}
+
+	private fun generateAnswerAndFakes(
+		model: QuestionModels.Matrix,
+		answers: MutableList<String>
+	): String {
+		val correctMatrixAnswer = model.getAnswer()
+		val answer = matrixToLatex(correctMatrixAnswer)
+		answers.add(answer)
+
+		while (answers.size < 4) {
+			var fakeAnswer = matrixToLatex(model.generateFakeAnswer(correctMatrixAnswer))
+
+			if (fakeAnswer != answer && fakeAnswer !in answers) {
+				answers.add(fakeAnswer)
+			} else {
+				var attempt = 10
+				val fallbackAnswers = mutableListOf<String>()
+
+				while (attempt > 0) {
+					fakeAnswer = matrixToLatex(model.generateFakeAnswer(correctMatrixAnswer))
+					if (fakeAnswer != answer && fakeAnswer !in answers) {
+						fallbackAnswers.add(fakeAnswer)
+						attempt--
+					}
+				}
+
+				// Fallback in case valid answers are not enough
+				if (answers.size + fallbackAnswers.size >= 4) {
+					answers.addAll(fallbackAnswers.take(4 - answers.size))
+				}
+			}
+		}
+
+
+		return answer
+	}
+
+	private fun matrixToLatex(matrix: List<List<Int>>): String {
+		return ReplaceableLatex.Builder()
+			.appendMatrix(matrix.map { it.map { it.toString() } })
+			.build()
+			.latex
+	}
+
+	private fun buildMatrix(
+		size: Pair<Int, Int>,
+		dest: MutableList<List<Int>>,
+		getElement: () -> Int
+	) {
+		for (i in 0 until size.first) {
+			dest.add(
+				mutableListOf<Int>().apply {
+					for (j in 0 until size.second) {
+						add(getElement())
+					}
+				}
+			)
+		}
 	}
 }

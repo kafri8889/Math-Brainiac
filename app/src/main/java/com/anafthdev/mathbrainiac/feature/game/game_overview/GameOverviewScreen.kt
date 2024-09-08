@@ -90,6 +90,7 @@ fun GameOverviewScreen(
 				GameCategory.RapidCalculations -> GameDifficulty.Hard.timePerQuestion.seconds
 				GameCategory.SequencePatterns -> GameDifficulty.Easy.timePerQuestion.seconds
 				GameCategory.ModuloArithmetic -> GameDifficulty.Hard.timePerQuestion.seconds
+				GameCategory.Matrix -> GameDifficulty.Easy.timePerQuestion.seconds
 				else -> state.gameDifficulty.timePerQuestion.seconds
 			}
 

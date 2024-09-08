@@ -249,4 +249,60 @@ object QuestionRules {
 			}
 		}
 	}
+
+	open class MatrixRule {
+
+		class RandomElement(
+			private val randomSeed: Int? = null
+		): MatrixRule(), QuestionRule<Int> {
+			override fun getRule(gameDifficulty: GameDifficulty): Int {
+				val random = if (randomSeed == null) Random else Random(randomSeed)
+
+				return when (gameDifficulty) {
+					GameDifficulty.Easy -> random.nextInt(1, 10)
+					GameDifficulty.Medium -> random.nextInt(1, 16)
+					GameDifficulty.Hard -> random.nextInt(1, 21)
+				}
+			}
+		}
+
+		class RandomElementForMultiplication(
+			private val randomSeed: Int? = null
+		): MatrixRule(), QuestionRule<Int> {
+			override fun getRule(gameDifficulty: GameDifficulty): Int {
+				val random = if (randomSeed == null) Random else Random(randomSeed)
+
+				return when (gameDifficulty) {
+					GameDifficulty.Easy -> random.nextInt(1, 6)
+					GameDifficulty.Medium -> random.nextInt(1, 11)
+					GameDifficulty.Hard -> random.nextInt(1, 16)
+				}
+			}
+		}
+
+		class RandomSize(
+			private val shouldSizeBeEquals: Boolean,
+			private val randomSeed: Int? = null
+		): MatrixRule(), QuestionRule<Pair<Int, Int>> {
+			override fun getRule(gameDifficulty: GameDifficulty): Pair<Int, Int> {
+				val random = if (randomSeed == null) Random else Random(randomSeed)
+				val m = when (gameDifficulty) {
+					GameDifficulty.Easy -> random.nextInt(2, 4)
+					GameDifficulty.Medium -> random.nextInt(2, 4)
+					GameDifficulty.Hard -> random.nextInt( 2, 4)
+				}
+
+				val n = if (shouldSizeBeEquals) m else {
+					when (gameDifficulty) {
+						GameDifficulty.Easy -> random.nextInt(2, 4)
+						GameDifficulty.Medium -> random.nextInt(2, 4)
+						GameDifficulty.Hard -> random.nextInt( 2, 4)
+					}
+				}
+
+				return m to n
+			}
+		}
+
+	}
 }

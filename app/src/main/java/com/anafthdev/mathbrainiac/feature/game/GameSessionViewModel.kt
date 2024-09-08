@@ -159,7 +159,9 @@ class GameSessionViewModel @Inject constructor(
 
                         if (state.value.isEndlessMode) updateState {
                             copy(
-                                questions = questions.dropLast(QUESTION_ADDITION)  // Remove the generated last question
+                                questions = if (questions.size <= QUESTION_ADDITION) {
+                                    questions.take(QUESTION_ADDITION)
+                                } else questions.dropLast(QUESTION_ADDITION)  // Remove the generated last question
                             )
                         }
 

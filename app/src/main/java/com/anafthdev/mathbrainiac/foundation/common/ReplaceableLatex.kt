@@ -60,6 +60,11 @@ abstract class ReplaceableLatex {
             return appendFraction(numerator.toString(), denominator.toString())
         }
 
+        override fun appendMatrix(matrix: List<List<String>>): Builder {
+            super.appendMatrix(matrix)
+            return this
+        }
+
         fun appendReplaceableInt(
             id: String,
             numPlaceholder: String = "?"
