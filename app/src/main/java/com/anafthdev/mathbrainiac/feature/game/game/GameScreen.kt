@@ -44,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
@@ -58,6 +59,7 @@ import com.anafthdev.mathbrainiac.feature.game.GameSessionEvent
 import com.anafthdev.mathbrainiac.feature.game.GameSessionState
 import com.anafthdev.mathbrainiac.feature.game.GameSessionViewModel
 import com.anafthdev.mathbrainiac.foundation.common.GameCategory
+import com.anafthdev.mathbrainiac.foundation.common.VibratorManager
 import com.anafthdev.mathbrainiac.foundation.extension.asSp
 import com.anafthdev.mathbrainiac.foundation.theme.MathBrainiacTheme
 import com.anafthdev.mathbrainiac.foundation.theme.MbTheme
@@ -72,7 +74,9 @@ import com.anafthdev.mathbrainiac.foundation.uicomponent.TrueOrFalsePad
 import com.anafthdev.mathbrainiac.model.Question
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.seconds
 
 @Preview(showSystemUi = true)
 @Composable
@@ -103,12 +107,16 @@ fun GameScreen(
 	onNavigationIconClicked: () -> Unit,
 	onGameFinished: (isNewHighScore: Boolean, isGameValid: Boolean) -> Unit
 ) {
+	val context = LocalContext.current
 
 	val state by viewModel.state.collectAsStateWithLifecycle()
 	val gameSessionState by gameSessionViewModel.state.collectAsStateWithLifecycle()
 
 	val scope = rememberCoroutineScope()
 	val bottomSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+	val vibrationManager = remember(context) {
+		VibratorManager(context)
+	}
 
 	/**
 	 * When user press back button or navigation icon, show end game confirmation dialog
@@ -164,6 +172,11 @@ fun GameScreen(
 	LaunchedEffect(Unit) {
 		gameSessionViewModel.event.collect { event ->
 			if (event is GameSessionEvent.GameFinished && !hasNavigate) {
+				if (gameSessionState.isEndlessMode) {
+					if (state.vibrationEnabled) vibrationManager.vibrate(500)
+					delay(2.seconds)
+				}
+
 				onGameFinished(event.isNewHighScore, event.isValid)
 				hasNavigate = true
 			}
@@ -248,6 +261,7 @@ private fun GameScreenContent(
 				gamePad = state.gamePad,
 				gameCategory = gameSessionState.gameCategory,
 				currentQuestion = gameSessionState.currentQuestion,
+				isEndlessMode = gameSessionState.isEndlessMode,
 				onAnswerClicked = onAnswerClicked,
 				modifier = Modifier
 					.fillMaxSize()
@@ -278,6 +292,7 @@ private fun GameScreenInnerContent(
 	gamePad: GamePad,
 	gameCategory: GameCategory,
 	currentQuestion: Question?,
+	isEndlessMode: Boolean,
 	modifier: Modifier = Modifier,
 	onAnswerClicked: (String) -> Unit
 ) {
@@ -316,6 +331,7 @@ private fun GameScreenInnerContent(
 			GamePad.MultipleChoice -> MultipleChoicePad(
 				answers = currentQuestion?.answers?.toImmutableList() ?: persistentListOf(),
 				onAnswerClicked = onAnswerClicked,
+				correctAnswer = if (isEndlessMode) currentQuestion?.correctAnswer ?: "" else null,
 				padHeight = if (gameCategory == GameCategory.Matrix) 96.dp
 				else MultipleChoicePadDefaults.ANSWER_PAD_MIN_HEIGHT,
 				modifier = Modifier

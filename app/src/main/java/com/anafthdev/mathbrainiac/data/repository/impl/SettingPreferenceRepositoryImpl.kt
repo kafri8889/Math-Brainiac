@@ -1,5 +1,6 @@
 package com.anafthdev.mathbrainiac.data.repository.impl
 
+import com.anafthdev.mathbrainiac.data.Language
 import com.anafthdev.mathbrainiac.data.datastore.MbPreferenceDataSource
 import com.anafthdev.mathbrainiac.data.datastore.ProtoSettingPreference
 import com.anafthdev.mathbrainiac.data.repository.SettingPreferenceRepository
@@ -15,7 +16,13 @@ class SettingPreferenceRepositoryImpl @Inject constructor(
 
 	override val settingPreference: Flow<SettingPreference>
 		get() = mbPreferenceDataSource.settingPreference.map {
-			SettingPreference(it.soundEnabled, it.vibrationEnabled, it.useSystemFontEnabled, GameInputMethod.entries[it.gameInputMethod])
+			SettingPreference(
+				it.soundEnabled,
+				it.vibrationEnabled,
+				it.useSystemFontEnabled,
+				GameInputMethod.entries[it.gameInputMethod],
+				Language.entries[it.language]
+			)
 		}
 
 	override suspend fun setSoundEnabled(enabled: (SettingPreference) -> Boolean) {
@@ -32,6 +39,10 @@ class SettingPreferenceRepositoryImpl @Inject constructor(
 
 	override suspend fun setGameInputMethod(inputMethod: (SettingPreference) -> GameInputMethod) {
 		mbPreferenceDataSource.setGameInputMethod { inputMethod(it.toSettingPreference()) }
+	}
+
+	override suspend fun setLanguage(language: (SettingPreference) -> Language) {
+		mbPreferenceDataSource.setLanguage { language(it.toSettingPreference()) }
 	}
 }
 

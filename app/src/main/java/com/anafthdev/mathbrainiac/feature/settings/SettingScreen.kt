@@ -1,5 +1,7 @@
 package com.anafthdev.mathbrainiac.feature.settings
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -20,15 +22,25 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,10 +60,13 @@ import androidx.constraintlayout.compose.ConstraintSet
 import androidx.constraintlayout.compose.Dimension
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.anafthdev.mathbrainiac.R
+import com.anafthdev.mathbrainiac.data.Language
+import com.anafthdev.mathbrainiac.foundation.common.GameInputMethod
 import com.anafthdev.mathbrainiac.foundation.extension.asSp
 import com.anafthdev.mathbrainiac.foundation.theme.MathBrainiacTheme
 import com.anafthdev.mathbrainiac.foundation.theme.MbTheme
 import com.anafthdev.mathbrainiac.foundation.uicomponent.MbSwitch
+import kotlinx.coroutines.launch
 
 private class BooleanPreviewParameter: PreviewParameterProvider<Boolean> {
 	override val values: Sequence<Boolean>
@@ -71,6 +86,7 @@ private fun SettingScreenPreview() {
 			onVibrationChange = { state = state.copy(settingPreference = state.settingPreference.copy(vibrationEnabled = it)) },
 			onUseSystemFontChange = { state = state.copy(settingPreference = state.settingPreference.copy(useSystemFontEnabled = it)) },
 			onGameInputMethodChange = { state = state.copy(settingPreference = state.settingPreference.copy(gameInputMethod = it)) },
+			onLanguageClicked = {},
 			modifier = Modifier
 				.padding(16.dp)
 				.fillMaxSize()
@@ -122,6 +138,7 @@ private fun InputMethodPreview(@PreviewParameter(BooleanPreviewParameter::class)
 	}
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingScreen(
 	viewModel: SettingViewModel,
@@ -130,9 +147,48 @@ fun SettingScreen(
 
 	val state by viewModel.state.collectAsStateWithLifecycle()
 
+	val scope = rememberCoroutineScope()
+	val bottomSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+
+	var isLanguageBottomSheetVisible by rememberSaveable { mutableStateOf(false) }
+
 	// TODO: Tambahin setting buat milih style,
 	//  - perkalian: \times, \cdot, \bullet, *
 	//  - pembagian: \, \div
+	//  - modulo: \bmod, %
+	//  - matrix: [], {}, ()
+
+	BackHandler(isLanguageBottomSheetVisible) {
+		isLanguageBottomSheetVisible = false
+	}
+
+	if (isLanguageBottomSheetVisible) {
+		ModalBottomSheet(
+			sheetState = bottomSheetState,
+			shape = RoundedCornerShape(0),
+			onDismissRequest = {
+				isLanguageBottomSheetVisible = false
+			}
+		) {
+			LanguageBottomSheet(
+				selectedLanguage = state.settingPreference.language,
+				onLanguageChange = { language ->
+					viewModel.setLanguage(language)
+
+					scope
+						.launch { bottomSheetState.hide() }
+						.invokeOnCompletion {
+							if (!bottomSheetState.isVisible) {
+								isLanguageBottomSheetVisible = false
+							}
+						}
+				},
+				modifier = Modifier
+					.fillMaxWidth()
+					.padding(16.dp)
+			)
+		}
+	}
 
 	SettingScreenContent(
 		state = state,
@@ -140,6 +196,9 @@ fun SettingScreen(
 		onVibrationChange = viewModel::setVibrationEnabled,
 		onUseSystemFontChange = viewModel::setUseSystemFontEnabled,
 		onGameInputMethodChange = viewModel::setGameInputMethod,
+		onLanguageClicked = {
+			isLanguageBottomSheetVisible = true
+		},
 		modifier = modifier
 			.background(MaterialTheme.colorScheme.background)
 			.padding(16.dp)
@@ -154,88 +213,89 @@ private fun SettingScreenContent(
 	onSoundChange: (Boolean) -> Unit,
 	onVibrationChange: (Boolean) -> Unit,
 	onUseSystemFontChange: (Boolean) -> Unit,
-	onGameInputMethodChange: (com.anafthdev.mathbrainiac.foundation.common.GameInputMethod) -> Unit
+	onGameInputMethodChange: (GameInputMethod) -> Unit,
+	onLanguageClicked: () -> Unit
 ) {
 
 	LazyColumn(
 		verticalArrangement = Arrangement.spacedBy(16.dp),
 		modifier = modifier
 	) {
-		item {
-			BaseSettingItem(
-				modifier = Modifier
-					.fillMaxWidth()
-			) {
-				Column(
-					verticalArrangement = Arrangement.spacedBy(8.dp),
-					modifier = Modifier
-						.padding(12.dp)
-				) {
-					Text(
-						text = stringResource(id = R.string.input_method),
-						style = MaterialTheme.typography.titleMedium,
-						fontWeight = FontWeight.Bold,
-						maxLines = 2,
-						overflow = TextOverflow.Ellipsis
-					)
-
-					Text(
-						text = stringResource(id = R.string.select_the_input_method),
-						style = MaterialTheme.typography.bodySmall,
-						fontWeight = FontWeight.Normal,
-						maxLines = 3,
-						overflow = TextOverflow.Ellipsis
-					)
-
-					ConstraintLayout(
-						constraintSet = ConstraintSet {
-							val (
-								numpad,
-								multipleChoice
-							) = createRefsFor("numpad", "multipleChoice")
-
-							constrain(numpad) {
-								top.linkTo(parent.top)
-								start.linkTo(parent.start)
-							}
-
-							constrain(multipleChoice) {
-								top.linkTo(numpad.top)
-								start.linkTo(numpad.end, margin = 16.dp)
-								bottom.linkTo(numpad.bottom)
-
-								height = Dimension.fillToConstraints
-							}
-						}
-					) {
-						MiniNumpad(
-							selected = state.settingPreference.gameInputMethod == com.anafthdev.mathbrainiac.foundation.common.GameInputMethod.Numpad,
-							onClick = { onGameInputMethodChange(com.anafthdev.mathbrainiac.foundation.common.GameInputMethod.Numpad) },
-							modifier = Modifier
-								.layoutId("numpad")
-						)
-
-						MiniMultipleChoice(
-							selected = state.settingPreference.gameInputMethod == com.anafthdev.mathbrainiac.foundation.common.GameInputMethod.MultipleChoice,
-							onClick = { onGameInputMethodChange(com.anafthdev.mathbrainiac.foundation.common.GameInputMethod.MultipleChoice) },
-							modifier = Modifier
-								.layoutId("multipleChoice")
-						)
-					}
-				}
-			}
-		}
-		
-		item {
-			SwitchSettingItem(
-				title = stringResource(id = R.string.sound),
-				summary = stringResource(id = R.string.enable_or_disable_sound),
-				checked = state.settingPreference.soundEnabled,
-				onCheckedChange = onSoundChange,
-				modifier = Modifier
-					.fillParentMaxWidth()
-			)
-		}
+//		item {
+//			BaseSettingItem(
+//				modifier = Modifier
+//					.fillMaxWidth()
+//			) {
+//				Column(
+//					verticalArrangement = Arrangement.spacedBy(8.dp),
+//					modifier = Modifier
+//						.padding(12.dp)
+//				) {
+//					Text(
+//						text = stringResource(id = R.string.input_method),
+//						style = MaterialTheme.typography.titleMedium,
+//						fontWeight = FontWeight.Bold,
+//						maxLines = 2,
+//						overflow = TextOverflow.Ellipsis
+//					)
+//
+//					Text(
+//						text = stringResource(id = R.string.select_the_input_method),
+//						style = MaterialTheme.typography.bodySmall,
+//						fontWeight = FontWeight.Normal,
+//						maxLines = 3,
+//						overflow = TextOverflow.Ellipsis
+//					)
+//
+//					ConstraintLayout(
+//						constraintSet = ConstraintSet {
+//							val (
+//								numpad,
+//								multipleChoice
+//							) = createRefsFor("numpad", "multipleChoice")
+//
+//							constrain(numpad) {
+//								top.linkTo(parent.top)
+//								start.linkTo(parent.start)
+//							}
+//
+//							constrain(multipleChoice) {
+//								top.linkTo(numpad.top)
+//								start.linkTo(numpad.end, margin = 16.dp)
+//								bottom.linkTo(numpad.bottom)
+//
+//								height = Dimension.fillToConstraints
+//							}
+//						}
+//					) {
+//						MiniNumpad(
+//							selected = state.settingPreference.gameInputMethod == com.anafthdev.mathbrainiac.foundation.common.GameInputMethod.Numpad,
+//							onClick = { onGameInputMethodChange(com.anafthdev.mathbrainiac.foundation.common.GameInputMethod.Numpad) },
+//							modifier = Modifier
+//								.layoutId("numpad")
+//						)
+//
+//						MiniMultipleChoice(
+//							selected = state.settingPreference.gameInputMethod == com.anafthdev.mathbrainiac.foundation.common.GameInputMethod.MultipleChoice,
+//							onClick = { onGameInputMethodChange(com.anafthdev.mathbrainiac.foundation.common.GameInputMethod.MultipleChoice) },
+//							modifier = Modifier
+//								.layoutId("multipleChoice")
+//						)
+//					}
+//				}
+//			}
+//		}
+//
+//		item {
+//			SwitchSettingItem(
+//				title = stringResource(id = R.string.sound),
+//				summary = stringResource(id = R.string.enable_or_disable_sound),
+//				checked = state.settingPreference.soundEnabled,
+//				onCheckedChange = onSoundChange,
+//				modifier = Modifier
+//					.fillParentMaxWidth()
+//			)
+//		}
 
 		item {
 			SwitchSettingItem(
@@ -258,6 +318,24 @@ private fun SettingScreenContent(
 					.fillParentMaxWidth()
 			)
 		}
+
+		item {
+			BasicSettingItem(
+				title = stringResource(id = R.string.language),
+				summary = stringResource(state.settingPreference.language.localizedName),
+				modifier = Modifier
+					.fillParentMaxWidth()
+			) {
+				IconButton(
+					onClick = onLanguageClicked
+				) {
+					Icon(
+						painter = painterResource(id = R.drawable.ic_arrow_right_new),
+						contentDescription = null
+					)
+				}
+			}
+		}
 	}
 }
 
@@ -277,12 +355,11 @@ private fun BaseSettingItem(
 }
 
 @Composable
-private fun SwitchSettingItem(
+private fun BasicSettingItem(
 	title: String,
 	summary: String,
-	checked: Boolean,
 	modifier: Modifier = Modifier,
-	onCheckedChange: (Boolean) -> Unit
+	valueContent: @Composable RowScope.() -> Unit
 ) {
 	BaseSettingItem(modifier) {
 		Row(
@@ -312,11 +389,24 @@ private fun SwitchSettingItem(
 				)
 			}
 
-			MbSwitch(
-				checked = checked,
-				onCheckedChange = onCheckedChange
-			)
+			valueContent()
 		}
+	}
+}
+
+@Composable
+private fun SwitchSettingItem(
+	title: String,
+	summary: String,
+	checked: Boolean,
+	modifier: Modifier = Modifier,
+	onCheckedChange: (Boolean) -> Unit
+) {
+	BasicSettingItem(title, summary, modifier) {
+		MbSwitch(
+			checked = checked,
+			onCheckedChange = onCheckedChange
+		)
 	}
 }
 
@@ -437,6 +527,75 @@ private fun MiniNumpad(
 		Spacer(modifier = Modifier.height(8.dp))
 	}
 
+}
+
+@Composable
+private fun LanguageBottomSheet(
+	selectedLanguage: Language,
+	modifier: Modifier = Modifier,
+	onLanguageChange: (Language) -> Unit
+) {
+
+	LazyColumn(
+		horizontalAlignment = Alignment.CenterHorizontally,
+		verticalArrangement = Arrangement.spacedBy(16.dp),
+		modifier = modifier
+	) {
+		items(Language.entries) { language ->
+			if (language != Language.Undefined) {
+				LanguageItem(
+					selected = selectedLanguage == language,
+					language = language,
+					onClick = {
+						onLanguageChange(language)
+					},
+					modifier = Modifier
+						.fillParentMaxWidth()
+				)
+			}
+		}
+	}
+}
+
+@Composable
+private fun LanguageItem(
+	selected: Boolean,
+	language: Language,
+	modifier: Modifier = Modifier,
+	onClick: () -> Unit
+) {
+	Card(
+		onClick = onClick,
+		modifier = modifier,
+		shape = RoundedCornerShape(16.dp),
+		border = if (selected) BorderStroke(
+			width = 1.dp,
+			color = MbTheme.colorScheme.secondary
+		) else null,
+		colors = CardDefaults.cardColors(
+			containerColor = MbTheme.colorScheme.primary
+		)
+	) {
+		Box(
+			modifier = Modifier
+				.padding(8.dp)
+				.fillMaxWidth()
+		) {
+			RadioButton(
+				selected = selected,
+				onClick = onClick,
+				modifier = Modifier
+					.align(Alignment.CenterStart)
+			)
+
+			Text(
+				text = stringResource(language.localizedName),
+				style = MaterialTheme.typography.titleMedium,
+				modifier = Modifier
+					.align(Alignment.Center)
+			)
+		}
+	}
 }
 
 @OptIn(ExperimentalLayoutApi::class)

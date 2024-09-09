@@ -2,7 +2,6 @@ package com.anafthdev.mathbrainiac
 
 import android.annotation.SuppressLint
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -27,6 +26,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -53,13 +54,14 @@ import com.anafthdev.mathbrainiac.feature.settings.SettingViewModel
 import com.anafthdev.mathbrainiac.foundation.base.sharedHiltViewModel
 import com.anafthdev.mathbrainiac.foundation.common.GameCategory
 import com.anafthdev.mathbrainiac.foundation.extension.fadeMarquee
+import com.anafthdev.mathbrainiac.foundation.localized.LocalizedActivity
 import com.anafthdev.mathbrainiac.foundation.theme.MathBrainiacTheme
 import com.anafthdev.mathbrainiac.foundation.theme.MbTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlin.reflect.typeOf
 
 @AndroidEntryPoint
-class MainActivity: ComponentActivity() {
+class MainActivity: LocalizedActivity() {
 
     private val viewModel: MainViewModel by viewModels()
 
@@ -121,6 +123,9 @@ private fun MathBrainiac() {
                                     indicatorColor = MbTheme.colorScheme.primary
                                 ),
                                 label = {
+                                    LocalConfiguration.current
+                                    LocalContext.current
+
                                     Text(
                                         maxLines = 1,
                                         textAlign = TextAlign.Center,

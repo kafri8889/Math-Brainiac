@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -52,21 +53,32 @@ private fun MultipleChoicePadPreview() {
 }
 
 /**
+ * if [correctAnswer] and [selectedAnswer] is not null and [correctAnswer] and [selectedAnswer] is not equals.
+ * Highlight [selectedAnswer] by red and [correctAnswer] by green. [correctAnswer] and [selectedAnswer]
+ * can be used in endless mode.
+ *
  * @param answers The list of answers as LaTeX string
+ * @param correctAnswer The correct answer of the question
  */
 @Composable
 fun MultipleChoicePad(
 	answers: ImmutableList<String>,
 	modifier: Modifier = Modifier,
+	correctAnswer: String? = null,
 	padHeight: Dp = ANSWER_PAD_MIN_HEIGHT,
 	onAllPadRendered: () -> Unit = {},
 	onAnswerClicked: (String) -> Unit
 ) {
 
 	var renderedAnswer by remember { mutableIntStateOf(0) }
+	var selectedAnswer by remember { mutableStateOf<String?>(null) }
 
 	LaunchedEffect(renderedAnswer) {
 		if (renderedAnswer >= answers.size) onAllPadRendered()
+	}
+
+	LaunchedEffect(answers) {
+		selectedAnswer = null
 	}
 
 	LazyVerticalGrid(
@@ -100,11 +112,29 @@ fun MultipleChoicePad(
 					)
 					.height(padHeight)
 					.clip(RoundedCornerShape(8.dp))
-					.background(MbTheme.colorScheme.primary)
-					.border(1.dp, MbTheme.colorScheme.secondary, RoundedCornerShape(8.dp))
+					.background(
+						when {
+							correctAnswer != null && answer == correctAnswer && selectedAnswer != null && selectedAnswer != correctAnswer -> MbTheme.colorScheme.greenContainer
+							selectedAnswer != null && selectedAnswer == answer -> MbTheme.colorScheme.redContainer
+							else -> MbTheme.colorScheme.primary
+						}
+					)
+					.border(
+						width = 1.dp,
+						shape = RoundedCornerShape(8.dp),
+						color = when {
+							correctAnswer != null && answer == correctAnswer && selectedAnswer != null && selectedAnswer != correctAnswer -> MbTheme.colorScheme.green
+							selectedAnswer != null && selectedAnswer == answer -> MbTheme.colorScheme.red
+							else -> MbTheme.colorScheme.secondary
+						}
+					)
 			) {
 				MbMathView(
-					containerColor = MbTheme.colorScheme.primary,
+					containerColor = when {
+						correctAnswer != null && answer == correctAnswer && selectedAnswer != null && selectedAnswer != correctAnswer -> MbTheme.colorScheme.greenContainer
+						selectedAnswer != null && selectedAnswer == answer -> MbTheme.colorScheme.redContainer
+						else -> MbTheme.colorScheme.primary
+					},
 					state = mathState,
 					modifier = Modifier
 						.matchParentSize()
@@ -114,7 +144,10 @@ fun MultipleChoicePad(
 				Box(
 					modifier = Modifier
 						.matchParentSize()
-						.clickable { onAnswerClicked(answer) }
+						.clickable {
+							selectedAnswer = answer
+							onAnswerClicked(answer)
+						}
 				)
 			}
 		}

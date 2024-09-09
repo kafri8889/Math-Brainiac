@@ -8,4 +8,5 @@ message ProtoSettingPreference {
   bool vibrationEnabled = 2;
   bool useSystemFontEnabled = 3;
   int32 gameInputMethod = 4;
+  int32 language = 5;
 }

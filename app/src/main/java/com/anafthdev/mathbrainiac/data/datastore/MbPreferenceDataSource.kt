@@ -1,6 +1,7 @@
 package com.anafthdev.mathbrainiac.data.datastore
 
 import androidx.datastore.core.DataStore
+import com.anafthdev.mathbrainiac.data.Language
 import com.anafthdev.mathbrainiac.foundation.common.GameInputMethod
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
@@ -77,6 +78,14 @@ class MbPreferenceDataSource @Inject constructor(
         settingPreferenceDataStore.updateData {
             it.copy(
                 gameInputMethod = inputMethod(it).ordinal
+            )
+        }
+    }
+
+    suspend fun setLanguage(language: (ProtoSettingPreference) -> Language) {
+        settingPreferenceDataStore.updateData {
+            it.copy(
+                language = language(it).ordinal
             )
         }
     }

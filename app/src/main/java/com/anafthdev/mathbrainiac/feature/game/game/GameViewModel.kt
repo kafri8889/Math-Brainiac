@@ -3,15 +3,19 @@ package com.anafthdev.mathbrainiac.feature.game.game
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.anafthdev.mathbrainiac.data.GamePad
+import com.anafthdev.mathbrainiac.data.repository.SettingPreferenceRepository
 import com.anafthdev.mathbrainiac.foundation.base.BaseViewModel
 import com.anafthdev.mathbrainiac.foundation.common.Timer
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 @HiltViewModel
 class GameViewModel @Inject constructor(
+	private val settingPreferenceRepository: SettingPreferenceRepository,
 	savedStateHandle: SavedStateHandle
 ): BaseViewModel<GameState>(
 	savedStateHandle = savedStateHandle,
@@ -45,6 +49,18 @@ class GameViewModel @Inject constructor(
 				onCountDownTimerFinished()
 			}
 		})
+	}
+
+	init {
+		viewModelScope.launch {
+			settingPreferenceRepository.settingPreference.collectLatest {
+				updateState {
+					copy(
+						vibrationEnabled = it.vibrationEnabled
+					)
+				}
+			}
+		}
 	}
 
 	fun startCountDownTimer(onFinished: () -> Unit) {

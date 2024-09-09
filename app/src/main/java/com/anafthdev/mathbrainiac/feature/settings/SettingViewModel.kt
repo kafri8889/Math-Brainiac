@@ -2,7 +2,9 @@ package com.anafthdev.mathbrainiac.feature.settings
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import com.anafthdev.mathbrainiac.data.Language
 import com.anafthdev.mathbrainiac.data.repository.SettingPreferenceRepository
+import com.anafthdev.mathbrainiac.foundation.common.GameInputMethod
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -44,9 +46,15 @@ class SettingViewModel @Inject constructor(
 		}
 	}
 
-	fun setGameInputMethod(inputMethod: com.anafthdev.mathbrainiac.foundation.common.GameInputMethod) {
+	fun setGameInputMethod(inputMethod: GameInputMethod) {
 		viewModelScope.launch {
 			settingPreferenceRepository.setGameInputMethod { inputMethod }
+		}
+	}
+
+	fun setLanguage(language: Language) {
+		viewModelScope.launch {
+			settingPreferenceRepository.setLanguage { language }
 		}
 	}
 

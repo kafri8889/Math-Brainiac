@@ -13,5 +13,6 @@ import javax.annotation.concurrent.Immutable
 @Immutable
 data class GameState(
     val gamePad: GamePad = GamePad.MultipleChoice,
-    val gameCountDownTimer: Int = GameViewModel.INTERVAL_BEFORE_GAME_START_IN_SECOND
+    val gameCountDownTimer: Int = GameViewModel.INTERVAL_BEFORE_GAME_START_IN_SECOND,
+    val vibrationEnabled: Boolean = true
 ): Parcelable
