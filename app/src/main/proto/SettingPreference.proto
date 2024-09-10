@@ -9,4 +9,8 @@ message ProtoSettingPreference {
   bool useSystemFontEnabled = 3;
   int32 gameInputMethod = 4;
   int32 language = 5;
+  int32 styleMultiplication = 6;
+  int32 styleDivision = 7;
+  int32 styleModulo = 8;
+  int32 styleMatrix = 9;
 }

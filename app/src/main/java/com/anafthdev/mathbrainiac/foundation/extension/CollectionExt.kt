@@ -8,10 +8,14 @@ import kotlin.random.Random
  * @param exclusion exclusion index
  */
 fun IntRange.randomExcluding(vararg exclusion: Int): Int {
+    val removedRange = toMutableList()
+
+    for (i in exclusion) removedRange.removeAt(i)
+
     var ran: Int? = null
 
     while (ran == null || ran in exclusion) {
-        ran = this.random(Random)
+        ran = removedRange.random(Random)
     }
 
     return ran
@@ -25,11 +29,15 @@ fun IntRange.randomExcluding(vararg exclusion: Int): Int {
  * @return random [Int] or null if the [IntRange] is empty,
  */
 fun IntRange.randomExcludingOrNull(attempts: Int, vararg exclusion: Int): Int? {
+    val removedRange = toMutableList()
+
+    for (i in exclusion) removedRange.removeAt(i)
+
     var ran: Int? = null
     var n = attempts
 
     while (ran == null || ran in exclusion) {
-        ran = this.random(Random)
+        ran = removedRange.random(Random)
         n--
         if (n <= 0) return null
     }
@@ -43,10 +51,14 @@ fun IntRange.randomExcludingOrNull(attempts: Int, vararg exclusion: Int): Int? {
  * @param exclusion exclusion index
  */
 fun <T> Collection<T>.randomExcluding(vararg exclusion: T): T {
+    val removedRange = toMutableList()
+
+    for (t in exclusion) removedRange.remove(t)
+
     var ran: T? = null
 
     while (ran == null || ran in exclusion) {
-        ran = this.random(Random)
+        ran = removedRange.random(Random)
     }
 
     return ran
@@ -62,11 +74,15 @@ fun <T> Collection<T>.randomExcluding(vararg exclusion: T): T {
 fun <T> Collection<T>.randomExcludingOrNull(attempts: Int, vararg exclusion: T): T? {
     if (isEmpty()) return null
 
+    val removedRange = toMutableList()
+
+    for (t in exclusion) removedRange.remove(t)
+
     var ran: T? = null
     var n = attempts
 
     while (ran == null || ran in exclusion) {
-        ran = this.random(Random)
+        ran = removedRange.random(Random)
         n--
         if (n <= 0) return null
     }

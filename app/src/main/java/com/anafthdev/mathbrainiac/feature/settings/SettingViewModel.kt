@@ -2,7 +2,11 @@ package com.anafthdev.mathbrainiac.feature.settings
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import com.anafthdev.mathbrainiac.data.DivisionStyle
 import com.anafthdev.mathbrainiac.data.Language
+import com.anafthdev.mathbrainiac.data.MatrixStyle
+import com.anafthdev.mathbrainiac.data.ModuloStyle
+import com.anafthdev.mathbrainiac.data.MultiplicationStyle
 import com.anafthdev.mathbrainiac.data.repository.SettingPreferenceRepository
 import com.anafthdev.mathbrainiac.foundation.common.GameInputMethod
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -55,6 +59,30 @@ class SettingViewModel @Inject constructor(
 	fun setLanguage(language: Language) {
 		viewModelScope.launch {
 			settingPreferenceRepository.setLanguage { language }
+		}
+	}
+
+	fun setMultiplicationStyle(style: MultiplicationStyle) {
+		viewModelScope.launch {
+			settingPreferenceRepository.setMultiplicationStyle { style }
+		}
+	}
+
+	fun setDivisionStyle(style: DivisionStyle) {
+		viewModelScope.launch {
+			settingPreferenceRepository.setDivisionStyle { style }
+		}
+	}
+
+	fun setModuloStyle(style: ModuloStyle) {
+		viewModelScope.launch {
+			settingPreferenceRepository.setModuloStyle { style }
+		}
+	}
+
+	fun setMatrixStyle(style: MatrixStyle) {
+		viewModelScope.launch {
+			settingPreferenceRepository.setMatrixStyle { style }
 		}
 	}
 

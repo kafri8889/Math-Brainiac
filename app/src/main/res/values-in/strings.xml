@@ -101,4 +101,12 @@ matematika, serta melatih kemampuan dalam membuat keputusan cepat.</string>
     <string name="true_txt">Benar</string>
     <string name="false_txt">Salah</string>
     <string name="language">Bahasa</string>
+    <string name="styles">Gaya</string>
+    <string name="multiplication">Perkalian</string>
+    <string name="style_multiplication_summary">Pilih gaya operator untuk perkalian</string>
+    <string name="division">Pembagian</string>
+    <string name="style_division_summary">Pilih gaya operator untuk pembagian</string>
+    <string name="modulo">Modulus</string>
+    <string name="style_modulo_summary">Pilih gaya operator untuk modulus</string>
+    <string name="style_matrix_summary">Pilih gaya matriks</string>
 </resources>

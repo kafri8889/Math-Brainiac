@@ -63,7 +63,7 @@ object QuestionModels {
 			override fun toReplaceableLatex(): ReplaceableLatex {
 				return ReplaceableLatex.Builder()
 					.appendFraction(numerator, denominator)
-					.append(" => ")
+					.append(" \\to ")
 					.appendReplaceableFraction(REPLACEABLE_FRACTION_ID_ANSWER)
 					.build()
 			}
@@ -88,7 +88,7 @@ object QuestionModels {
 				return ReplaceableLatex.Builder()
 					.append(whole)
 					.appendFraction(numerator, denominator)
-					.append(" => ")
+					.append(" \\to ")
 					.appendReplaceableFraction(REPLACEABLE_FRACTION_ID_ANSWER)
 					.build()
 			}
@@ -121,6 +121,8 @@ object QuestionModels {
 			abstract val supportedOperator: Set<Operator>
 
 			abstract val numRange: IntRange
+
+			abstract val latexStyleManager: LatexStyleManager
 
 			/**
 			 * If `true` all operator in this equation will be randomized, otherwise all operator are equals
@@ -160,16 +162,17 @@ object QuestionModels {
 			 * @param randomRange The range of the random template to use, make sure the range between 0 until total templates
 			 */
 			fun getRandomTemplate(
+				latexStyleManager: LatexStyleManager,
 				numRange: IntRange,
 				supportedOperator: Set<Operator>,
 				randomizeOperator: Boolean,
 				randomRange: IntRange
 			): Template {
 				return when (Random.nextInt(randomRange.first, randomRange.last)) {
-					0 -> Template1(numRange, supportedOperator, randomizeOperator)
-					1 -> Template2(numRange, supportedOperator, randomizeOperator)
-					2 -> Template3(numRange, supportedOperator, randomizeOperator)
-					3 -> Template4(numRange, supportedOperator, randomizeOperator)
+					0 -> Template1(latexStyleManager, numRange, supportedOperator, randomizeOperator)
+					1 -> Template2(latexStyleManager, numRange, supportedOperator, randomizeOperator)
+					2 -> Template3(latexStyleManager, numRange, supportedOperator, randomizeOperator)
+					3 -> Template4(latexStyleManager, numRange, supportedOperator, randomizeOperator)
 					else -> throw IllegalStateException("Invalid template, check the random range!")
 				}
 			}
@@ -182,6 +185,7 @@ object QuestionModels {
 			 * Inputs: left = [[a, op, b]], right = [[c]]
 			 */
 			class Template1(
+				override val latexStyleManager: LatexStyleManager,
 				override val numRange: IntRange = 1..10,
 				override val supportedOperator: Set<Operator> = Operator.entries.toSet(),
 				override val randomizeOperator: Boolean = true
@@ -205,7 +209,7 @@ object QuestionModels {
 						a = c.also { c = a }
 					}
 
-					val leftEq = mutableListOf(a.toString(), operator.latexStyle, b.toString())
+					val leftEq = mutableListOf(a.toString(), latexStyleManager.getLatexStyleFromOperator(operator), b.toString())
 					val rightEq = mutableListOf(c.toString())
 
 					val randomIndex = leftEq.indices.randomExcluding(1)
@@ -262,6 +266,7 @@ object QuestionModels {
 			 * Inputs: left = [[a, op, b, op, c]], right = [[d]]
 			 */
 			class Template2(
+				override val latexStyleManager: LatexStyleManager,
 				override val numRange: IntRange = 1..15,
 				override val supportedOperator: Set<Operator> = Operator.entries.toSet(),
 				override val randomizeOperator: Boolean = true
@@ -302,7 +307,13 @@ object QuestionModels {
 						if (d in numRange) break
 					}
 
-					val leftEq = mutableListOf("$a", op1.latexStyle, "$b", op2.latexStyle, "$c")
+					val leftEq = mutableListOf(
+						"$a",
+						latexStyleManager.getLatexStyleFromOperator(op1),
+						"$b",
+						latexStyleManager.getLatexStyleFromOperator(op2),
+						"$c"
+					)
 					val rightEq = mutableListOf(d.toString())
 
 					val randomIndex = leftEq.indices.randomExcluding(1, 3)
@@ -360,6 +371,7 @@ object QuestionModels {
 			 * Inputs: left = [[a, op, b]], right = [[c, op, d]]
 			 */
 			class Template3(
+				override val latexStyleManager: LatexStyleManager,
 				override val numRange: IntRange = 1..10,
 				override val supportedOperator: Set<Operator> = Operator.entries.toSet(),
 				override val randomizeOperator: Boolean = true
@@ -426,8 +438,8 @@ object QuestionModels {
 						if (attempts <= 0) break
 					}
 
-					val leftEq = mutableListOf(a.toString(), op1.latexStyle, b.toString())
-					val rightEq = mutableListOf(c.toString(), op2.latexStyle, d.toString())
+					val leftEq = mutableListOf(a.toString(), latexStyleManager.getLatexStyleFromOperator(op1), b.toString())
+					val rightEq = mutableListOf(c.toString(), latexStyleManager.getLatexStyleFromOperator(op2), d.toString())
 
 					val randomIndex = if (useLeftEq) leftEq.indices.randomExcluding(1)
 					else rightEq.indices.randomExcluding(1)
@@ -488,6 +500,7 @@ object QuestionModels {
 			 * Inputs: left = [[a, op, b, op, c, op, d]], right = [[e, op, f]]
 			 */
 			class Template4(
+				override val latexStyleManager: LatexStyleManager,
 				override val numRange: IntRange = 1..20,
 				override val supportedOperator: Set<Operator> = Operator.entries.toSet(),
 				override val randomizeOperator: Boolean = true
@@ -537,8 +550,17 @@ object QuestionModels {
 						if (f in numRange && (op4 == Operator.Plus || op4 == Operator.Minus || f * e == leftResult || leftResult / f == e)) break
 					}
 
-					val leftEq = mutableListOf("$a", op1.latexStyle, "$b", op3.latexStyle, "$c", op2.latexStyle, "$d")
-					val rightEq = mutableListOf("$e", op4.latexStyle, "$f")
+					val leftEq = mutableListOf(
+						"$a",
+						latexStyleManager.getLatexStyleFromOperator(op1),
+						"$b",
+						latexStyleManager.getLatexStyleFromOperator(op3),
+						"$c",
+						latexStyleManager.getLatexStyleFromOperator(op2),
+						"$d"
+					)
+
+					val rightEq = mutableListOf("$e", latexStyleManager.getLatexStyleFromOperator(op4), "$f")
 
 					val randomIndex = if (useLeftEq) leftEq.indices.randomExcluding(1, 3, 5)
 					else rightEq.indices.randomExcluding(1)
@@ -609,6 +631,7 @@ object QuestionModels {
 			 * Inputs: left = [[a, op, b, op, c]], right = [[d]]
 			 */
 			class Template5(
+				override val latexStyleManager: LatexStyleManager,
 				override val numRange: IntRange = 1..12,
 				override val supportedOperator: Set<Operator> = Operator.entries.toSet(),
 				override val randomizeOperator: Boolean = true
@@ -651,7 +674,14 @@ object QuestionModels {
 
 					val d = Parser(Lexer("$a ${op1.symbol} $b ${op2.symbol} $c").tokenize()).parse().accept(CommonVisitor())
 
-					val leftEq = mutableListOf(a.toString(), op1.latexStyle, b.toString(), op2.latexStyle, c.toString())
+					val leftEq = mutableListOf(
+						a.toString(),
+						latexStyleManager.getLatexStyleFromOperator(op1),
+						b.toString(),
+						latexStyleManager.getLatexStyleFromOperator(op2),
+						c.toString()
+					)
+
 					val rightEq = mutableListOf(d.toString())
 
 					val randomIndex = if (useLeftEq) leftEq.indices.randomExcluding(1, 3) else 0
@@ -734,6 +764,7 @@ object QuestionModels {
 			 * Inputs: left = [[a, op, b, op, c, op, d]], right = [[e]]
 			 */
 			class Template6(
+				override val latexStyleManager: LatexStyleManager,
 				override val numRange: IntRange = 1..12,
 				override val supportedOperator: Set<Operator> = Operator.entries.toSet(),
 				override val randomizeOperator: Boolean = true
@@ -785,7 +816,16 @@ object QuestionModels {
 
 					val e = Parser(Lexer("$a ${op1.symbol} $b ${op2.symbol} $c ${op3.symbol} $d").tokenize()).parse().accept(CommonVisitor())
 
-					val leftEq = mutableListOf(a.toString(), op1.latexStyle, b.toString(), op2.latexStyle, c.toString(), op3.latexStyle, d.toString())
+					val leftEq = mutableListOf(
+						a.toString(),
+						latexStyleManager.getLatexStyleFromOperator(op1),
+						b.toString(),
+						latexStyleManager.getLatexStyleFromOperator(op2),
+						c.toString(),
+						latexStyleManager.getLatexStyleFromOperator(op3),
+						d.toString()
+					)
+
 					val rightEq = mutableListOf(e.toString())
 
 					val randomIndex = if (useLeftEq) leftEq.indices.randomExcluding(1, 3, 5) else 0
@@ -1186,6 +1226,8 @@ object QuestionModels {
 			protected val isTrueAnswer = Random.nextBoolean(50)
 			protected val useLeftEq = Random.nextBoolean(50)
 
+			abstract val latexStyleManager: LatexStyleManager
+
 			abstract val supportedOperator: Set<Operator>
 
 			abstract val numRange: IntRange
@@ -1220,6 +1262,7 @@ object QuestionModels {
 		 * @param numRangeForDivision num range when the operator is [Operator.Divide]
 		 */
 		class Model1(
+			override val latexStyleManager: LatexStyleManager,
 			override val supportedOperator: Set<Operator>,
 			override val numRange: IntRange,
 			private val numRangeForDivision: IntRange,
@@ -1297,7 +1340,7 @@ object QuestionModels {
 				}
 
 				return build(
-					mutableListOf(a.toString(), operator.latexStyle, b.toString()),
+					mutableListOf(a.toString(), latexStyleManager.getLatexStyleFromOperator(operator), b.toString()),
 					mutableListOf(c.toString())
 				).latex to newIsTrueAnswer
 			}
@@ -1319,6 +1362,7 @@ object QuestionModels {
 		 * Inputs: left = [[a, op, b, op, c]], right = [[d]]
 		 */
 		class Model2(
+			override val latexStyleManager: LatexStyleManager,
 			override val numRange: IntRange,
 			override val supportedOperator: Set<Operator>,
 			private val numRangeForDivision: IntRange,
@@ -1436,7 +1480,7 @@ object QuestionModels {
 
 				// Bangun persamaan dan kembalikan hasilnya
 				return build(
-					listOf(a.toString(), operator1.latexStyle, b.toString(), operator2.latexStyle, c.toString()),
+					listOf(a.toString(), latexStyleManager.getLatexStyleFromOperator(operator1), b.toString(), latexStyleManager.getLatexStyleFromOperator(operator2), c.toString()),
 					listOf(d.toString())
 				).latex to newIsTrueAnswer
 			}
@@ -1460,6 +1504,7 @@ object QuestionModels {
 		 * Inputs: left = [[a, op, b]], right = [[c, op, d]]
 		 */
 		class Model3(
+			override val latexStyleManager: LatexStyleManager,
 			override val numRange: IntRange,
 			override val supportedOperator: Set<Operator>
 		): TrueOrFalseModel() {
@@ -1582,8 +1627,8 @@ object QuestionModels {
 					}
 				}
 
-				val leftEq = mutableListOf(a.toString(), op1.latexStyle, b.toString())
-				val rightEq = mutableListOf(c.toString(), op2.latexStyle, d.toString())
+				val leftEq = mutableListOf(a.toString(), latexStyleManager.getLatexStyleFromOperator(op1), b.toString())
+				val rightEq = mutableListOf(c.toString(), latexStyleManager.getLatexStyleFromOperator(op2), d.toString())
 
 				// Handling if an incorrect answer occurs
 				var newIsTrueAnswer = isTrueAnswer
@@ -1622,7 +1667,8 @@ object QuestionModels {
 		 */
 		class Model1(
 			val a: Int,
-			val b: Int
+			val b: Int,
+			val latexStyleManager: LatexStyleManager
 		): QuestionModel.Model {
 			companion object: QuestionModel.Model.ID {
 				override val id: String
@@ -1672,7 +1718,7 @@ object QuestionModels {
 			override fun toReplaceableLatex(): ReplaceableLatex {
 				return ReplaceableLatex.Builder()
 					.append(a)
-					.append(" \\bmod ")
+					.append(" ${latexStyleManager.moduloStyle.style} ")
 					.append(b)
 					.append(" = ")
 					.appendReplaceableInt(REPLACEABLE_MOD_ID_ANSWER)
@@ -1691,6 +1737,8 @@ object QuestionModels {
 				)
 		}
 
+		abstract val latexStyleManager: LatexStyleManager
+
 		/**
 		 * Get answer from given [matrix1] and [matrix2]
 		 */
@@ -1705,7 +1753,8 @@ object QuestionModels {
 
 		class Addition(
 			private val matrix1: List<List<Int>>,
-			private val matrix2: List<List<Int>>
+			private val matrix2: List<List<Int>>,
+			override val latexStyleManager: LatexStyleManager
 		): Matrix(), QuestionModel.Model {
 			companion object: QuestionModel.Model.ID {
 				override val id: String
@@ -1734,16 +1783,17 @@ object QuestionModels {
 
 			override fun toReplaceableLatex(): ReplaceableLatex {
 				return ReplaceableLatex.Builder()
-					.appendMatrix(matrix1.map { it.map { it.toString() } })
+					.appendMatrix(matrix1.map { it.map { it.toString() } }, latexStyleManager.matrixStyle)
 					.append(" + ")
-					.appendMatrix(matrix2.map { it.map { it.toString() } })
+					.appendMatrix(matrix2.map { it.map { it.toString() } }, latexStyleManager.matrixStyle)
 					.build()
 			}
 		}
 
 		class Subtraction(
 			private val matrix1: List<List<Int>>,
-			private val matrix2: List<List<Int>>
+			private val matrix2: List<List<Int>>,
+			override val latexStyleManager: LatexStyleManager
 		): Matrix(), QuestionModel.Model {
 			companion object: QuestionModel.Model.ID {
 				override val id: String
@@ -1778,16 +1828,17 @@ object QuestionModels {
 
 			override fun toReplaceableLatex(): ReplaceableLatex {
 				return ReplaceableLatex.Builder()
-					.appendMatrix(matrix1.map { it.map { it.toString() } })
+					.appendMatrix(matrix1.map { it.map { it.toString() } }, latexStyleManager.matrixStyle)
 					.append(" - ")
-					.appendMatrix(matrix2.map { it.map { it.toString() } })
+					.appendMatrix(matrix2.map { it.map { it.toString() } }, latexStyleManager.matrixStyle)
 					.build()
 			}
 		}
 
 		class Multiplication(
 			private val matrix1: List<List<Int>>,
-			private val matrix2: List<List<Int>>
+			private val matrix2: List<List<Int>>,
+			override val latexStyleManager: LatexStyleManager
 		): Matrix(), QuestionModel.Model {
 			companion object: QuestionModel.Model.ID {
 				override val id: String
@@ -1819,9 +1870,9 @@ object QuestionModels {
 
 			override fun toReplaceableLatex(): ReplaceableLatex {
 				return ReplaceableLatex.Builder()
-					.appendMatrix(matrix1.map { it.map { it.toString() } })
-					.append(" * ") // TODO: Ubah sesuai preferensi setting
-					.appendMatrix(matrix2.map { it.map { it.toString() } })
+					.appendMatrix(matrix1.map { it.map { it.toString() } }, latexStyleManager.matrixStyle)
+					.append(" ${latexStyleManager.multiplicationStyle.style} ")
+					.appendMatrix(matrix2.map { it.map { it.toString() } }, latexStyleManager.matrixStyle)
 					.build()
 			}
 		}

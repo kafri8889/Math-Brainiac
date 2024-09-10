@@ -8,6 +8,7 @@ import android.webkit.WebViewClient
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -56,7 +57,7 @@ fun MbMathView(
 				// Load initial HTML
 				loadDataWithBaseURL(
 					"file:///android_asset/",
-					MbMathHelper.buildHtml(state.formula, state.textSize, textAlignment, state.displayMode),
+					MbMathHelper.buildHtml(state.formula, state.textSize, textAlignment, state.displayMode, state.argbToHex()),
 					"text/html",
 					"UTF-8",
 					null
@@ -64,7 +65,7 @@ fun MbMathView(
 			}
 		},
 		update = { webView ->
-			webView.evaluateJavascript("updateFormula('${state.formula.replace("\\", "\\\\").replace("'", "\\'")}')", null)
+			webView.evaluateJavascript("updateFormula(\"\\\\textcolor{${state.argbToHex()}}{${state.formula.replace("\\", "\\\\").replace("'", "\\'")}}\")", null)
 			webView.evaluateJavascript("setKatexFontSize(${state.textSize})", null)
 			webView.setBackgroundColor(containerColor.toArgb())
 		},
@@ -77,11 +78,12 @@ fun rememberMbMathState(
 	initialFormula: String = "",
 	initialTextSize: String = "96px",
 	initialDisplayMode: Boolean = false,
+	initialColor: Color = MbTheme.colorScheme.textDark,
 	onRenderComplete: () -> Unit = {},
 	onFontSizeChange: (Float) -> Unit = {}
 ): MbMathState {
 	return remember {
-		MbMathState(initialFormula, initialTextSize, initialDisplayMode, onRenderComplete, onFontSizeChange)
+		MbMathState(initialFormula, initialTextSize, initialColor, initialDisplayMode, onRenderComplete, onFontSizeChange)
 	}
 }
 
@@ -89,6 +91,7 @@ fun rememberMbMathState(
 class MbMathState(
 	initialFormula: String,
 	initialTextSize: String,
+	initialColor: Color,
 	val displayMode: Boolean,
 	val onRenderComplete: () -> Unit,
 	val onFontSizeChange: (Float) -> Unit
@@ -100,6 +103,9 @@ class MbMathState(
 	var textSize: String by mutableStateOf(initialTextSize)
 		private set
 
+	var argbColor: Int by mutableIntStateOf(initialColor.toArgb())
+		private set
+
 	fun updateFormula(formula: String) {
 		this.formula = formula
 	}
@@ -108,12 +114,23 @@ class MbMathState(
 		this.textSize = textSize
 	}
 
+	fun updateColor(color: Color) {
+		this.argbColor = color.toArgb()
+	}
+
 	fun onFontSizeChanged(fontSize: Float) {
 		onFontSizeChange(fontSize)
 	}
 
 	fun changeKatexFontSize(fontSize: Float) {
 		textSize = "${fontSize}px"
+	}
+
+	/**
+	 * Convert ARGB Int to hex #RRGGBB format
+	 */
+	fun argbToHex(): String {
+		return String.format("#%06X", (0xFFFFFF and argbColor))
 	}
 }
 
@@ -138,7 +155,8 @@ private object MbMathHelper {
 		formula: String,
 		textSize: String,
 		textAlignment: Alignment.Horizontal,
-		displayMode: Boolean  // Add this parameter
+		displayMode: Boolean,  // Add this parameter
+		color: String
 	): String {
 		return """
         <!DOCTYPE html>
@@ -169,7 +187,7 @@ private object MbMathHelper {
                     position: relative;
                     font-size: $textSize;
                 }
-                .katex { font-size: 1em !important; }
+                .katex { font-size: 1em !important; color: $color; }
                 .formula {
                     visibility: hidden; /* Start as hidden */
                 }
@@ -215,7 +233,7 @@ private object MbMathHelper {
                 }
 
     			window.onload = function() {
-    			    updateFormula("${formula.replace("\\", "\\\\").replace("'", "\\'")}");
+    			    updateFormula("\\textcolor{${color}}{${formula.replace("\\", "\\\\").replace("'", "\\'")}}");
     			};
     			window.onresize = adjustFontSize;
 			</script>

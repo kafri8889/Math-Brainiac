@@ -327,6 +327,7 @@ private fun GameScreenInnerContent(
 
 		Spacer(modifier = Modifier.weight(1f))
 
+		// TODO: Di endless mode, kalo user ga ngejawab sampe waktu habis, padnya ga ngehighlight, fix!
 		when (gamePad) {
 			GamePad.MultipleChoice -> MultipleChoicePad(
 				answers = currentQuestion?.answers?.toImmutableList() ?: persistentListOf(),

@@ -1,6 +1,10 @@
 package com.anafthdev.mathbrainiac.data.repository.impl
 
+import com.anafthdev.mathbrainiac.data.DivisionStyle
 import com.anafthdev.mathbrainiac.data.Language
+import com.anafthdev.mathbrainiac.data.MatrixStyle
+import com.anafthdev.mathbrainiac.data.ModuloStyle
+import com.anafthdev.mathbrainiac.data.MultiplicationStyle
 import com.anafthdev.mathbrainiac.data.datastore.MbPreferenceDataSource
 import com.anafthdev.mathbrainiac.data.datastore.ProtoSettingPreference
 import com.anafthdev.mathbrainiac.data.repository.SettingPreferenceRepository
@@ -21,7 +25,11 @@ class SettingPreferenceRepositoryImpl @Inject constructor(
 				it.vibrationEnabled,
 				it.useSystemFontEnabled,
 				GameInputMethod.entries[it.gameInputMethod],
-				Language.entries[it.language]
+				Language.entries[it.language],
+				MultiplicationStyle.entries[it.styleMultiplication],
+				DivisionStyle.entries[it.styleDivision],
+				ModuloStyle.entries[it.styleModulo],
+				MatrixStyle.entries[it.styleMatrix]
 			)
 		}
 
@@ -43,6 +51,22 @@ class SettingPreferenceRepositoryImpl @Inject constructor(
 
 	override suspend fun setLanguage(language: (SettingPreference) -> Language) {
 		mbPreferenceDataSource.setLanguage { language(it.toSettingPreference()) }
+	}
+
+	override suspend fun setMultiplicationStyle(style: (SettingPreference) -> MultiplicationStyle) {
+		mbPreferenceDataSource.setMultiplicationStyle { style(it.toSettingPreference()) }
+	}
+
+	override suspend fun setDivisionStyle(style: (SettingPreference) -> DivisionStyle) {
+		mbPreferenceDataSource.setDivisionStyle { style(it.toSettingPreference()) }
+	}
+
+	override suspend fun setModuloStyle(style: (SettingPreference) -> ModuloStyle) {
+		mbPreferenceDataSource.setModuloStyle { style(it.toSettingPreference()) }
+	}
+
+	override suspend fun setMatrixStyle(style: (SettingPreference) -> MatrixStyle) {
+		mbPreferenceDataSource.setMatrixStyle { style(it.toSettingPreference()) }
 	}
 }
 

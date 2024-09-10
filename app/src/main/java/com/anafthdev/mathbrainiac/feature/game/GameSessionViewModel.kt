@@ -7,6 +7,7 @@ import com.anafthdev.mathbrainiac.foundation.base.BaseViewModel
 import com.anafthdev.mathbrainiac.foundation.common.GameCategory
 import com.anafthdev.mathbrainiac.foundation.common.GameDifficulty
 import com.anafthdev.mathbrainiac.foundation.common.LatexParser
+import com.anafthdev.mathbrainiac.foundation.common.LatexStyleManager
 import com.anafthdev.mathbrainiac.foundation.common.QuestionGenerator
 import com.anafthdev.mathbrainiac.foundation.common.Timer
 import com.anafthdev.mathbrainiac.model.AnswerRecord
@@ -23,6 +24,7 @@ import kotlin.time.Duration.Companion.seconds
 @HiltViewModel
 class GameSessionViewModel @Inject constructor(
     private val mbPreferenceDataSource: MbPreferenceDataSource,
+    private val latexStyleManager: LatexStyleManager,
     savedStateHandle: SavedStateHandle
 ): BaseViewModel<GameSessionState>(
     savedStateHandle = savedStateHandle,
@@ -32,7 +34,7 @@ class GameSessionViewModel @Inject constructor(
     private val _answerRecords = mutableListOf<AnswerRecord>()
     val answerRecords: List<AnswerRecord> = _answerRecords
 
-    private val questionGenerator = QuestionGenerator()
+    private val questionGenerator = QuestionGenerator(latexStyleManager)
     private val timer: Timer = Timer().apply {
         setTimeListener(object : Timer.TimeListener {
             override fun onTick(time: Duration) {
@@ -189,8 +191,8 @@ class GameSessionViewModel @Inject constructor(
             totalTime += records[i].timeLeft
         }
 
-        // if total time greater than max time * 96% (threshold), then invalid
-        if (totalTime > state.value.maxTime * 10 * (96f/100f)) valid = false
+        // if total time greater than max time * 97% (threshold), then invalid
+        if (totalTime >= state.value.maxTime * 10 * (97f/100f)) valid = false
         // if correct answer greater than question size * 60% (threshold), then valid
         if (correctAnswer >= 10 * (60f/100f)) valid = true
 

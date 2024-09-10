@@ -43,6 +43,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.constraintlayout.compose.ConstraintLayout
@@ -337,6 +338,7 @@ private fun GameResultScreenContent(
                                     ) else answer
                                 )
                             },
+                            gameCategory = gameSessionState.gameCategory,
                             modifier = Modifier
                                 .padding(horizontal = 8.dp)
                                 .fillMaxWidth()
@@ -443,6 +445,7 @@ private fun ResultView(
     question: String,
     userAnswer: String,
     correctAnswer: String,
+    gameCategory: GameCategory,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -469,7 +472,7 @@ private fun ResultView(
                 modifier = Modifier
                     .padding(horizontal = 8.dp)
                     .fillMaxWidth()
-                    .heightIn(max = 64.dp)
+                    .heightIn(max = if (gameCategory == GameCategory.Matrix) 112.dp else 64.dp)
                     .constrainAs(questionBar) {
                         top.linkTo(parent.top)
                         centerHorizontallyTo(parent)
@@ -508,6 +511,7 @@ private fun ResultView(
                 latex = userAnswer,
                 containerColor = if (userAnswer == correctAnswer) MbTheme.colorScheme.greenContainer else MbTheme.colorScheme.redContainer,
                 borderColor = if (userAnswer == correctAnswer) MbTheme.colorScheme.green else MbTheme.colorScheme.red,
+                boxMaxHeight = if (gameCategory == GameCategory.Matrix) 72.dp else 48.dp,
                 modifier = Modifier
                     .constrainAs(userAnswerBox) {
                         top.linkTo(userAnswerText.bottom)
@@ -520,6 +524,7 @@ private fun ResultView(
 
             AnswerBox(
                 latex = correctAnswer,
+                boxMaxHeight = if (gameCategory == GameCategory.Matrix) 72.dp else 48.dp,
                 modifier = Modifier
                     .constrainAs(correctAnswerBox) {
                         top.linkTo(correctAnswerText.bottom)
@@ -553,6 +558,7 @@ private fun QuestionBar(
 fun AnswerBox(
     latex: String,
     modifier: Modifier = Modifier,
+    boxMaxHeight: Dp = 48.dp,
     shape: Shape = RoundedCornerShape(8.dp),
     containerColor: Color = MbTheme.colorScheme.primaryContainer,
     borderColor: Color = MbTheme.colorScheme.secondary
@@ -561,7 +567,7 @@ fun AnswerBox(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .sizeIn(
-                maxHeight = 48.dp
+                maxHeight = boxMaxHeight
             )
             .clip(shape)
             .background(containerColor)

@@ -1,5 +1,6 @@
 package com.anafthdev.mathbrainiac.foundation.common
 
+import com.anafthdev.mathbrainiac.data.MatrixStyle
 import com.anafthdev.mathbrainiac.foundation.util.Replacement
 import com.anafthdev.mathbrainiac.foundation.util.replaceMultipleRanges
 
@@ -60,8 +61,8 @@ abstract class ReplaceableLatex {
             return appendFraction(numerator.toString(), denominator.toString())
         }
 
-        override fun appendMatrix(matrix: List<List<String>>): Builder {
-            super.appendMatrix(matrix)
+        override fun appendMatrix(matrix: List<List<String>>, style: MatrixStyle): Builder {
+            super.appendMatrix(matrix, style)
             return this
         }
 

@@ -1,7 +1,11 @@
 package com.anafthdev.mathbrainiac.data.datastore
 
 import androidx.datastore.core.DataStore
+import com.anafthdev.mathbrainiac.data.DivisionStyle
 import com.anafthdev.mathbrainiac.data.Language
+import com.anafthdev.mathbrainiac.data.MatrixStyle
+import com.anafthdev.mathbrainiac.data.ModuloStyle
+import com.anafthdev.mathbrainiac.data.MultiplicationStyle
 import com.anafthdev.mathbrainiac.foundation.common.GameInputMethod
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
@@ -150,6 +154,38 @@ class MbPreferenceDataSource @Inject constructor(
         highScoreDataStore.updateData {
             it.copy(
                 matrix = score(it)
+            )
+        }
+    }
+
+    suspend fun setMultiplicationStyle(style: (ProtoSettingPreference) -> MultiplicationStyle) {
+        settingPreferenceDataStore.updateData {
+            it.copy(
+                styleMultiplication = style(it).ordinal
+            )
+        }
+    }
+
+    suspend fun setDivisionStyle(style: (ProtoSettingPreference) -> DivisionStyle) {
+        settingPreferenceDataStore.updateData {
+            it.copy(
+                styleDivision = style(it).ordinal
+            )
+        }
+    }
+
+    suspend fun setModuloStyle(style: (ProtoSettingPreference) -> ModuloStyle) {
+        settingPreferenceDataStore.updateData {
+            it.copy(
+                styleModulo = style(it).ordinal
+            )
+        }
+    }
+
+    suspend fun setMatrixStyle(style: (ProtoSettingPreference) -> MatrixStyle) {
+        settingPreferenceDataStore.updateData {
+            it.copy(
+                styleMatrix = style(it).ordinal
             )
         }
     }

@@ -115,7 +115,7 @@ fun MultipleChoicePad(
 					.background(
 						when {
 							correctAnswer != null && answer == correctAnswer && selectedAnswer != null && selectedAnswer != correctAnswer -> MbTheme.colorScheme.greenContainer
-							selectedAnswer != null && selectedAnswer == answer -> MbTheme.colorScheme.redContainer
+							selectedAnswer != null && correctAnswer != null && selectedAnswer == answer -> MbTheme.colorScheme.redContainer
 							else -> MbTheme.colorScheme.primary
 						}
 					)
@@ -124,7 +124,7 @@ fun MultipleChoicePad(
 						shape = RoundedCornerShape(8.dp),
 						color = when {
 							correctAnswer != null && answer == correctAnswer && selectedAnswer != null && selectedAnswer != correctAnswer -> MbTheme.colorScheme.green
-							selectedAnswer != null && selectedAnswer == answer -> MbTheme.colorScheme.red
+							selectedAnswer != null && correctAnswer != null && selectedAnswer == answer -> MbTheme.colorScheme.red
 							else -> MbTheme.colorScheme.secondary
 						}
 					)
@@ -132,7 +132,7 @@ fun MultipleChoicePad(
 				MbMathView(
 					containerColor = when {
 						correctAnswer != null && answer == correctAnswer && selectedAnswer != null && selectedAnswer != correctAnswer -> MbTheme.colorScheme.greenContainer
-						selectedAnswer != null && selectedAnswer == answer -> MbTheme.colorScheme.redContainer
+						selectedAnswer != null && correctAnswer != null && selectedAnswer == answer -> MbTheme.colorScheme.redContainer
 						else -> MbTheme.colorScheme.primary
 					},
 					state = mathState,

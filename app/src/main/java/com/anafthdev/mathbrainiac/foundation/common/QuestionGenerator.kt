@@ -7,7 +7,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlin.random.Random
 
-class QuestionGenerator {
+class QuestionGenerator(private val latexStyleManager: LatexStyleManager) {
 
 	/**
 	 * @param amount The amount of questions to generate
@@ -20,12 +20,12 @@ class QuestionGenerator {
 	) {
 		val generator = when (gameCategory) {
 			GameCategory.FractionSimplification -> FractionSimplificationQuestionGenerator()
-			GameCategory.BalancedEquations -> BalanceEquationQuestionGenerator()
-			GameCategory.RapidCalculations -> RapidCalculationQuestionGenerator()
+			GameCategory.BalancedEquations -> BalanceEquationQuestionGenerator(latexStyleManager)
+			GameCategory.RapidCalculations -> RapidCalculationQuestionGenerator(latexStyleManager)
 			GameCategory.SequencePatterns -> SequencePatternQuestionGenerator()
-			GameCategory.TrueOrFalse -> TrueOrFalseQuestionGenerator()
-			GameCategory.ModuloArithmetic -> ModuloArithmeticQuestionGenerator()
-			GameCategory.Matrix -> MatrixQuestionGenerator()
+			GameCategory.TrueOrFalse -> TrueOrFalseQuestionGenerator(latexStyleManager)
+			GameCategory.ModuloArithmetic -> ModuloArithmeticQuestionGenerator(latexStyleManager)
+			GameCategory.Matrix -> MatrixQuestionGenerator(latexStyleManager)
 		}
 
 		var i = 0
@@ -210,7 +210,9 @@ private class FractionSimplificationQuestionGenerator: QuestionGenerator.Generat
 	}
 }
 
-private class BalanceEquationQuestionGenerator: QuestionGenerator.Generator {
+private class BalanceEquationQuestionGenerator(
+	private val latexStyleManager: LatexStyleManager
+): QuestionGenerator.Generator {
 
 	override fun generateQuestion(
 		gameDifficulty: GameDifficulty,
@@ -218,15 +220,18 @@ private class BalanceEquationQuestionGenerator: QuestionGenerator.Generator {
 	): Question? {
 		val template = when (gameDifficulty) {
 			GameDifficulty.Easy -> QuestionModels.Equation.Templates.Template1(
+				latexStyleManager = latexStyleManager,
 				supportedOperator = setOf(Operator.Plus, Operator.Minus),
 				numRange = 1..15
 			)
 			GameDifficulty.Medium -> QuestionModels.Equation.Templates.Template2(
+				latexStyleManager = latexStyleManager,
 				supportedOperator = setOf(Operator.Plus, Operator.Minus, Operator.Multiply),
 				randomizeOperator = true,
 				numRange = 1..12
 			)
 			GameDifficulty.Hard -> QuestionModels.Equation.Templates.getRandomTemplate(
+				latexStyleManager = latexStyleManager,
 				supportedOperator = setOf(Operator.Plus, Operator.Minus, Operator.Multiply, Operator.Divide),
 				randomizeOperator = true,
 				numRange = 1..16,
@@ -247,18 +252,22 @@ private class BalanceEquationQuestionGenerator: QuestionGenerator.Generator {
 
 }
 
-private class RapidCalculationQuestionGenerator: QuestionGenerator.Generator {
+private class RapidCalculationQuestionGenerator(
+	private val latexStyleManager: LatexStyleManager
+): QuestionGenerator.Generator {
 
 	override fun generateQuestion(
 		gameDifficulty: GameDifficulty,
 		id: Int
 	): Question? {
 		val template = when (gameDifficulty) {
-			GameDifficulty.Easy -> QuestionModels.Equation.Templates.Template1()
+			GameDifficulty.Easy -> QuestionModels.Equation.Templates.Template1(latexStyleManager)
 			GameDifficulty.Medium -> QuestionModels.Equation.Templates.Template5(
+				latexStyleManager = latexStyleManager,
 				numRange = 1..15
 			)
 			GameDifficulty.Hard -> QuestionModels.Equation.Templates.Template6(
+				latexStyleManager = latexStyleManager,
 				numRange = 1..15
 			)
 		}
@@ -345,7 +354,9 @@ private class SequencePatternQuestionGenerator: QuestionGenerator.Generator {
 	}
 }
 
-private class TrueOrFalseQuestionGenerator: QuestionGenerator.Generator {
+private class TrueOrFalseQuestionGenerator(
+	private val latexStyleManager: LatexStyleManager
+): QuestionGenerator.Generator {
 	override fun generateQuestion(gameDifficulty: GameDifficulty, id: Int): Question? {
 		val models = when (gameDifficulty) {
 			GameDifficulty.Medium, GameDifficulty.Hard -> QuestionModels.TrueOrFalse.models
@@ -361,7 +372,8 @@ private class TrueOrFalseQuestionGenerator: QuestionGenerator.Generator {
 					supportedOperator = Operator.entries.toSet(),
 					numRange = 1..50,
 					numRangeForDivision = 1..12,
-					numRangeForMultiplication = 1..15
+					numRangeForMultiplication = 1..15,
+					latexStyleManager = latexStyleManager
 				).generateRandomEquation()
 			}
 			QuestionModels.TrueOrFalse.Model2.id -> {
@@ -370,12 +382,14 @@ private class TrueOrFalseQuestionGenerator: QuestionGenerator.Generator {
 					numRange = 1..50,
 					numRangeForDivision = 1..12,
 					numRangeForMultiplication = 1..15,
+					latexStyleManager = latexStyleManager
 				).generateRandomEquation()
 			}
 			QuestionModels.TrueOrFalse.Model3.id -> {
 				QuestionModels.TrueOrFalse.Model3(
 					supportedOperator = Operator.entries.toSet(),
-					numRange = 1..12
+					numRange = 1..12,
+					latexStyleManager = latexStyleManager
 				).generateRandomEquation().let {
 					it ?: return null
 				}
@@ -393,7 +407,9 @@ private class TrueOrFalseQuestionGenerator: QuestionGenerator.Generator {
 	}
 }
 
-private class ModuloArithmeticQuestionGenerator: QuestionGenerator.Generator {
+private class ModuloArithmeticQuestionGenerator(
+	private val latexStyleManager: LatexStyleManager
+): QuestionGenerator.Generator {
 
 	override fun generateQuestion(gameDifficulty: GameDifficulty, id: Int): Question {
 		val answers: List<Int>
@@ -407,7 +423,8 @@ private class ModuloArithmeticQuestionGenerator: QuestionGenerator.Generator {
 			QuestionModels.ModuloArithmetic.Model1.id -> {
 				QuestionModels.ModuloArithmetic.Model1(
 					a = a,
-					b = b
+					b = b,
+					latexStyleManager = latexStyleManager
 				).apply {
 					answers = generateModuloChoices(a, b)
 				}.toReplaceableLatex()
@@ -428,7 +445,9 @@ private class ModuloArithmeticQuestionGenerator: QuestionGenerator.Generator {
 	}
 }
 
-private class MatrixQuestionGenerator: QuestionGenerator.Generator {
+private class MatrixQuestionGenerator(
+	private val latexStyleManager: LatexStyleManager
+): QuestionGenerator.Generator {
 	override fun generateQuestion(gameDifficulty: GameDifficulty, id: Int): Question? {
 		// Gunakan coroutine untuk menjalankan generate matrix di background
 		return runBlocking {
@@ -473,6 +492,7 @@ private class MatrixQuestionGenerator: QuestionGenerator.Generator {
 				QuestionModels.Matrix.Addition(
 					matrix1 = matrix1,
 					matrix2 = matrix2,
+					latexStyleManager = latexStyleManager
 				).apply {
 					answer = generateAnswerAndFakes(this, answers)
 				}.toReplaceableLatex()
@@ -481,6 +501,7 @@ private class MatrixQuestionGenerator: QuestionGenerator.Generator {
 				QuestionModels.Matrix.Subtraction(
 					matrix1 = matrix1,
 					matrix2 = matrix2,
+					latexStyleManager = latexStyleManager
 				).apply {
 					answer = generateAnswerAndFakes(this, answers)
 				}.toReplaceableLatex()
@@ -489,6 +510,7 @@ private class MatrixQuestionGenerator: QuestionGenerator.Generator {
 				QuestionModels.Matrix.Multiplication(
 					matrix1 = matrix1,
 					matrix2 = matrix2,
+					latexStyleManager = latexStyleManager
 				).apply {
 					answer = generateAnswerAndFakes(this, answers)
 				}.toReplaceableLatex()
@@ -510,11 +532,11 @@ private class MatrixQuestionGenerator: QuestionGenerator.Generator {
 		answers: MutableList<String>
 	): String {
 		val correctMatrixAnswer = model.getAnswer()
-		val answer = matrixToLatex(correctMatrixAnswer)
+		val answer = matrixToLatex(correctMatrixAnswer, latexStyleManager)
 		answers.add(answer)
 
 		while (answers.size < 4) {
-			var fakeAnswer = matrixToLatex(model.generateFakeAnswer(correctMatrixAnswer))
+			var fakeAnswer = matrixToLatex(model.generateFakeAnswer(correctMatrixAnswer), latexStyleManager)
 
 			if (fakeAnswer != answer && fakeAnswer !in answers) {
 				answers.add(fakeAnswer)
@@ -523,7 +545,7 @@ private class MatrixQuestionGenerator: QuestionGenerator.Generator {
 				val fallbackAnswers = mutableListOf<String>()
 
 				while (attempt > 0) {
-					fakeAnswer = matrixToLatex(model.generateFakeAnswer(correctMatrixAnswer))
+					fakeAnswer = matrixToLatex(model.generateFakeAnswer(correctMatrixAnswer), latexStyleManager)
 					if (fakeAnswer != answer && fakeAnswer !in answers) {
 						fallbackAnswers.add(fakeAnswer)
 						attempt--
@@ -541,9 +563,9 @@ private class MatrixQuestionGenerator: QuestionGenerator.Generator {
 		return answer
 	}
 
-	private fun matrixToLatex(matrix: List<List<Int>>): String {
+	private fun matrixToLatex(matrix: List<List<Int>>, latexStyleManager: LatexStyleManager): String {
 		return ReplaceableLatex.Builder()
-			.appendMatrix(matrix.map { it.map { it.toString() } })
+			.appendMatrix(matrix.map { it.map { it.toString() } }, latexStyleManager.matrixStyle)
 			.build()
 			.latex
 	}

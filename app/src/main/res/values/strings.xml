@@ -105,4 +105,12 @@ mathematics, as well as training the ability to make quick decisions.</string>
     <string name="language">Language</string>
     <string name="lang_english" translatable="false">English</string>
     <string name="lang_indonesia" translatable="false">Indonesia</string>
+    <string name="styles">Styles</string>
+    <string name="multiplication">Multiplication</string>
+    <string name="style_multiplication_summary">Select operator style for multiplication</string>
+    <string name="division">Division</string>
+    <string name="style_division_summary">Select operator style for division</string>
+    <string name="modulo">Modulo</string>
+    <string name="style_modulo_summary">Select operator style for modulo</string>
+    <string name="style_matrix_summary">Select matrix style</string>
 </resources>

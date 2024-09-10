@@ -1,5 +1,7 @@
 package com.anafthdev.mathbrainiac.foundation.common
 
+import com.anafthdev.mathbrainiac.data.MatrixStyle
+
 open class LatexBuilder {
 
 	private val stringBuilder = StringBuilder()
@@ -23,8 +25,8 @@ open class LatexBuilder {
 		return appendFraction(numerator.toString(), denominator.toString())
 	}
 
-	open fun appendMatrix(matrix: List<List<String>>): LatexBuilder {
-		stringBuilder.append("\\begin{bmatrix}")
+	open fun appendMatrix(matrix: List<List<String>>, style: MatrixStyle = MatrixStyle.Rect): LatexBuilder {
+		stringBuilder.append("\\begin{${style.matrixCode}}")
 		for (i in matrix.indices) {
 			for (j in matrix[i].indices) {
 				stringBuilder.append(matrix[i][j])
@@ -32,7 +34,7 @@ open class LatexBuilder {
 			}
 			if (i != matrix.lastIndex) stringBuilder.append("\\\\")
 		}
-		stringBuilder.append("\\end{bmatrix}")
+		stringBuilder.append("\\end{${style.matrixCode}}")
 
 		return this
 	}

@@ -1,7 +1,9 @@
 package com.anafthdev.mathbrainiac.feature.settings
 
+import android.graphics.BitmapFactory
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -20,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -46,7 +49,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layoutId
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -60,7 +67,11 @@ import androidx.constraintlayout.compose.ConstraintSet
 import androidx.constraintlayout.compose.Dimension
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.anafthdev.mathbrainiac.R
+import com.anafthdev.mathbrainiac.data.DivisionStyle
 import com.anafthdev.mathbrainiac.data.Language
+import com.anafthdev.mathbrainiac.data.MatrixStyle
+import com.anafthdev.mathbrainiac.data.ModuloStyle
+import com.anafthdev.mathbrainiac.data.MultiplicationStyle
 import com.anafthdev.mathbrainiac.foundation.common.GameInputMethod
 import com.anafthdev.mathbrainiac.foundation.extension.asSp
 import com.anafthdev.mathbrainiac.foundation.theme.MathBrainiacTheme
@@ -87,6 +98,10 @@ private fun SettingScreenPreview() {
 			onUseSystemFontChange = { state = state.copy(settingPreference = state.settingPreference.copy(useSystemFontEnabled = it)) },
 			onGameInputMethodChange = { state = state.copy(settingPreference = state.settingPreference.copy(gameInputMethod = it)) },
 			onLanguageClicked = {},
+			onMultiplicationStyleChange = {},
+			onDivisionStyleChange = {},
+			onModuloStyleChange = {},
+			onMatrixStyleChange = {},
 			modifier = Modifier
 				.padding(16.dp)
 				.fillMaxSize()
@@ -152,12 +167,6 @@ fun SettingScreen(
 
 	var isLanguageBottomSheetVisible by rememberSaveable { mutableStateOf(false) }
 
-	// TODO: Tambahin setting buat milih style,
-	//  - perkalian: \times, \cdot, \bullet, *
-	//  - pembagian: \, \div
-	//  - modulo: \bmod, %
-	//  - matrix: [], {}, ()
-
 	BackHandler(isLanguageBottomSheetVisible) {
 		isLanguageBottomSheetVisible = false
 	}
@@ -196,6 +205,10 @@ fun SettingScreen(
 		onVibrationChange = viewModel::setVibrationEnabled,
 		onUseSystemFontChange = viewModel::setUseSystemFontEnabled,
 		onGameInputMethodChange = viewModel::setGameInputMethod,
+		onMultiplicationStyleChange = viewModel::setMultiplicationStyle,
+		onDivisionStyleChange = viewModel::setDivisionStyle,
+		onModuloStyleChange = viewModel::setModuloStyle,
+		onMatrixStyleChange = viewModel::setMatrixStyle,
 		onLanguageClicked = {
 			isLanguageBottomSheetVisible = true
 		},
@@ -206,6 +219,7 @@ fun SettingScreen(
 	)
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SettingScreenContent(
 	state: SettingState,
@@ -214,7 +228,11 @@ private fun SettingScreenContent(
 	onVibrationChange: (Boolean) -> Unit,
 	onUseSystemFontChange: (Boolean) -> Unit,
 	onGameInputMethodChange: (GameInputMethod) -> Unit,
-	onLanguageClicked: () -> Unit
+	onLanguageClicked: () -> Unit,
+	onMultiplicationStyleChange: (MultiplicationStyle) -> Unit,
+	onDivisionStyleChange: (DivisionStyle) -> Unit,
+	onModuloStyleChange: (ModuloStyle) -> Unit,
+	onMatrixStyleChange: (MatrixStyle) -> Unit
 ) {
 
 	LazyColumn(
@@ -336,17 +354,213 @@ private fun SettingScreenContent(
 				}
 			}
 		}
+
+		item {
+			Text(
+				text = stringResource(R.string.styles),
+				style = MaterialTheme.typography.titleLarge.copy(
+					fontWeight = FontWeight.Bold
+				)
+			)
+		}
+
+		item {
+			BaseSettingItem(
+				modifier = Modifier
+					.fillParentMaxWidth()
+			) {
+				Column(
+					verticalArrangement = Arrangement.spacedBy(8.dp),
+					modifier = Modifier
+						.padding(12.dp)
+				) {
+					Text(
+						text = stringResource(R.string.multiplication),
+						style = MaterialTheme.typography.titleMedium,
+						fontWeight = FontWeight.Bold,
+						maxLines = 2,
+						overflow = TextOverflow.Ellipsis
+					)
+
+					Text(
+						text = stringResource(R.string.style_multiplication_summary),
+						style = MaterialTheme.typography.bodySmall,
+						fontWeight = FontWeight.Normal,
+						maxLines = 3,
+						overflow = TextOverflow.Ellipsis
+					)
+
+					FlowRow(
+						horizontalArrangement = Arrangement.spacedBy(8.dp),
+						verticalArrangement = Arrangement.spacedBy(8.dp),
+						maxItemsInEachRow = 3,
+						modifier = Modifier
+							.fillMaxWidth()
+					) {
+						for (style in MultiplicationStyle.entries) {
+							StylesItem(
+								assetPath = style.previewAssetPath,
+								selected = state.settingPreference.styleMultiplication == style,
+								onClick = {
+									onMultiplicationStyleChange(style)
+								}
+							)
+						}
+					}
+				}
+			}
+		}
+
+		item {
+			BaseSettingItem(
+				modifier = Modifier
+					.fillParentMaxWidth()
+			) {
+				Column(
+					verticalArrangement = Arrangement.spacedBy(8.dp),
+					modifier = Modifier
+						.padding(12.dp)
+				) {
+					Text(
+						text = stringResource(R.string.division),
+						style = MaterialTheme.typography.titleMedium,
+						fontWeight = FontWeight.Bold,
+						maxLines = 2,
+						overflow = TextOverflow.Ellipsis
+					)
+
+					Text(
+						text = stringResource(R.string.style_division_summary),
+						style = MaterialTheme.typography.bodySmall,
+						fontWeight = FontWeight.Normal,
+						maxLines = 3,
+						overflow = TextOverflow.Ellipsis
+					)
+
+					FlowRow(
+						horizontalArrangement = Arrangement.spacedBy(8.dp),
+						verticalArrangement = Arrangement.spacedBy(8.dp),
+						maxItemsInEachRow = 3,
+						modifier = Modifier
+							.fillMaxWidth()
+					) {
+						for (style in DivisionStyle.entries) {
+							StylesItem(
+								assetPath = style.previewAssetPath,
+								selected = state.settingPreference.styleDivision == style,
+								onClick = {
+									onDivisionStyleChange(style)
+								}
+							)
+						}
+					}
+				}
+			}
+		}
+
+		item {
+			BaseSettingItem(
+				modifier = Modifier
+					.fillParentMaxWidth()
+			) {
+				Column(
+					verticalArrangement = Arrangement.spacedBy(8.dp),
+					modifier = Modifier
+						.padding(12.dp)
+				) {
+					Text(
+						text = stringResource(R.string.modulo),
+						style = MaterialTheme.typography.titleMedium,
+						fontWeight = FontWeight.Bold,
+						maxLines = 2,
+						overflow = TextOverflow.Ellipsis
+					)
+
+					Text(
+						text = stringResource(R.string.style_modulo_summary),
+						style = MaterialTheme.typography.bodySmall,
+						fontWeight = FontWeight.Normal,
+						maxLines = 3,
+						overflow = TextOverflow.Ellipsis
+					)
+
+					FlowRow(
+						horizontalArrangement = Arrangement.spacedBy(8.dp),
+						verticalArrangement = Arrangement.spacedBy(8.dp),
+						maxItemsInEachRow = 3,
+						modifier = Modifier
+							.fillMaxWidth()
+					) {
+						for (style in ModuloStyle.entries) {
+							StylesItem(
+								assetPath = style.previewAssetPath,
+								selected = state.settingPreference.styleModulo == style,
+								onClick = {
+									onModuloStyleChange(style)
+								}
+							)
+						}
+					}
+				}
+			}
+		}
+
+		item {
+			BaseSettingItem(
+				modifier = Modifier
+					.fillParentMaxWidth()
+			) {
+				Column(
+					verticalArrangement = Arrangement.spacedBy(8.dp),
+					modifier = Modifier
+						.padding(12.dp)
+						.fillMaxWidth()
+				) {
+					Text(
+						text = stringResource(R.string.matrix),
+						style = MaterialTheme.typography.titleMedium,
+						fontWeight = FontWeight.Bold,
+						maxLines = 2,
+						overflow = TextOverflow.Ellipsis
+					)
+
+					Text(
+						text = stringResource(R.string.style_matrix_summary),
+						style = MaterialTheme.typography.bodySmall,
+						fontWeight = FontWeight.Normal,
+						maxLines = 3,
+						overflow = TextOverflow.Ellipsis
+					)
+
+					FlowRow(
+						horizontalArrangement = Arrangement.spacedBy(8.dp),
+						verticalArrangement = Arrangement.spacedBy(8.dp),
+						maxItemsInEachRow = 3,
+						modifier = Modifier
+							.fillMaxWidth()
+					) {
+						for (style in MatrixStyle.entries) {
+							StylesItem(
+								assetPath = style.previewAssetPath,
+								selected = state.settingPreference.styleMatrix == style,
+								onClick = {
+									onMatrixStyleChange(style)
+								}
+							)
+						}
+					}
+				}
+			}
+		}
 	}
 }
 
 @Composable
 private fun BaseSettingItem(
 	modifier: Modifier = Modifier,
-	content: @Composable RowScope.() -> Unit
+	content: @Composable BoxScope.() -> Unit
 ) {
-	Row(
-		verticalAlignment = Alignment.CenterVertically,
-		horizontalArrangement = Arrangement.spacedBy(8.dp),
+	Box(
 		content = content,
 		modifier = modifier
 			.clip(RoundedCornerShape(16.dp))
@@ -407,6 +621,180 @@ private fun SwitchSettingItem(
 			checked = checked,
 			onCheckedChange = onCheckedChange
 		)
+	}
+}
+
+@Composable
+private fun LanguageBottomSheet(
+	selectedLanguage: Language,
+	modifier: Modifier = Modifier,
+	onLanguageChange: (Language) -> Unit
+) {
+
+	LazyColumn(
+		horizontalAlignment = Alignment.CenterHorizontally,
+		verticalArrangement = Arrangement.spacedBy(16.dp),
+		modifier = modifier
+	) {
+		items(Language.entries) { language ->
+			if (language != Language.Undefined) {
+				LanguageItem(
+					selected = selectedLanguage == language,
+					language = language,
+					onClick = {
+						onLanguageChange(language)
+					},
+					modifier = Modifier
+						.fillParentMaxWidth()
+				)
+			}
+		}
+	}
+}
+
+@Composable
+private fun StylesItem(
+	assetPath: String,
+	selected: Boolean,
+	modifier: Modifier = Modifier,
+	onClick: () -> Unit
+) {
+	val context = LocalContext.current
+
+	val borderColor = if (selected) MbTheme.colorScheme.primary2 else MbTheme.colorScheme.secondary
+	val textColor = if (selected) MbTheme.colorScheme.primary2 else MbTheme.colorScheme.textDark
+
+	val bitmap = remember(context) {
+		BitmapFactory.decodeStream(context.assets.open(assetPath)).asImageBitmap()
+	}
+
+	Column(
+		horizontalAlignment = Alignment.CenterHorizontally,
+		modifier = Modifier
+			.clip(RoundedCornerShape(12.dp))
+			.border(
+				1.5.dp,
+				borderColor,
+				RoundedCornerShape(12.dp)
+			)
+			.background(MaterialTheme.colorScheme.background)
+			.then(modifier)
+			.clickable { onClick() }
+	) {
+		Image(
+			bitmap = bitmap,
+			contentDescription = null,
+			contentScale = ContentScale.None,
+			colorFilter = ColorFilter.tint(textColor),
+			modifier = Modifier
+				.padding(12.dp)
+				.sizeIn(minWidth = 96.dp, minHeight = 32.dp)
+		)
+	}
+}
+
+@Composable
+private fun LanguageItem(
+	selected: Boolean,
+	language: Language,
+	modifier: Modifier = Modifier,
+	onClick: () -> Unit
+) {
+	Card(
+		onClick = onClick,
+		modifier = modifier,
+		shape = RoundedCornerShape(16.dp),
+		border = if (selected) BorderStroke(
+			width = 1.dp,
+			color = MbTheme.colorScheme.secondary
+		) else null,
+		colors = CardDefaults.cardColors(
+			containerColor = MbTheme.colorScheme.primary
+		)
+	) {
+		Box(
+			modifier = Modifier
+				.padding(8.dp)
+				.fillMaxWidth()
+		) {
+			RadioButton(
+				selected = selected,
+				onClick = onClick,
+				modifier = Modifier
+					.align(Alignment.CenterStart)
+			)
+
+			Text(
+				text = stringResource(language.localizedName),
+				style = MaterialTheme.typography.titleMedium,
+				modifier = Modifier
+					.align(Alignment.Center)
+			)
+		}
+	}
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun MiniMultipleChoice(
+	selected: Boolean,
+	modifier: Modifier = Modifier,
+	onClick: () -> Unit
+) {
+
+	val borderColor = if (selected) MbTheme.colorScheme.primary else MbTheme.colorScheme.secondary
+	val textColor = if (selected) MbTheme.colorScheme.primary else MbTheme.colorScheme.textDark
+
+	Column(
+		horizontalAlignment = Alignment.CenterHorizontally,
+		modifier = Modifier
+			.clip(RoundedCornerShape(12.dp))
+			.border(
+				1.5.dp,
+				borderColor,
+				RoundedCornerShape(12.dp)
+			)
+			.background(MaterialTheme.colorScheme.background)
+			.aspectRatio(1f, matchHeightConstraintsFirst = true)
+			then(modifier)
+			.clickable { onClick() }
+	) {
+		FlowRow(
+			verticalArrangement = Arrangement.spacedBy(4.dp),
+			horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+			maxItemsInEachRow = 2,
+			modifier = Modifier
+				.padding(16.dp)
+				.fillMaxWidth()
+		) {
+			repeat(4) { i ->
+				Box(
+					contentAlignment = Alignment.Center,
+					modifier = Modifier
+						.fillMaxWidth(0.4f)
+						.clip(RoundedCornerShape(8.dp))
+						.border(1.5.dp, MbTheme.colorScheme.secondary, RoundedCornerShape(8.dp))
+						.padding(vertical = 8.dp)
+				) {
+					Text(
+						text = "${(i + 1) * ((i + 1) * 13) / 2}",
+						style = MaterialTheme.typography.labelSmall,
+						fontWeight = FontWeight.Medium,
+						fontSize = MaterialTheme.typography.labelSmall.fontSize.asSp(true),
+					)
+				}
+			}
+		}
+
+		Spacer(modifier = Modifier.weight(1f))
+
+		Text(
+			text = stringResource(id = R.string.multiple_choice),
+			style = MaterialTheme.typography.bodySmall,
+			color = textColor
+		)
+
+		Spacer(modifier = Modifier.height(8.dp))
 	}
 }
 
@@ -527,137 +915,4 @@ private fun MiniNumpad(
 		Spacer(modifier = Modifier.height(8.dp))
 	}
 
-}
-
-@Composable
-private fun LanguageBottomSheet(
-	selectedLanguage: Language,
-	modifier: Modifier = Modifier,
-	onLanguageChange: (Language) -> Unit
-) {
-
-	LazyColumn(
-		horizontalAlignment = Alignment.CenterHorizontally,
-		verticalArrangement = Arrangement.spacedBy(16.dp),
-		modifier = modifier
-	) {
-		items(Language.entries) { language ->
-			if (language != Language.Undefined) {
-				LanguageItem(
-					selected = selectedLanguage == language,
-					language = language,
-					onClick = {
-						onLanguageChange(language)
-					},
-					modifier = Modifier
-						.fillParentMaxWidth()
-				)
-			}
-		}
-	}
-}
-
-@Composable
-private fun LanguageItem(
-	selected: Boolean,
-	language: Language,
-	modifier: Modifier = Modifier,
-	onClick: () -> Unit
-) {
-	Card(
-		onClick = onClick,
-		modifier = modifier,
-		shape = RoundedCornerShape(16.dp),
-		border = if (selected) BorderStroke(
-			width = 1.dp,
-			color = MbTheme.colorScheme.secondary
-		) else null,
-		colors = CardDefaults.cardColors(
-			containerColor = MbTheme.colorScheme.primary
-		)
-	) {
-		Box(
-			modifier = Modifier
-				.padding(8.dp)
-				.fillMaxWidth()
-		) {
-			RadioButton(
-				selected = selected,
-				onClick = onClick,
-				modifier = Modifier
-					.align(Alignment.CenterStart)
-			)
-
-			Text(
-				text = stringResource(language.localizedName),
-				style = MaterialTheme.typography.titleMedium,
-				modifier = Modifier
-					.align(Alignment.Center)
-			)
-		}
-	}
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun MiniMultipleChoice(
-	selected: Boolean,
-	modifier: Modifier = Modifier,
-	onClick: () -> Unit
-) {
-
-	val borderColor = if (selected) MbTheme.colorScheme.primary else MbTheme.colorScheme.secondary
-	val textColor = if (selected) MbTheme.colorScheme.primary else MbTheme.colorScheme.textDark
-
-	Column(
-		horizontalAlignment = Alignment.CenterHorizontally,
-		modifier = Modifier
-			.clip(RoundedCornerShape(12.dp))
-			.border(
-				1.5.dp,
-				borderColor,
-				RoundedCornerShape(12.dp)
-			)
-			.background(MaterialTheme.colorScheme.background)
-			.aspectRatio(1f, matchHeightConstraintsFirst = true)
-			then(modifier)
-			.clickable { onClick() }
-	) {
-		FlowRow(
-			verticalArrangement = Arrangement.spacedBy(4.dp),
-			horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
-			maxItemsInEachRow = 2,
-			modifier = Modifier
-				.padding(16.dp)
-				.fillMaxWidth()
-		) {
-			repeat(4) { i ->
-				Box(
-					contentAlignment = Alignment.Center,
-					modifier = Modifier
-						.fillMaxWidth(0.4f)
-						.clip(RoundedCornerShape(8.dp))
-						.border(1.5.dp, MbTheme.colorScheme.secondary, RoundedCornerShape(8.dp))
-						.padding(vertical = 8.dp)
-				) {
-					Text(
-						text = "${(i + 1) * ((i + 1) * 13) / 2}",
-						style = MaterialTheme.typography.labelSmall,
-						fontWeight = FontWeight.Medium,
-						fontSize = MaterialTheme.typography.labelSmall.fontSize.asSp(true),
-					)
-				}
-			}
-		}
-
-		Spacer(modifier = Modifier.weight(1f))
-
-		Text(
-			text = stringResource(id = R.string.multiple_choice),
-			style = MaterialTheme.typography.bodySmall,
-			color = textColor
-		)
-
-		Spacer(modifier = Modifier.height(8.dp))
-	}
 }
