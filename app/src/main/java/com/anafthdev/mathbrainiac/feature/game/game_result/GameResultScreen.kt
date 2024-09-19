@@ -31,6 +31,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -61,6 +62,11 @@ import com.anafthdev.mathbrainiac.foundation.theme.MathBrainiacTheme
 import com.anafthdev.mathbrainiac.foundation.theme.MbTheme
 import com.anafthdev.mathbrainiac.foundation.uicomponent.MathView
 import com.anafthdev.mathbrainiac.foundation.uicomponent.MbButton
+import com.anafthdev.mathbrainiac.model.AnswerRecord
+import com.anafthdev.mathbrainiac.model.Question
+import com.anafthdev.mathbrainiac.model.Session
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 
 @Preview(showBackground = true)
 @Composable
@@ -71,6 +77,9 @@ fun GameResultScreenPreview() {
             gameSessionState = GameSessionState(),
             onPlayAgainClick = {},
             onHomeClick = {},
+            session = null,
+            questions = persistentListOf(),
+            answerRecords = persistentListOf(),
             modifier = Modifier
                 .fillMaxSize()
         )
@@ -88,6 +97,10 @@ fun GameResultScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val gameSessionState by gameSessionViewModel.state.collectAsStateWithLifecycle()
 
+    val session by gameSessionViewModel.currentSession.collectAsStateWithLifecycle()
+    val questions by gameSessionViewModel.questions.collectAsStateWithLifecycle()
+    val answerRecords by gameSessionViewModel.answerRecords.collectAsStateWithLifecycle()
+
     BackHandler {
         onHomeClick()
     }
@@ -95,11 +108,14 @@ fun GameResultScreen(
     Box {
         GameResultScreenContent(
             state = state,
+            session = session,
+            questions = questions,
+            answerRecords = answerRecords,
             gameSessionState = gameSessionState,
             onHomeClick = onHomeClick,
             onPlayAgainClick = {
                 gameSessionViewModel.stopSession {
-                    onPlayAgainClick(gameCategory)
+                    onPlayAgainClick(session?.gameCategory ?: GameCategory.FractionSimplification)
                     this
                 }
             },
@@ -129,7 +145,10 @@ fun GameResultScreen(
 @Composable
 private fun GameResultScreenContent(
     state: GameResultState,
+    session: Session?,
     gameSessionState: GameSessionState,
+    questions: ImmutableList<Question>,
+    answerRecords: ImmutableList<AnswerRecord>,
     modifier: Modifier = Modifier,
     onPlayAgainClick: () -> Unit,
     onHomeClick: () -> Unit
@@ -175,7 +194,7 @@ private fun GameResultScreenContent(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = gameSessionState.score.toString(),
+                text = (session?.score ?: 0).toString(),
                 style = MaterialTheme.typography.bodyMedium.copy(
                     fontWeight = FontWeight.Medium
                 )
@@ -210,7 +229,7 @@ private fun GameResultScreenContent(
                 Spacer(modifier = Modifier.width(8.dp))
 
                 Text(
-                    text = "+${gameSessionState.xp} XP",
+                    text = "+${session?.xp ?: 0} XP",
                     style = MaterialTheme.typography.bodyMedium.copy(
                         fontWeight = FontWeight.Medium
                     )
@@ -261,6 +280,16 @@ private fun GameResultScreenContent(
                     mutableIntStateOf(0)
                 }
 
+                val currentQuestion = remember(currentQuestionIndex) {
+                    questions.getOrNull(currentQuestionIndex)
+                }
+
+                val currentAnswerRecord = remember(currentQuestion, currentQuestionIndex, answerRecords) {
+                    if (currentQuestion != null) {
+                        answerRecords.find { it.questionId == currentQuestion.id }
+                    } else answerRecords.getOrNull(currentQuestionIndex)
+                }
+
                 Column(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier
@@ -306,7 +335,7 @@ private fun GameResultScreenContent(
                         )
 
                         Text(
-                            text = "${gameSessionState.questions.size - gameSessionState.correctAnswerCount}",
+                            text = "${questions.size - gameSessionState.correctAnswerCount}",
                             style = MaterialTheme.typography.bodyMedium.copy(
                                 fontWeight = FontWeight.Medium
                             )
@@ -319,26 +348,28 @@ private fun GameResultScreenContent(
 
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    if (gameSessionState.questions.isNotEmpty()) {
+                    if (questions.isNotEmpty()) {
                         ResultView(
-                            question = gameSessionState.questions[currentQuestionIndex].question,
+                            question = currentQuestion?.question ?: "",
                             userAnswer = buildString {
-                                val answer = gameSessionState.answerRecords[currentQuestionIndex].answer
+                                val answer = currentAnswerRecord?.answer ?: ""
+
                                 append(
-                                    if (gameSessionState.gameCategory == GameCategory.TrueOrFalse) stringResource(
+                                    if (session?.gameCategory == GameCategory.TrueOrFalse) stringResource(
                                         if (answer == "true") R.string.true_txt else R.string.false_txt
                                     ) else answer
                                 )
                             },
                             correctAnswer = buildString {
-                                val answer = gameSessionState.questions[currentQuestionIndex].correctAnswer
+                                val answer = currentQuestion?.correctAnswer ?: ""
+
                                 append(
-                                    if (gameSessionState.gameCategory == GameCategory.TrueOrFalse) stringResource(
+                                    if (session?.gameCategory == GameCategory.TrueOrFalse) stringResource(
                                         if (answer == "true") R.string.true_txt else R.string.false_txt
                                     ) else answer
                                 )
                             },
-                            gameCategory = gameSessionState.gameCategory,
+                            gameCategory = session?.gameCategory ?: GameCategory.FractionSimplification,
                             modifier = Modifier
                                 .padding(horizontal = 8.dp)
                                 .fillMaxWidth()
@@ -368,9 +399,9 @@ private fun GameResultScreenContent(
                         }
 
                         MbButton(
-                            enabled = currentQuestionIndex < gameSessionState.questions.size - 1,
+                            enabled = currentQuestionIndex < questions.size - 1,
                             onClick = {
-                                if (currentQuestionIndex < gameSessionState.questions.size - 1) currentQuestionIndex++
+                                if (currentQuestionIndex < questions.size - 1) currentQuestionIndex++
                             },
                             modifier = Modifier
                                 .weight(1f)

@@ -10,7 +10,7 @@ import kotlin.random.Random
 fun IntRange.randomExcluding(vararg exclusion: Int): Int {
     val removedRange = toMutableList()
 
-    for (i in exclusion) removedRange.removeAt(i)
+    for (i in exclusion) removedRange.remove(i)
 
     var ran: Int? = null
 
@@ -31,7 +31,9 @@ fun IntRange.randomExcluding(vararg exclusion: Int): Int {
 fun IntRange.randomExcludingOrNull(attempts: Int, vararg exclusion: Int): Int? {
     val removedRange = toMutableList()
 
-    for (i in exclusion) removedRange.removeAt(i)
+    for (i in exclusion) removedRange.remove(i)
+
+    if (removedRange.isEmpty()) return null
 
     var ran: Int? = null
     var n = attempts
@@ -77,6 +79,8 @@ fun <T> Collection<T>.randomExcludingOrNull(attempts: Int, vararg exclusion: T):
     val removedRange = toMutableList()
 
     for (t in exclusion) removedRange.remove(t)
+
+    if (removedRange.isEmpty()) return null
 
     var ran: T? = null
     var n = attempts

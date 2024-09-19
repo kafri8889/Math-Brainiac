@@ -54,7 +54,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.anafthdev.mathbrainiac.R
 import com.anafthdev.mathbrainiac.data.GamePad
-import com.anafthdev.mathbrainiac.data.LocalQuestionDataProvider
 import com.anafthdev.mathbrainiac.feature.game.GameSessionEvent
 import com.anafthdev.mathbrainiac.feature.game.GameSessionState
 import com.anafthdev.mathbrainiac.feature.game.GameSessionViewModel
@@ -63,19 +62,23 @@ import com.anafthdev.mathbrainiac.foundation.common.VibratorManager
 import com.anafthdev.mathbrainiac.foundation.extension.asSp
 import com.anafthdev.mathbrainiac.foundation.theme.MathBrainiacTheme
 import com.anafthdev.mathbrainiac.foundation.theme.MbTheme
-import com.anafthdev.mathbrainiac.foundation.uicomponent.MathView
 import com.anafthdev.mathbrainiac.foundation.uicomponent.MbButton3D
 import com.anafthdev.mathbrainiac.foundation.uicomponent.MbIconButton
+import com.anafthdev.mathbrainiac.foundation.uicomponent.MbMathView
 import com.anafthdev.mathbrainiac.foundation.uicomponent.MbProgressBar
 import com.anafthdev.mathbrainiac.foundation.uicomponent.MbTopAppBar
 import com.anafthdev.mathbrainiac.foundation.uicomponent.MultipleChoicePad
 import com.anafthdev.mathbrainiac.foundation.uicomponent.MultipleChoicePadDefaults
 import com.anafthdev.mathbrainiac.foundation.uicomponent.TrueOrFalsePad
+import com.anafthdev.mathbrainiac.foundation.uicomponent.rememberMbMathState
 import com.anafthdev.mathbrainiac.model.Question
+import com.anafthdev.mathbrainiac.model.Session
+import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import timber.log.Timber
 import kotlin.time.Duration.Companion.seconds
 
 @Preview(showSystemUi = true)
@@ -88,12 +91,12 @@ private fun GameScreenPreview() {
 			state = state,
 			gameSessionState = GameSessionState(
 				timeLeft = 16,
-				maxTime = 30,
-				questions = LocalQuestionDataProvider.TrueOrFalse.values,
 				currentQuestionIndex = 2
 			),
 			onNavigationIconClicked = {},
-			onAnswerClicked = {}
+			onAnswerClicked = {},
+			session = null,
+			questions = persistentListOf()
 		)
 	}
 }
@@ -111,6 +114,9 @@ fun GameScreen(
 
 	val state by viewModel.state.collectAsStateWithLifecycle()
 	val gameSessionState by gameSessionViewModel.state.collectAsStateWithLifecycle()
+
+	val session by gameSessionViewModel.currentSession.collectAsStateWithLifecycle()
+	val questions by gameSessionViewModel.questions.collectAsStateWithLifecycle()
 
 	val scope = rememberCoroutineScope()
 	val bottomSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -143,6 +149,7 @@ fun GameScreen(
 						.invokeOnCompletion {
 							if (!bottomSheetState.isVisible) {
 								isEndGameConfirmationBottomSheetVisible = false
+								gameSessionViewModel.stopSession(true)
 								onNavigationIconClicked()
 							}
 						}
@@ -172,7 +179,7 @@ fun GameScreen(
 	LaunchedEffect(Unit) {
 		gameSessionViewModel.event.collect { event ->
 			if (event is GameSessionEvent.GameFinished && !hasNavigate) {
-				if (gameSessionState.isEndlessMode) {
+				if (session?.isEndlessMode == true) {
 					if (state.vibrationEnabled) vibrationManager.vibrate(500)
 					delay(2.seconds)
 				}
@@ -183,9 +190,9 @@ fun GameScreen(
 		}
 	}
 
-	LaunchedEffect(gameSessionState.gameCategory) {
+	LaunchedEffect(session?.gameCategory) {
 		viewModel.setGamePad(
-			when (gameSessionState.gameCategory) {
+			when (session?.gameCategory) {
 				GameCategory.TrueOrFalse -> GamePad.TrueOrFalse
 				else -> GamePad.MultipleChoice
 			}
@@ -194,6 +201,8 @@ fun GameScreen(
 
 	GameScreenContent(
 		state = state,
+		session = session,
+		questions = questions,
 		gameSessionState = gameSessionState,
 		onNavigationIconClicked = {
 			isEndGameConfirmationBottomSheetVisible = true
@@ -213,11 +222,22 @@ fun GameScreen(
 @Composable
 private fun GameScreenContent(
 	state: GameState,
+	session: Session?,
+	questions: ImmutableList<Question>,
 	gameSessionState: GameSessionState,
 	modifier: Modifier = Modifier,
 	onAnswerClicked: (String) -> Unit,
 	onNavigationIconClicked: () -> Unit
 ) {
+
+	var currentQuestion by rememberSaveable {
+		mutableStateOf<Question?>(null)
+	}
+
+	LaunchedEffect(questions, gameSessionState.currentQuestionIndex) {
+		Timber.d("Curques le: ${gameSessionState.currentQuestionIndex}")
+		currentQuestion = questions.getOrNull(gameSessionState.currentQuestionIndex)
+	}
 
 	Column(
 		horizontalAlignment = Alignment.CenterHorizontally,
@@ -227,7 +247,7 @@ private fun GameScreenContent(
 		MbTopAppBar(
 			title = {
 				Text(
-					text = stringResource(gameSessionState.gameCategory.localizedName),
+					text = if (session != null) stringResource(session.gameCategory.localizedName) else "",
 					style = MaterialTheme.typography.titleMedium,
 					fontWeight = FontWeight.SemiBold
 				)
@@ -243,8 +263,8 @@ private fun GameScreenContent(
 			actions = {
 				Text(
 					style = MaterialTheme.typography.bodyMedium,
-					text = if (gameSessionState.isEndlessMode) "${gameSessionState.currentQuestionIndex + 1}"
-					else "${gameSessionState.currentQuestionIndex + 1}/${gameSessionState.questions.size}"
+					text = if (session?.isEndlessMode == true) "${gameSessionState.currentQuestionIndex + 1}"
+					else "${gameSessionState.currentQuestionIndex + 1}/${questions.size}"
 				)
 
 				Spacer(modifier = Modifier.width(8.dp))
@@ -255,20 +275,22 @@ private fun GameScreenContent(
 			modifier = Modifier
 				.weight(1f)
 		) {
-			GameScreenInnerContent(
-				timeLeft = gameSessionState.timeLeft,
-				maxTime = gameSessionState.maxTime,
-				gamePad = state.gamePad,
-				gameCategory = gameSessionState.gameCategory,
-				currentQuestion = gameSessionState.currentQuestion,
-				isEndlessMode = gameSessionState.isEndlessMode,
-				onAnswerClicked = onAnswerClicked,
-				modifier = Modifier
-					.fillMaxSize()
-			)
+			if (currentQuestion != null) {
+				GameScreenInnerContent(
+					timeLeft = gameSessionState.timeLeft,
+					maxTime = session?.maxTime ?: 0,
+					gamePad = state.gamePad,
+					gameCategory = session?.gameCategory ?: GameCategory.FractionSimplification,
+					currentQuestion = currentQuestion,
+					isEndlessMode = session?.isEndlessMode == true,
+					onAnswerClicked = onAnswerClicked,
+					modifier = Modifier
+						.fillMaxSize()
+				)
+			}
 
 			androidx.compose.animation.AnimatedVisibility(
-				visible = state.gameCountDownTimer > 0,
+				visible = state.gameCountDownTimer > 0 && currentQuestion != null,
 				enter = fadeIn(tween(0), 1f), // No animation
 				exit = fadeOut(tween(256))
 			) {
@@ -296,6 +318,21 @@ private fun GameScreenInnerContent(
 	modifier: Modifier = Modifier,
 	onAnswerClicked: (String) -> Unit
 ) {
+	var isKaTeXLoaded by remember { mutableStateOf(false) }
+
+	val mathState = rememberMbMathState(
+		initialFormula = currentQuestion?.question ?: "Question not ready :(",
+		initialDisplayMode = true,
+		onKaTeXLoaded = { isKaTeXLoaded = true }
+	)
+
+	LaunchedEffect(currentQuestion, isKaTeXLoaded) {
+		Timber.d("Current question: $currentQuestion, is math view ready? $isKaTeXLoaded")
+		if (isKaTeXLoaded && currentQuestion != null && currentQuestion.question.isNotBlank()) {
+			mathState.updateFormula(currentQuestion.question)
+		}
+	}
+
 	Column(
 		horizontalAlignment = Alignment.CenterHorizontally,
 		verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -303,7 +340,7 @@ private fun GameScreenInnerContent(
 	) {
 		GameProgressBar(
 			progress = {
-				(timeLeft.toFloat() / maxTime).let {
+				(timeLeft.toFloat() / maxTime.coerceAtLeast(1)).let {
 					if (it.isNaN()) 0f else it
 				}
 			},
@@ -317,12 +354,17 @@ private fun GameScreenInnerContent(
 				.fillMaxWidth(0.92f)
 				.height(192.dp)
 		) {
-			MathView(
-				formula = currentQuestion?.question ?: "",
-				displayMode = true,
+			Box(
 				modifier = Modifier
-					.fillMaxSize()
-			)
+					.padding(8.dp)
+			) {
+				MbMathView(
+					state = mathState,
+					containerColor = MbTheme.colorScheme.primaryContainer,
+					modifier = modifier
+						.fillMaxSize()
+				)
+			}
 		}
 
 		Spacer(modifier = Modifier.weight(1f))

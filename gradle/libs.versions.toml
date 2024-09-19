@@ -12,7 +12,7 @@ datastore = "1.1.1"
 navigationCompose = "2.8.0"
 activityCompose = "1.9.2"
 splashScreen = "1.0.1"
-composeBom = "2024.09.00"
+composeBom = "2024.09.01"
 appcompat = "1.7.0"
 material3 = "1.3.0"
 material = "1.12.0"
@@ -83,7 +83,6 @@ androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = 
 
 airbnb-lottie-compose = { group = "com.airbnb.android", name = "lottie-compose", version = "6.4.1" }
 jakewharton-timber = { group = "com.jakewharton.timber", name = "timber", version = "5.0.1" }
-androidsvg = { group = "com.caverock", name = "androidsvg-aar", version = "1.4" }
 glide-compose = { group = "com.github.bumptech.glide", name = "compose", version.ref = "glideCompose" }
 coil-compose = { group = "io.coil-kt", name = "coil-compose", version = "2.2.2"}
 coil-svg = { group = "io.coil-kt", name = "coil-svg", version = "2.2.2"}

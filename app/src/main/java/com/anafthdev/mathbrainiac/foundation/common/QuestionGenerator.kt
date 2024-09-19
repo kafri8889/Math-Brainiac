@@ -13,33 +13,71 @@ class QuestionGenerator(private val latexStyleManager: LatexStyleManager) {
 	 * @param amount The amount of questions to generate
 	 */
 	fun generate(
+		sessionId: Int,
         gameDifficulty: GameDifficulty,
         gameCategory: GameCategory,
         amount: Int = 10,
-		dest: MutableList<Question> = mutableListOf()
+		lastIndex: Int = 0,
+		dest: MutableList<Question>
 	) {
 		val generator = when (gameCategory) {
-			GameCategory.FractionSimplification -> FractionSimplificationQuestionGenerator()
-			GameCategory.BalancedEquations -> BalanceEquationQuestionGenerator(latexStyleManager)
-			GameCategory.RapidCalculations -> RapidCalculationQuestionGenerator(latexStyleManager)
-			GameCategory.SequencePatterns -> SequencePatternQuestionGenerator()
-			GameCategory.TrueOrFalse -> TrueOrFalseQuestionGenerator(latexStyleManager)
-			GameCategory.ModuloArithmetic -> ModuloArithmeticQuestionGenerator(latexStyleManager)
-			GameCategory.Matrix -> MatrixQuestionGenerator(latexStyleManager)
+			GameCategory.FractionSimplification -> FractionSimplificationQuestionGenerator(sessionId)
+			GameCategory.BalancedEquations -> BalanceEquationQuestionGenerator(latexStyleManager, sessionId)
+			GameCategory.RapidCalculations -> RapidCalculationQuestionGenerator(latexStyleManager, sessionId)
+			GameCategory.SequencePatterns -> SequencePatternQuestionGenerator(sessionId)
+			GameCategory.TrueOrFalse -> TrueOrFalseQuestionGenerator(latexStyleManager, sessionId)
+			GameCategory.ModuloArithmetic -> ModuloArithmeticQuestionGenerator(latexStyleManager, sessionId)
+			GameCategory.Matrix -> MatrixQuestionGenerator(latexStyleManager, sessionId)
 		}
 
-		var i = 0
+		var index = lastIndex
 		while (dest.size < amount) {
-			generator.generateQuestion(gameDifficulty, i)?.let {
+			generator.generateQuestion(gameDifficulty, index, Random.nextInt())?.let {
 				dest.add(it)
-				i++
+				index++
 			}
 		}
 
 		println("Generated question: $dest")
 	}
 
+	/**
+	 * @param amount The amount of questions to generate
+	 */
+	fun generate(
+		sessionId: Int,
+        gameDifficulty: GameDifficulty,
+        gameCategory: GameCategory,
+        amount: Int = 10,
+		lastIndex: Int = 0
+	): List<Question> {
+		val dest = mutableListOf<Question>()
+		val generator = when (gameCategory) {
+			GameCategory.FractionSimplification -> FractionSimplificationQuestionGenerator(sessionId)
+			GameCategory.BalancedEquations -> BalanceEquationQuestionGenerator(latexStyleManager, sessionId)
+			GameCategory.RapidCalculations -> RapidCalculationQuestionGenerator(latexStyleManager, sessionId)
+			GameCategory.SequencePatterns -> SequencePatternQuestionGenerator(sessionId)
+			GameCategory.TrueOrFalse -> TrueOrFalseQuestionGenerator(latexStyleManager, sessionId)
+			GameCategory.ModuloArithmetic -> ModuloArithmeticQuestionGenerator(latexStyleManager, sessionId)
+			GameCategory.Matrix -> MatrixQuestionGenerator(latexStyleManager, sessionId)
+		}
+
+		var index = lastIndex
+		while (dest.size < amount) {
+			generator.generateQuestion(gameDifficulty, index, Random.nextInt())?.let {
+				dest.add(it)
+				index++
+			}
+		}
+
+		println("Generated question: $dest")
+
+		return dest
+	}
+
 	interface Generator {
+		val sessionId: Int
+
 		/**
 		 * Generate a question based on the given [gameDifficulty] and [id].
 		 *
@@ -47,12 +85,13 @@ class QuestionGenerator(private val latexStyleManager: LatexStyleManager) {
 		 */
 		fun generateQuestion(
 			gameDifficulty: GameDifficulty,
+			index: Int,
 			id: Int
 		): Question?
 	}
 }
 
-private class FractionSimplificationQuestionGenerator: QuestionGenerator.Generator {
+private class FractionSimplificationQuestionGenerator(override val sessionId: Int): QuestionGenerator.Generator {
 
 	private data class Fraction(
 		val numerator: Int,
@@ -108,6 +147,7 @@ private class FractionSimplificationQuestionGenerator: QuestionGenerator.Generat
 
 	override fun generateQuestion(
         gameDifficulty: GameDifficulty,
+		index: Int,
         id: Int
 	): Question {
 		val fractions = mutableListOf<Fraction>()
@@ -141,12 +181,9 @@ private class FractionSimplificationQuestionGenerator: QuestionGenerator.Generat
 				Question(
 					id = id,
 					question = questionReplaceableLatex.latex,
-					answeredQuestion = questionReplaceableLatex.replaceFraction(
-						id = QuestionModels.FractionSimplification.REPLACEABLE_FRACTION_ID_ANSWER,
-						numerator = simplifiedFractions[0].numerator,
-						denominator = simplifiedFractions[0].denominator
-					),
 					correctAnswer = correctAnswer,
+					sessionId = sessionId,
+					index = index,
 					answers = simplifiedFractions
 						.map { it.toLatex() }
 						.shuffled() // Shuffle the answers
@@ -194,12 +231,9 @@ private class FractionSimplificationQuestionGenerator: QuestionGenerator.Generat
 				Question(
 					id = id,
 					question = questionReplaceableLatex.latex,
-					answeredQuestion = questionReplaceableLatex.replaceFraction(
-						id = QuestionModels.FractionSimplification.REPLACEABLE_FRACTION_ID_ANSWER,
-						numerator = correctAnswer.numerator,
-						denominator = correctAnswer.denominator
-					),
 					correctAnswer = correctAnswer.toLatex(),
+					sessionId = sessionId,
+					index = index,
 					answers = simplifiedFractions
 						.map { it.toLatex() }
 						.shuffled() // Shuffle the answers
@@ -211,11 +245,13 @@ private class FractionSimplificationQuestionGenerator: QuestionGenerator.Generat
 }
 
 private class BalanceEquationQuestionGenerator(
-	private val latexStyleManager: LatexStyleManager
+	private val latexStyleManager: LatexStyleManager,
+	override val sessionId: Int
 ): QuestionGenerator.Generator {
 
 	override fun generateQuestion(
 		gameDifficulty: GameDifficulty,
+		index: Int,
 		id: Int
 	): Question? {
 		val template = when (gameDifficulty) {
@@ -244,20 +280,23 @@ private class BalanceEquationQuestionGenerator(
 		return Question(
 			id = id,
 			question = question,
-			answeredQuestion = question,
 			correctAnswer = answers[0].toString(),
-			answers = answers.map { it.toString() }.shuffled()
+			answers = answers.map { it.toString() }.shuffled(),
+			sessionId = sessionId,
+			index = index
 		)
 	}
 
 }
 
 private class RapidCalculationQuestionGenerator(
-	private val latexStyleManager: LatexStyleManager
+	private val latexStyleManager: LatexStyleManager,
+	override val sessionId: Int
 ): QuestionGenerator.Generator {
 
 	override fun generateQuestion(
 		gameDifficulty: GameDifficulty,
+		index: Int,
 		id: Int
 	): Question? {
 		val template = when (gameDifficulty) {
@@ -277,18 +316,20 @@ private class RapidCalculationQuestionGenerator(
 		return Question(
 			id = id,
 			question = question,
-			answeredQuestion = question,
 			correctAnswer = answers[0].toString(),
-			answers = answers.map { it.toString() }.shuffled()
+			answers = answers.map { it.toString() }.shuffled(),
+			sessionId = sessionId,
+			index = index
 		)
 	}
 
 }
 
-private class SequencePatternQuestionGenerator: QuestionGenerator.Generator {
+private class SequencePatternQuestionGenerator(override val sessionId: Int): QuestionGenerator.Generator {
 
 	override fun generateQuestion(
 		gameDifficulty: GameDifficulty,
+		index: Int,
 		id: Int
 	): Question {
 		val decoyAnswers = mutableListOf<Int>()
@@ -344,8 +385,9 @@ private class SequencePatternQuestionGenerator: QuestionGenerator.Generator {
 		return Question(
 			id = id,
 			question = question.latex,
-			answeredQuestion = question.replaceInt(QuestionModels.SequencePattern.REPLACEABLE_SEQUENCE_LATEX_ID, answer.toString()),
 			correctAnswer = answer.toString(),
+			sessionId = sessionId,
+			index = index,
 			answers = decoyAnswers
 				.also { it.add(0, answer) }
 				.map { it.toString() }
@@ -355,9 +397,10 @@ private class SequencePatternQuestionGenerator: QuestionGenerator.Generator {
 }
 
 private class TrueOrFalseQuestionGenerator(
-	private val latexStyleManager: LatexStyleManager
+	private val latexStyleManager: LatexStyleManager,
+	override val sessionId: Int
 ): QuestionGenerator.Generator {
-	override fun generateQuestion(gameDifficulty: GameDifficulty, id: Int): Question? {
+	override fun generateQuestion(gameDifficulty: GameDifficulty, index: Int, id: Int): Question? {
 		val models = when (gameDifficulty) {
 			GameDifficulty.Medium, GameDifficulty.Hard -> QuestionModels.TrueOrFalse.models
 			GameDifficulty.Easy -> listOf(
@@ -400,18 +443,20 @@ private class TrueOrFalseQuestionGenerator(
 		return Question(
 			id = id,
 			question = question,
-			answeredQuestion = question,
 			correctAnswer = answer.toString(),
-			answers = listOf(true.toString(), false.toString())
+			answers = listOf(true.toString(), false.toString()),
+			sessionId = sessionId,
+			index = index
 		)
 	}
 }
 
 private class ModuloArithmeticQuestionGenerator(
-	private val latexStyleManager: LatexStyleManager
+	private val latexStyleManager: LatexStyleManager,
+	override val sessionId: Int
 ): QuestionGenerator.Generator {
 
-	override fun generateQuestion(gameDifficulty: GameDifficulty, id: Int): Question {
+	override fun generateQuestion(gameDifficulty: GameDifficulty, index: Int, id: Int): Question {
 		val answers: List<Int>
 		val shouldAGreaterThanB = Random.nextBoolean(75)
 		val b = QuestionRules.ModuloArithmeticRule.RandomValue().getRule(gameDifficulty)
@@ -435,29 +480,28 @@ private class ModuloArithmeticQuestionGenerator(
 		return Question(
 			id = id,
 			question = question.latex,
-			answeredQuestion = question.replaceInt(
-				id = QuestionModels.ModuloArithmetic.REPLACEABLE_MOD_ID_ANSWER,
-				num = (a % b).toString()
-			),
 			correctAnswer = (a % b).toString(),
-			answers = answers.map { it.toString() }
+			answers = answers.map { it.toString() },
+			sessionId = sessionId,
+			index = index
 		)
 	}
 }
 
 private class MatrixQuestionGenerator(
-	private val latexStyleManager: LatexStyleManager
+	private val latexStyleManager: LatexStyleManager,
+	override val sessionId: Int
 ): QuestionGenerator.Generator {
-	override fun generateQuestion(gameDifficulty: GameDifficulty, id: Int): Question? {
+	override fun generateQuestion(gameDifficulty: GameDifficulty, index: Int, id: Int): Question? {
 		// Gunakan coroutine untuk menjalankan generate matrix di background
 		return runBlocking {
 			withContext(Dispatchers.Default) {
-				generateMatrixQuestion(gameDifficulty, id)
+				generateMatrixQuestion(gameDifficulty, index, id)
 			}
 		}
 	}
 
-	private fun generateMatrixQuestion(gameDifficulty: GameDifficulty, id: Int): Question? {
+	private fun generateMatrixQuestion(gameDifficulty: GameDifficulty, index: Int, id: Int): Question? {
 		val model = QuestionModels.Matrix.models.random()
 		val (m, n) = QuestionRules.MatrixRule.RandomSize(
 			shouldSizeBeEquals = Random.nextBoolean(60)
@@ -521,9 +565,10 @@ private class MatrixQuestionGenerator(
 		return Question(
 			id = id,
 			question = question.latex,
-			answeredQuestion = "",
 			correctAnswer = answer,
-			answers = answers.shuffled()
+			answers = answers.shuffled(),
+			sessionId = sessionId,
+			index = index
 		)
 	}
 

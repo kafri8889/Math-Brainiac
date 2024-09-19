@@ -1,8 +1,11 @@
 package com.anafthdev.mathbrainiac.foundation.uicomponent
 
 import android.annotation.SuppressLint
+import android.view.View
 import android.view.ViewGroup
+import android.webkit.ConsoleMessage
 import android.webkit.JavascriptInterface
+import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.runtime.Composable
@@ -18,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.viewinterop.AndroidView
 import com.anafthdev.mathbrainiac.foundation.theme.MbTheme
+import timber.log.Timber
 
 @SuppressLint("SetJavaScriptEnabled", "ClickableViewAccessibility")
 @Composable
@@ -28,6 +32,20 @@ fun MbMathView(
 	state: MbMathState = rememberMbMathState()
 ) {
 	val client = remember { WebViewClient() }
+	val chromeClient = remember {
+		object : WebChromeClient() {
+			override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean {
+				consoleMessage?.let {
+					Timber.d("--------------------------------------------------------")
+					Timber.d("Render update for formula: \"${state.formula}\"")
+					Timber.d("KaTeX - JavaScript Log: ${it.message()} -- line ${it.lineNumber()} of ${it.sourceId()}")
+					Timber.d("--------------------------------------------------------")
+				}
+
+				return true
+			}
+		}
+	}
 
 	AndroidView(
 		factory = { ctx ->
@@ -38,6 +56,7 @@ fun MbMathView(
 				)
 
 				webViewClient = client
+				webChromeClient = chromeClient
 
 				settings.apply {
 					javaScriptEnabled = true
@@ -45,6 +64,15 @@ fun MbMathView(
 					useWideViewPort = true
 					setSupportZoom(false)
 				}
+
+				setLayerType(View.LAYER_TYPE_HARDWARE, null)
+
+				addJavascriptInterface(object : Any() {
+					@JavascriptInterface
+					fun onKaTeXLoaded() {
+						state.onKaTeXLoaded()
+					}
+				}, "Android")
 
 				addJavascriptInterface(
 					LatexRenderCompleteCallback(state.onRenderComplete, state::onFontSizeChanged),
@@ -65,6 +93,8 @@ fun MbMathView(
 			}
 		},
 		update = { webView ->
+			Timber.d("Current formula: ${state.formula}")
+
 			webView.evaluateJavascript("updateFormula(\"\\\\textcolor{${state.argbToHex()}}{${state.formula.replace("\\", "\\\\").replace("'", "\\'")}}\")", null)
 			webView.evaluateJavascript("setKatexFontSize(${state.textSize})", null)
 			webView.setBackgroundColor(containerColor.toArgb())
@@ -80,10 +110,11 @@ fun rememberMbMathState(
 	initialDisplayMode: Boolean = false,
 	initialColor: Color = MbTheme.colorScheme.textDark,
 	onRenderComplete: () -> Unit = {},
-	onFontSizeChange: (Float) -> Unit = {}
+	onFontSizeChange: (Float) -> Unit = {},
+	onKaTeXLoaded: () -> Unit = {}
 ): MbMathState {
 	return remember {
-		MbMathState(initialFormula, initialTextSize, initialColor, initialDisplayMode, onRenderComplete, onFontSizeChange)
+		MbMathState(initialFormula, initialTextSize, initialColor, initialDisplayMode, onRenderComplete, onFontSizeChange, onKaTeXLoaded)
 	}
 }
 
@@ -94,7 +125,8 @@ class MbMathState(
 	initialColor: Color,
 	val displayMode: Boolean,
 	val onRenderComplete: () -> Unit,
-	val onFontSizeChange: (Float) -> Unit
+	val onFontSizeChange: (Float) -> Unit,
+	val onKaTeXLoaded: () -> Unit = {}
 ) {
 
 	var formula: String by mutableStateOf(initialFormula)
@@ -166,6 +198,11 @@ private object MbMathHelper {
             <script type="text/javascript" async
                 src="file:///android_asset/katex/katex.js">
             </script>
+			<script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    Android.onKaTeXLoaded();
+                });
+            </script>
             <link rel="stylesheet" type="text/css" href="file:///android_asset/katex/katex.css">
             <style>
                 body, html {
@@ -199,6 +236,7 @@ private object MbMathHelper {
             </div>
             <script>
                 function updateFormula(newFormula) {
+					console.log("Rendering formula: " + newFormula);  // Log the formula
                     var formulaElement = document.getElementById('formula');
                     formulaElement.innerHTML = ""; // Clear existing content
                     katex.render(newFormula, formulaElement, {

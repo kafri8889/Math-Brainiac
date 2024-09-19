@@ -101,6 +101,10 @@ dependencies {
     kapt(libs.google.dagger.hilt.compiler)
     kapt(libs.androidx.hilt.compiler)
 
+    implementation(libs.androidx.room.ktx)
+    implementation(libs.androidx.room.runtime)
+    ksp(libs.androidx.room.compiler)
+
     implementation(libs.androidx.datastore.datastore)
     implementation(libs.androidx.datastore.preferences)
 
