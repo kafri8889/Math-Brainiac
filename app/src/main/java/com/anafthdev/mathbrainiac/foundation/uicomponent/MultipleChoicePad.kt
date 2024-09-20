@@ -16,7 +16,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -66,18 +65,14 @@ fun MultipleChoicePad(
 	modifier: Modifier = Modifier,
 	correctAnswer: String? = null,
 	padHeight: Dp = ANSWER_PAD_MIN_HEIGHT,
-	onAllPadRendered: () -> Unit = {},
 	onAnswerClicked: (String) -> Unit
 ) {
 
-	var renderedAnswer by remember { mutableIntStateOf(0) }
+	var isCorrect by remember { mutableStateOf<Boolean?>(null) }
 	var selectedAnswer by remember { mutableStateOf<String?>(null) }
 
-	LaunchedEffect(renderedAnswer) {
-		if (renderedAnswer >= answers.size) onAllPadRendered()
-	}
-
 	LaunchedEffect(answers) {
+		isCorrect = null
 		selectedAnswer = null
 	}
 
@@ -90,12 +85,11 @@ fun MultipleChoicePad(
 	) {
 		items(answers) { answer ->
 
+			val isCorrectAnswer = correctAnswer == answer
+
 			val mathState = rememberMbMathState(
 				initialFormula = answer,
 				initialTextSize = "72px",
-				onRenderComplete = {
-					renderedAnswer++
-				}
 			)
 
 			LaunchedEffect(answer) {
@@ -114,8 +108,8 @@ fun MultipleChoicePad(
 					.clip(RoundedCornerShape(8.dp))
 					.background(
 						when {
-							correctAnswer != null && answer == correctAnswer && selectedAnswer != null && selectedAnswer != correctAnswer -> MbTheme.colorScheme.greenContainer
-							selectedAnswer != null && correctAnswer != null && selectedAnswer == answer -> MbTheme.colorScheme.redContainer
+							isCorrect == false && answer == correctAnswer -> MbTheme.colorScheme.greenContainer
+							isCorrect == false && selectedAnswer == answer -> MbTheme.colorScheme.redContainer
 							else -> MbTheme.colorScheme.primary
 						}
 					)
@@ -123,16 +117,16 @@ fun MultipleChoicePad(
 						width = 1.dp,
 						shape = RoundedCornerShape(8.dp),
 						color = when {
-							correctAnswer != null && answer == correctAnswer && selectedAnswer != null && selectedAnswer != correctAnswer -> MbTheme.colorScheme.green
-							selectedAnswer != null && correctAnswer != null && selectedAnswer == answer -> MbTheme.colorScheme.red
+							isCorrect == false && answer == correctAnswer -> MbTheme.colorScheme.green
+							isCorrect == false && selectedAnswer == answer -> MbTheme.colorScheme.red
 							else -> MbTheme.colorScheme.secondary
 						}
 					)
 			) {
 				MbMathView(
 					containerColor = when {
-						correctAnswer != null && answer == correctAnswer && selectedAnswer != null && selectedAnswer != correctAnswer -> MbTheme.colorScheme.greenContainer
-						selectedAnswer != null && correctAnswer != null && selectedAnswer == answer -> MbTheme.colorScheme.redContainer
+						isCorrect == false && answer == correctAnswer -> MbTheme.colorScheme.greenContainer
+						isCorrect == false && selectedAnswer == answer -> MbTheme.colorScheme.redContainer
 						else -> MbTheme.colorScheme.primary
 					},
 					state = mathState,
@@ -145,6 +139,7 @@ fun MultipleChoicePad(
 					modifier = Modifier
 						.matchParentSize()
 						.clickable {
+							if (answer != correctAnswer) isCorrect = false
 							selectedAnswer = answer
 							onAnswerClicked(answer)
 						}
