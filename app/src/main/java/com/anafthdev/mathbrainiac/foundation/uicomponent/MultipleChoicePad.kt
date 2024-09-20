@@ -85,6 +85,8 @@ fun MultipleChoicePad(
 	) {
 		items(answers) { answer ->
 
+			val isCorrectAnswer = correctAnswer == answer
+
 			val mathState = rememberMbMathState(
 				initialFormula = answer,
 				initialTextSize = "72px",
