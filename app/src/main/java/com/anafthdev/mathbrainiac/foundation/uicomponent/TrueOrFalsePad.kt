@@ -36,10 +36,16 @@ private fun TrueOrFalsePadPreview() {
 	}
 }
 
+/**
+ * @param isCorrect if `true`, FalsePad color opacity will be reduced,
+ * if `false`, TruePad color opacity will be reduced, otherwise both color opacity will not be reduced
+ */
 @Composable
 fun TrueOrFalsePad(
     modifier: Modifier = Modifier,
-    trueContainerColor: Color = MbTheme.colorScheme.green,
+	isCorrect: Boolean? = null,
+	correctAnswer: Boolean? = null,
+	trueContainerColor: Color = MbTheme.colorScheme.green,
     trueContentColor: Color = MbTheme.colorScheme.textLight,
     falseContainerColor: Color = MbTheme.colorScheme.red,
     falseContentColor: Color = MbTheme.colorScheme.textLight,
@@ -52,15 +58,15 @@ fun TrueOrFalsePad(
 		modifier = modifier
 	) {
 		PadContainer(
-			contentColor = falseContentColor,
-			containerColor = falseContainerColor,
+			contentColor = falseContentColor.copy(if (isCorrect == false && correctAnswer == true) 0.42f else 1f),
+			containerColor = falseContainerColor.copy(if (isCorrect == false && correctAnswer == true) 0.42f else 1f),
 			painter = painterResource(id = R.drawable.ic_close),
 			onClick = onFalseClicked
 		)
 
 		PadContainer(
-			contentColor = trueContentColor,
-			containerColor = trueContainerColor,
+			contentColor = trueContentColor.copy(if (isCorrect == false && correctAnswer == false) 0.42f else 1f),
+			containerColor = trueContainerColor.copy(if (isCorrect == false && correctAnswer == false) 0.42f else 1f),
 			painter = painterResource(id = R.drawable.ic_check),
 			onClick = onTrueClicked
 		)

@@ -319,6 +319,7 @@ private fun GameScreenInnerContent(
 	onAnswerClicked: (String) -> Unit
 ) {
 	var isKaTeXLoaded by remember { mutableStateOf(false) }
+	var isCorrect by rememberSaveable { mutableStateOf<Boolean?>(null) }
 
 	val mathState = rememberMbMathState(
 		initialFormula = currentQuestion?.question ?: "Question not ready :(",
@@ -330,6 +331,7 @@ private fun GameScreenInnerContent(
 		Timber.d("Current question: $currentQuestion, is math view ready? $isKaTeXLoaded")
 		if (isKaTeXLoaded && currentQuestion != null && currentQuestion.question.isNotBlank()) {
 			mathState.updateFormula(currentQuestion.question)
+			isCorrect = null
 		}
 	}
 
@@ -369,7 +371,6 @@ private fun GameScreenInnerContent(
 
 		Spacer(modifier = Modifier.weight(1f))
 
-		// TODO: Di endless mode, kalo user ga ngejawab sampe waktu habis, padnya ga ngehighlight, fix!
 		when (gamePad) {
 			GamePad.MultipleChoice -> MultipleChoicePad(
 				answers = currentQuestion?.answers?.toImmutableList() ?: persistentListOf(),
@@ -381,10 +382,14 @@ private fun GameScreenInnerContent(
 					.fillMaxWidth(0.92f)
 			)
 			GamePad.TrueOrFalse -> TrueOrFalsePad(
+				isCorrect = isCorrect,
+				correctAnswer = if (isEndlessMode) currentQuestion?.correctAnswer?.toBooleanStrictOrNull() else null,
 				onFalseClicked = {
+					if (false != currentQuestion?.correctAnswer?.toBooleanStrictOrNull()) isCorrect = false
 					onAnswerClicked(false.toString())
 				},
 				onTrueClicked = {
+					if (true != currentQuestion?.correctAnswer?.toBooleanStrictOrNull()) isCorrect = false
 					onAnswerClicked(true.toString())
 				},
 				modifier = Modifier
