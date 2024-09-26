@@ -16,6 +16,9 @@ sealed class Destination {
     data object Settings: Destination()
 
     @Serializable
+    data object Shop: Destination()
+
+    @Serializable
     object GameNav {
         /**
          * @param gameCategory The category of the game

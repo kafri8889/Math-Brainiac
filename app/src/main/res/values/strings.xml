@@ -113,4 +113,21 @@ mathematics, as well as training the ability to make quick decisions.</string>
     <string name="modulo">Modulo</string>
     <string name="style_modulo_summary">Select operator style for modulo</string>
     <string name="style_matrix_summary">Select matrix style</string>
+    <string name="shop">Shop</string>
+    <string name="power_up_ad_free_time_desc">Remove ads from game for 6-24 hours.</string>
+    <string name="power_up_xp_doubler_desc">Double the XP you get for 15 minutes.</string>
+    <string name="power_up_extra_life_desc">Use Extra Life to continue the game in Endless mode when you fail to answer.</string>
+    <string name="power_up_time_freeze_desc">Activate Time Freeze to freeze the remaining time, giving you more time to think about your answer.</string>
+    <string name="power_up_ad_free_time_title">Ad-Free Time</string>
+    <string name="power_up_xp_doubler_title">Xp Doubler</string>
+    <string name="power_up_extra_life_title">Extra Life</string>
+    <string name="power_up_time_freeze_title">Time Freeze</string>
+    <string name="watch_ad">Watch Ad</string>
+    <string name="how_many_would_you_like">How many would you like?</string>
+    <string name="power_up_pack_single">Single</string>
+    <string name="power_up_pack_medium">5 pack</string>
+    <string name="power_up_pack_large">10 pack</string>
+    <string name="buy">Buy</string>
+    <string name="cancel">Cancel</string>
+    <string name="buy_power_up_ad_free_time_desc">Remove ads for 24 hours with coins or watch ads to remove ads for 8 hours.</string>
 </resources>

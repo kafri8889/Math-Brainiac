@@ -51,6 +51,7 @@ import com.anafthdev.mathbrainiac.feature.leaderboard.LeaderboardScreen
 import com.anafthdev.mathbrainiac.feature.leaderboard.LeaderboardViewModel
 import com.anafthdev.mathbrainiac.feature.settings.SettingScreen
 import com.anafthdev.mathbrainiac.feature.settings.SettingViewModel
+import com.anafthdev.mathbrainiac.feature.shop.ShopScreen
 import com.anafthdev.mathbrainiac.foundation.base.sharedHiltViewModel
 import com.anafthdev.mathbrainiac.foundation.common.GameCategory
 import com.anafthdev.mathbrainiac.foundation.extension.fadeMarquee
@@ -196,6 +197,11 @@ private fun MathBrainiac() {
                         navController.navigate(Destination.GameNav.GameOverview(category)) {
                             launchSingleTop = true
                         }
+                    },
+                    onShopClick = {
+                        navController.navigate(Destination.Shop) {
+                            launchSingleTop = true
+                        }
                     }
                 )
             }
@@ -262,6 +268,13 @@ private fun MathBrainiac() {
                         onHomeClick = {
                             navController.popBackStack<Destination.Home>(false)
                         }
+                    )
+                }
+
+                composable<Destination.Shop> { backEntry ->
+                    ShopScreen(
+                        viewModel = hiltViewModel(backEntry),
+                        onNavigationIconClicked = navController::popBackStack
                     )
                 }
             }

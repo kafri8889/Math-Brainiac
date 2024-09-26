@@ -109,4 +109,21 @@ matematika, serta melatih kemampuan dalam membuat keputusan cepat.</string>
     <string name="modulo">Modulus</string>
     <string name="style_modulo_summary">Pilih gaya operator untuk modulus</string>
     <string name="style_matrix_summary">Pilih gaya matriks</string>
+    <string name="shop">Toko</string>
+    <string name="power_up_ad_free_time_desc">Hapus iklan dari game selama 6-24 jam.</string>
+    <string name="power_up_xp_doubler_desc">Gandakan XP yang kamu dapatkan sebanyak dua kali lipat selama 15 menit.</string>
+    <string name="power_up_extra_life_desc">Gunakan Extra Life untuk melanjutkan permainan di mode Endless saat kamu gagal menjawab.</string>
+    <string name="power_up_time_freeze_desc">Aktifkan Time Freeze untuk membekukan waktu yang tersisa, memberi kamu kesempatan lebih lama untuk memikirkan jawaban.</string>
+    <string name="power_up_ad_free_time_title">Bebas Iklan</string>
+    <string name="power_up_xp_doubler_title">Pengganda Xp</string>
+    <string name="power_up_extra_life_title">Nyawa Tambahan</string>
+    <string name="power_up_time_freeze_title">Pembekuan Waktu</string>
+    <string name="watch_ad">Tonton Iklan</string>
+    <string name="how_many_would_you_like">Kamu mau berapa?</string>
+    <string name="power_up_pack_single">1x</string>
+    <string name="power_up_pack_medium">5x</string>
+    <string name="power_up_pack_large">10x</string>
+    <string name="buy">Beli</string>
+    <string name="cancel">Batalkan</string>
+    <string name="buy_power_up_ad_free_time_desc">Hapus iklan selama 24 jam dengan koin atau tonton iklan untuk menghpus iklan selama 8 jam.</string>
 </resources>
