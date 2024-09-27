@@ -59,6 +59,8 @@ import com.anafthdev.mathbrainiac.foundation.localized.LocalizedActivity
 import com.anafthdev.mathbrainiac.foundation.theme.MathBrainiacTheme
 import com.anafthdev.mathbrainiac.foundation.theme.MbTheme
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
 import kotlin.reflect.typeOf
 
 @AndroidEntryPoint
@@ -91,7 +93,6 @@ class MainActivity: LocalizedActivity() {
             }
         }
     }
-
 }
 
 @SuppressLint("UnrememberedGetBackStackEntry")
@@ -282,8 +283,8 @@ private fun MathBrainiac() {
     }
 }
 
-private val navBarRoute = listOf(
+private val navBarRoute = persistentListOf(
     Destination.Home::class.qualifiedName ?: "",
     Destination.Leaderboard::class.qualifiedName ?: "",
     Destination.Settings::class.qualifiedName ?: ""
-)
+).toImmutableList()

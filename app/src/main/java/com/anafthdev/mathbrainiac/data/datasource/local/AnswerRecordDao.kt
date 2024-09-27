@@ -4,7 +4,9 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.RawQuery
 import androidx.room.Update
+import androidx.sqlite.db.SimpleSQLiteQuery
 import com.anafthdev.mathbrainiac.model.AnswerRecord
 import kotlinx.coroutines.flow.Flow
 
@@ -16,6 +18,9 @@ interface AnswerRecordDao {
 
     @Query("select * from AnswerRecord where id = :id")
     fun getAnswerRecordById(id: Int): Flow<AnswerRecord?>
+
+    @RawQuery(observedEntities = [AnswerRecord::class])
+    suspend fun updateAnswerRecords(query: SimpleSQLiteQuery): Int
 
     @Update(onConflict = OnConflictStrategy.REPLACE)
     suspend fun updateAnswerRecord(vararg answerRecord: AnswerRecord)

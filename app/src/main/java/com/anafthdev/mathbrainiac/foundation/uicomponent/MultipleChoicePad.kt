@@ -64,6 +64,7 @@ fun MultipleChoicePad(
 	answers: ImmutableList<String>,
 	modifier: Modifier = Modifier,
 	correctAnswer: String? = null,
+	enableClick: Boolean = true,
 	padHeight: Dp = ANSWER_PAD_MIN_HEIGHT,
 	onAnswerClicked: (String) -> Unit
 ) {
@@ -136,11 +137,14 @@ fun MultipleChoicePad(
 				Box(
 					modifier = Modifier
 						.matchParentSize()
-						.clickable {
-							if (answer != correctAnswer) isCorrect = false
-							selectedAnswer = answer
-							onAnswerClicked(answer)
-						}
+						.clickable(
+							enabled = enableClick,
+							onClick = {
+								if (answer != correctAnswer) isCorrect = false
+								selectedAnswer = answer
+								onAnswerClicked(answer)
+							}
+						)
 				)
 			}
 		}

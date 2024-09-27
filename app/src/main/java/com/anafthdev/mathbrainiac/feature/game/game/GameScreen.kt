@@ -8,21 +8,25 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -45,12 +49,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.anafthdev.mathbrainiac.R
 import com.anafthdev.mathbrainiac.data.GamePad
@@ -62,6 +68,7 @@ import com.anafthdev.mathbrainiac.foundation.common.VibratorManager
 import com.anafthdev.mathbrainiac.foundation.extension.asSp
 import com.anafthdev.mathbrainiac.foundation.theme.MathBrainiacTheme
 import com.anafthdev.mathbrainiac.foundation.theme.MbTheme
+import com.anafthdev.mathbrainiac.foundation.uicomponent.MbButton
 import com.anafthdev.mathbrainiac.foundation.uicomponent.MbButton3D
 import com.anafthdev.mathbrainiac.foundation.uicomponent.MbIconButton
 import com.anafthdev.mathbrainiac.foundation.uicomponent.MbMathView
@@ -128,6 +135,8 @@ fun GameScreen(
 	 * When user press back button or navigation icon, show end game confirmation dialog
 	 */
 	var isEndGameConfirmationBottomSheetVisible by rememberSaveable { mutableStateOf(false) }
+	var isUseExtraLifeConfirmationDialogVisible by rememberSaveable { mutableStateOf(false) }
+	var hasUseExtraLife by rememberSaveable { mutableStateOf(false) }
 	var hasNavigate by remember { mutableStateOf(false) }
 
 	BackHandler {
@@ -170,6 +179,23 @@ fun GameScreen(
 		}
 	}
 
+	if (isUseExtraLifeConfirmationDialogVisible) {
+		UseExtraLifeConfirmationDialog(
+			ownedExtraLife = state.powerUpPreference.ownedExtraLife,
+			onConfirmClicked = {
+				isUseExtraLifeConfirmationDialogVisible = false
+				hasUseExtraLife = true
+
+				viewModel.useExtraLife()
+				viewModel.enableAnswerPad()
+				gameSessionViewModel.endSessionOrContinue(continueSession = true)
+			},
+			onDenyClicked = {
+				gameSessionViewModel.endSessionOrContinue(continueSession = false)
+			}
+		)
+	}
+
 	SideEffect {
 		if (gameSessionViewModel.isSessionRunning) {
 			viewModel.startCountDownTimer(gameSessionViewModel::startTimer)
@@ -178,12 +204,20 @@ fun GameScreen(
 
 	LaunchedEffect(Unit) {
 		gameSessionViewModel.event.collect { event ->
-			if (event is GameSessionEvent.GameFinished && !hasNavigate) {
+			if (event is GameSessionEvent.GameFinished) {
+				viewModel.disableAnswerPad()
+
 				if (session?.isEndlessMode == true) {
 					if (state.vibrationEnabled) vibrationManager.vibrate(500)
-					delay(2.seconds)
-				}
+					if (!hasUseExtraLife && state.powerUpPreference.ownedExtraLife > 0) {
+						isUseExtraLifeConfirmationDialogVisible = true
+					} else gameSessionViewModel.endSessionOrContinue(continueSession = false)
 
+					delay(2.seconds)
+				} else gameSessionViewModel.endSessionOrContinue(continueSession = false)
+			}
+
+			if (event is GameSessionEvent.SessionEnded && !hasNavigate) {
 				onGameFinished(event.isNewHighScore, event.isValid)
 				hasNavigate = true
 			}
@@ -280,6 +314,7 @@ private fun GameScreenContent(
 					timeLeft = gameSessionState.timeLeft,
 					maxTime = session?.maxTime ?: 0,
 					gamePad = state.gamePad,
+					canAnswer = state.canAnswer,
 					gameCategory = session?.gameCategory ?: GameCategory.FractionSimplification,
 					currentQuestion = currentQuestion,
 					isEndlessMode = session?.isEndlessMode == true,
@@ -312,6 +347,7 @@ private fun GameScreenInnerContent(
 	timeLeft: Int,
 	maxTime: Int,
 	gamePad: GamePad,
+	canAnswer: Boolean,
 	gameCategory: GameCategory,
 	currentQuestion: Question?,
 	isEndlessMode: Boolean,
@@ -374,6 +410,7 @@ private fun GameScreenInnerContent(
 		when (gamePad) {
 			GamePad.MultipleChoice -> MultipleChoicePad(
 				answers = currentQuestion?.answers?.toImmutableList() ?: persistentListOf(),
+				enableClick = canAnswer,
 				onAnswerClicked = onAnswerClicked,
 				correctAnswer = if (isEndlessMode) currentQuestion?.correctAnswer ?: "" else null,
 				padHeight = if (gameCategory == GameCategory.Matrix) 96.dp
@@ -383,6 +420,7 @@ private fun GameScreenInnerContent(
 			)
 			GamePad.TrueOrFalse -> TrueOrFalsePad(
 				isCorrect = isCorrect,
+				enableClick = canAnswer,
 				correctAnswer = if (isEndlessMode) currentQuestion?.correctAnswer?.toBooleanStrictOrNull() else null,
 				onFalseClicked = {
 					if (false != currentQuestion?.correctAnswer?.toBooleanStrictOrNull()) isCorrect = false
@@ -401,6 +439,67 @@ private fun GameScreenInnerContent(
 
 		Spacer(modifier = Modifier.height(16.dp))
 	}
+}
+
+@Composable
+fun UseExtraLifeConfirmationDialog(
+	ownedExtraLife: Int,
+	modifier: Modifier = Modifier,
+	onConfirmClicked: () -> Unit,
+	onDenyClicked: () -> Unit
+) {
+	AlertDialog(
+		onDismissRequest = onDenyClicked,
+		modifier = modifier,
+		properties = DialogProperties(
+			dismissOnBackPress = false,
+			dismissOnClickOutside = false
+		),
+		title = {
+			Text(stringResource(R.string.use_extra_life_confirmation_title))
+		},
+		text = {
+			Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+				Text(stringResource(R.string.use_extra_life_confirmation_text))
+
+				Row(
+					verticalAlignment = Alignment.CenterVertically,
+					horizontalArrangement = Arrangement.spacedBy(8.dp)
+				) {
+					Image(
+						painter = painterResource(R.drawable.ic_extra_life),
+						contentDescription = null,
+						modifier = Modifier
+							.size(24.dp)
+					)
+
+					Text(ownedExtraLife.toString())
+				}
+			}
+		},
+		icon = {
+			Image(
+				painter = painterResource(R.drawable.ic_extra_life),
+				contentDescription = null,
+				modifier = Modifier
+					.size(48.dp)
+			)
+		},
+		confirmButton = {
+			MbButton(
+				onClick = onConfirmClicked
+			) {
+				Text(stringResource(R.string.yes))
+			}
+		},
+		dismissButton = {
+			TextButton(
+				onClick = onDenyClicked
+			) {
+				Text(stringResource(R.string.no))
+			}
+		}
+	)
 }
 
 @Composable

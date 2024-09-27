@@ -3,6 +3,7 @@ package com.anafthdev.mathbrainiac.feature.game.game
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.anafthdev.mathbrainiac.data.GamePad
+import com.anafthdev.mathbrainiac.data.repository.PowerUpPreferenceRepository
 import com.anafthdev.mathbrainiac.data.repository.SettingPreferenceRepository
 import com.anafthdev.mathbrainiac.foundation.base.BaseViewModel
 import com.anafthdev.mathbrainiac.foundation.common.Timer
@@ -16,6 +17,7 @@ import kotlin.time.Duration.Companion.seconds
 @HiltViewModel
 class GameViewModel @Inject constructor(
 	private val settingPreferenceRepository: SettingPreferenceRepository,
+	private val powerUpPreferenceRepository: PowerUpPreferenceRepository,
 	savedStateHandle: SavedStateHandle
 ): BaseViewModel<GameState>(
 	savedStateHandle = savedStateHandle,
@@ -59,6 +61,42 @@ class GameViewModel @Inject constructor(
 						vibrationEnabled = it.vibrationEnabled
 					)
 				}
+			}
+		}
+
+		viewModelScope.launch {
+			powerUpPreferenceRepository.powerUpPreference.collectLatest { pref ->
+				updateState {
+					copy(
+						powerUpPreference = pref
+					)
+				}
+			}
+		}
+	}
+
+	fun disableAnswerPad() {
+		updateState {
+			copy(
+				canAnswer = false
+			)
+		}
+	}
+
+	fun enableAnswerPad() {
+		updateState {
+			copy(
+				canAnswer = true
+			)
+		}
+	}
+
+	fun useExtraLife() {
+		viewModelScope.launch {
+			powerUpPreferenceRepository.setPowerUpPreference {
+				it.copy(
+					ownedExtraLife = it.ownedExtraLife - 1
+				)
 			}
 		}
 	}

@@ -1,5 +1,6 @@
 package com.anafthdev.mathbrainiac.feature.home
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -23,6 +24,7 @@ import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -91,6 +93,7 @@ fun HomeScreen(
 
 }
 
+@SuppressLint("UnusedContentLambdaTargetStateParameter")
 @OptIn(ExperimentalGlideComposeApi::class)
 @Composable
 private fun HomeScreenContent(
@@ -100,6 +103,8 @@ private fun HomeScreenContent(
     onCategoryClicked: (GameCategory) -> Unit,
     onShopClick: () -> Unit
 ) {
+    val context = LocalContext.current
+
     Column(modifier) {
         MbTopAppBar(
             title = {
@@ -144,34 +149,25 @@ private fun HomeScreenContent(
             }
         )
 
-        LazyGridGameCategory(
-            col = if (windowSizeClass.widthSizeClass == WindowWidthSizeClass.Expanded) 3 else 2,
-            onCategoryClicked = onCategoryClicked
-        )
-    }
-}
-
-@Composable
-private fun LazyGridGameCategory(
-    modifier: Modifier = Modifier,
-    col: Int = 2,
-    onCategoryClicked: (GameCategory) -> Unit
-) {
-    LazyVerticalStaggeredGrid(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalItemSpacing = 8.dp,
-        columns = StaggeredGridCells.Fixed(col),
-        contentPadding = PaddingValues(8.dp),
-        modifier = modifier
-    ) {
-        items(GameCategory.entries) { category ->
-            Box(Modifier.fillMaxSize()) {
-                GameCategoryItem(
-                    category = category,
-                    onClick = {
-                        onCategoryClicked(category)
+        // Force lazy list to recompose when language changes
+        key(context.resources.configuration.locales[0].country) {
+            LazyVerticalStaggeredGrid(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalItemSpacing = 8.dp,
+                columns = StaggeredGridCells.Fixed(if (windowSizeClass.widthSizeClass == WindowWidthSizeClass.Expanded) 3 else 2),
+                contentPadding = PaddingValues(8.dp),
+                modifier = modifier
+            ) {
+                items(GameCategory.entries, key = { it.hashCode() }) { category ->
+                    Box(Modifier.fillMaxSize()) {
+                        GameCategoryItem(
+                            category = category,
+                            onClick = {
+                                onCategoryClicked(category)
+                            }
+                        )
                     }
-                )
+                }
             }
         }
     }

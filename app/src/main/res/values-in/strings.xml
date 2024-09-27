@@ -128,4 +128,8 @@ matematika, serta melatih kemampuan dalam membuat keputusan cepat.</string>
     <string name="buy_power_up_ad_free_time_desc">Hapus iklan selama 24 jam dengan koin atau tonton iklan untuk menghpus iklan selama 8 jam.</string>
     <string name="not_enough_coins">Koin tidak cukup</string>
     <string name="purchase_successful">Pembelian berhasil</string>
+    <string name="use_extra_life_confirmation_text">Ingin melanjutkan permainan? Gunakan Extra Life untuk mengabaikan kesalahan ini dan lanjutkan permainan. Pilih \"Ya\" untuk menggunakannya atau \"Tidak\" untuk mengakhiri permainan.</string>
+    <string name="use_extra_life_confirmation_title">Gunakan nyawa tambahan?</string>
+    <string name="yes">Ya</string>
+    <string name="no">Tidak</string>
 </resources>

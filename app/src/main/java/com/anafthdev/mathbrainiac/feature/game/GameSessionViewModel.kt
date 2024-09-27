@@ -50,9 +50,6 @@ class GameSessionViewModel @Inject constructor(
     defaultState = GameSessionState()
 ) {
 
-//    private val _answerRecords = mutableListOf<AnswerRecord>()
-//    val answerRecords: List<AnswerRecord> = _answerRecords
-
     /**
      * The current session ID
      */
@@ -160,13 +157,7 @@ class GameSessionViewModel @Inject constructor(
 
                     updateState {
                         copy(
-                            correctAnswerCount = correctAnswerCount + if (answer.answer == question.correctAnswer) 1 else 0,
-//                            score = score + if (answer.answer == question.correctAnswer) {
-//                                ((gameDifficulty.baseXp + (answer.timeLeft * 10)) * gameDifficulty.scoreMultiplier).toInt()
-//                            } else 0,
-//                            xp = xp + if (answer.answer == question.correctAnswer) {
-//                                gameDifficulty.baseXp + (answer.timeLeft * gameDifficulty.xpMultiplier)
-//                            } else 0
+                            correctAnswerCount = correctAnswerCount + if (answer.answer == question.correctAnswer) 1 else 0
                         )
                     }
 
@@ -183,17 +174,14 @@ class GameSessionViewModel @Inject constructor(
 
                     stopTimer()
 
-//                    val validatedAnswerRecords = validateAnswer()
-
-//                    updateState {
-//                        copy(
-//                            answerRecords = validatedAnswerRecords
-//                        )
-//                    }
-
                     val isGameValid = true
 
                     viewModelScope.launch {
+                        if (currentSession.value?.isEndlessMode == true) {
+                            val nextQuestions = questions.value.slice(state.value.currentQuestionIndex + 1..questions.value.lastIndex)
+                            questionRepository.deleteQuestion(*nextQuestions.toTypedArray())
+                        }
+
                         var isNewHighScore = false
 
                         if (isGameValid) {
@@ -243,53 +231,17 @@ class GameSessionViewModel @Inject constructor(
                             // Invalid game
                             updateState {
                                 copy(
-                                    correctAnswerCount = 0,
-//                                    score = 0,
-//                                    xp = 0
+                                    correctAnswerCount = 0
                                 )
                             }
                         }
 
-//                        if (currentSession.value?.isEndlessMode == true) updateState {
-//                            copy(
-//                                questions = if (questions.size <= QUESTION_ADDITION) {
-//                                    questions.take(QUESTION_ADDITION)
-//                                } else questions.dropLast(QUESTION_ADDITION)  // Remove the generated last question
-//                            )
-//                        }
-
-                        sendEvent(GameSessionEvent.GameFinished(isNewHighScore, isGameValid))
+                        sendEvent(GameSessionEvent.SessionEnded(isNewHighScore, isGameValid))
                     }
                 }
             }
         )
     }
-
-//    /**
-//     * Validate the game result
-//     *
-//     * @return `true` if the game in current session is valid, false otherwise
-//     */
-//    private fun validateGame(records: List<AnswerRecord>): Boolean {
-//        var valid = true
-//
-//        var totalTime = 0
-//        var correctAnswer = 0
-//
-//        Timber.d("questions: ${questions.value}, records: $records")
-//        for (i in questions.value.indices) {
-//            // TODO: Index out of bounds
-//            if (questions.value[i].correctAnswer == records[i].answer) correctAnswer++
-//            totalTime += records[i].timeLeft
-//        }
-//
-//        // if total time greater than max time * 97% (threshold), then invalid
-//        if (totalTime >= (currentSession.value?.maxTime ?: 0) * 10 * (97f/100f)) valid = false
-//        // if correct answer greater than question size * 60% (threshold), then valid
-//        if (correctAnswer >= 10 * (60f/100f)) valid = true
-//
-//        return valid
-//    }
 
     /**
      * Validate or manipulate answer before sending to game result screen.
@@ -349,7 +301,8 @@ class GameSessionViewModel @Inject constructor(
             val state = state.value
 
             if (state.currentQuestionIndex + 1 >= questions.value.size && currentSession.value?.isEndlessMode != true) {
-                sessionListener?.onGameFinished()
+                stopTimer()
+                sendEvent(GameSessionEvent.GameFinished)
                 return@launch
             }
 
@@ -374,6 +327,27 @@ class GameSessionViewModel @Inject constructor(
 
             startTimer()
         }
+    }
+
+    /**
+     * Function to determine if the session should be ended or continue.
+     *
+     * @param continueSession If `true`, the session will be continued, otherwise the session will be ended.
+     */
+    fun endSessionOrContinue(continueSession: Boolean) {
+        if (continueSession) {
+            viewModelScope.launch {
+                // Change current question answer record to true answer
+                questions.value.getOrNull(state.value.currentQuestionIndex)?.let { question ->
+                    answerRecordRepository.updateAnswerRecord(
+                        questionID = question.id,
+                        answer = question.correctAnswer
+                    )
+                }
+
+                nextQuestion()
+            }
+        } else sessionListener?.onGameFinished()
     }
 
     /**
@@ -483,11 +457,10 @@ class GameSessionViewModel @Inject constructor(
 
             if (currentSession.value?.isEndlessMode == true && !isCorrect) {
                 viewModelScope.launch {
-                    val nextQuestions = questions.value.slice(state.value.currentQuestionIndex + 1..questions.value.lastIndex)
-                    questionRepository.deleteQuestion(*nextQuestions.toTypedArray())
+                    pauseTimer()
+                    sendEvent(GameSessionEvent.GameFinished)
                 }
 
-                sessionListener?.onGameFinished()
                 return
             }
 
@@ -513,10 +486,6 @@ class GameSessionViewModel @Inject constructor(
 
     fun pauseTimer() {
         timer.pause()
-    }
-
-    fun resumeTimer() {
-        timer.resume()
     }
 
     interface SessionListener {

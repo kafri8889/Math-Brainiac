@@ -45,6 +45,7 @@ fun TrueOrFalsePad(
     modifier: Modifier = Modifier,
 	isCorrect: Boolean? = null,
 	correctAnswer: Boolean? = null,
+	enableClick: Boolean = true,
 	trueContainerColor: Color = MbTheme.colorScheme.green,
     trueContentColor: Color = MbTheme.colorScheme.textLight,
     falseContainerColor: Color = MbTheme.colorScheme.red,
@@ -60,6 +61,7 @@ fun TrueOrFalsePad(
 		PadContainer(
 			contentColor = falseContentColor.copy(if (isCorrect == false && correctAnswer == true) 0.42f else 1f),
 			containerColor = falseContainerColor.copy(if (isCorrect == false && correctAnswer == true) 0.42f else 1f),
+			enableClick = enableClick,
 			painter = painterResource(id = R.drawable.ic_close),
 			onClick = onFalseClicked
 		)
@@ -67,6 +69,7 @@ fun TrueOrFalsePad(
 		PadContainer(
 			contentColor = trueContentColor.copy(if (isCorrect == false && correctAnswer == false) 0.42f else 1f),
 			containerColor = trueContainerColor.copy(if (isCorrect == false && correctAnswer == false) 0.42f else 1f),
+			enableClick = enableClick,
 			painter = painterResource(id = R.drawable.ic_check),
 			onClick = onTrueClicked
 		)
@@ -79,6 +82,7 @@ private fun PadContainer(
 	containerColor: Color,
 	painter: Painter,
 	modifier: Modifier = Modifier,
+	enableClick: Boolean = true,
 	onClick: () -> Unit
 ) {
 	Box(
@@ -90,7 +94,10 @@ private fun PadContainer(
 			)
 			.clip(CircleShape)
 			.background(containerColor)
-			.clickable { onClick() }
+			.clickable(
+				enabled = enableClick,
+				onClick = onClick
+			)
 	) {
 		Icon(
 			painter = painter,

@@ -99,8 +99,6 @@ fun GameCategoryItem(
                             GameCategory.FractionSimplification -> R.drawable.ic_frac_simple
                             GameCategory.RapidCalculations -> R.drawable.ic_flash_circle
                             GameCategory.Matrix -> R.drawable.ic_matrix
-//                            GameCategory.Trigonometry -> R.drawable.ic_trigonometry
-//                            GameCategory.Random -> R.drawable.ic_shuffle
                             else -> throw UnsupportedOperationException("The ${category.name} category has no icon, create your own icon with composable!")
                         }
                     ),
