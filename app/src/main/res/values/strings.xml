@@ -130,4 +130,6 @@ mathematics, as well as training the ability to make quick decisions.</string>
     <string name="buy">Buy</string>
     <string name="cancel">Cancel</string>
     <string name="buy_power_up_ad_free_time_desc">Remove ads for 24 hours with coins or watch ads to remove ads for 8 hours.</string>
+    <string name="not_enough_coins">Not enough coins</string>
+    <string name="purchase_successful">Purchase successful</string>
 </resources>

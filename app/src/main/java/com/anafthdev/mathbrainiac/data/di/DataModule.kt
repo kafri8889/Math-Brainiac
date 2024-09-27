@@ -2,6 +2,7 @@ package com.anafthdev.mathbrainiac.data.di
 
 import com.anafthdev.mathbrainiac.data.repository.AnswerRecordRepository
 import com.anafthdev.mathbrainiac.data.repository.HighScoreRepository
+import com.anafthdev.mathbrainiac.data.repository.PowerUpPreferenceRepository
 import com.anafthdev.mathbrainiac.data.repository.QuestionRepository
 import com.anafthdev.mathbrainiac.data.repository.SessionRepository
 import com.anafthdev.mathbrainiac.data.repository.SettingPreferenceRepository
@@ -9,6 +10,7 @@ import com.anafthdev.mathbrainiac.data.repository.UserCredentialRepository
 import com.anafthdev.mathbrainiac.data.repository.UserPreferenceRepository
 import com.anafthdev.mathbrainiac.data.repository.impl.AnswerRecordRepositoryImpl
 import com.anafthdev.mathbrainiac.data.repository.impl.HighScoreRepositoryImpl
+import com.anafthdev.mathbrainiac.data.repository.impl.PowerUpPreferenceRepositoryImpl
 import com.anafthdev.mathbrainiac.data.repository.impl.QuestionRepositoryImpl
 import com.anafthdev.mathbrainiac.data.repository.impl.SessionRepositoryImpl
 import com.anafthdev.mathbrainiac.data.repository.impl.SettingPreferenceRepositoryImpl
@@ -57,5 +59,10 @@ abstract class DataModule {
     abstract fun bindAnswerRecordRepository(
         repository: AnswerRecordRepositoryImpl
     ): AnswerRecordRepository
+
+    @Binds
+    abstract fun bindOwnedPowerUpRepository(
+        repository: PowerUpPreferenceRepositoryImpl
+    ): PowerUpPreferenceRepository
 
 }

@@ -2,6 +2,7 @@ package com.anafthdev.mathbrainiac.feature.shop
 
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -33,6 +34,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -47,6 +49,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Fill
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -59,6 +63,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.anafthdev.mathbrainiac.R
 import com.anafthdev.mathbrainiac.data.PowerUp
 import com.anafthdev.mathbrainiac.data.PowerUpPack
+import com.anafthdev.mathbrainiac.foundation.extension.toast
 import com.anafthdev.mathbrainiac.foundation.theme.MathBrainiacTheme
 import com.anafthdev.mathbrainiac.foundation.theme.MbTheme
 import com.anafthdev.mathbrainiac.foundation.uicomponent.MbButton3D
@@ -66,6 +71,7 @@ import com.anafthdev.mathbrainiac.foundation.uicomponent.MbIconButton
 import com.anafthdev.mathbrainiac.foundation.uicomponent.MbTopAppBar
 import com.anafthdev.mathbrainiac.foundation.uicomponent.MbTopAppBarAction
 import kotlinx.coroutines.launch
+import kotlin.time.Duration
 
 @Preview(showSystemUi = true)
 @Composable
@@ -81,12 +87,25 @@ private fun ShopScreenContentPreview() {
     }
 }
 
+@Preview
+@Composable
+private fun AdFreeTimeCountdownIndicatorPreview() {
+    MathBrainiacTheme {
+        AdFreeTimeCountdownIndicator(
+            timeLeft = Duration.parse("4h 59m 59s"),
+            fraction = { 0.7f }
+        )
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ShopScreen(
     viewModel: ShopViewModel,
     onNavigationIconClicked: () -> Unit
 ) {
+
+    val context = LocalContext.current
 
     val state by viewModel.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
@@ -122,10 +141,14 @@ fun ShopScreen(
                 BuyAdFreePowerUpSheet(
                     onDismissRequest = dismissSheet,
                     onBuyClicked = {
-
+                        if (viewModel.canBuyPowerUp(selectedPowerUp!!, PowerUpPack.Single)) {
+                            viewModel.buyPowerUp(PowerUp.AdFreeTime, PowerUpPack.Single)
+                            context.toast(context.getString(R.string.purchase_successful))
+                        } else context.toast(context.getString(R.string.not_enough_coins))
+                        dismissSheet()
                     },
                     onWatchAdClicked = {
-
+                        dismissSheet()
                     },
                     modifier = Modifier
                         .padding(16.dp)
@@ -133,10 +156,22 @@ fun ShopScreen(
             } else {
                 BuyPowerUpSheet(
                     powerUp = selectedPowerUp!!,
-                    owned = 0,
                     onDismissRequest = dismissSheet,
+                    singlePowerUpPackDiscount = state.singlePowerUpPackDiscount,
+                    mediumPowerUpPackDiscount = state.mediumPowerUpPackDiscount,
+                    largePowerUpPackDiscount = state.largePowerUpPackDiscount,
+                    owned = when (selectedPowerUp!!) {
+                        PowerUp.AdFreeTime -> state.powerUpPreference.ownedAdFreeTime
+                        PowerUp.XpDoubler -> state.powerUpPreference.ownedXpDoubler
+                        PowerUp.ExtraLife -> state.powerUpPreference.ownedExtraLife
+                        PowerUp.TimeFreeze -> state.powerUpPreference.ownedTimeFreeze
+                    },
                     onBuyClicked = { powerUpPack ->
-                        viewModel.buyPowerUp(selectedPowerUp!!, powerUpPack)
+                        if (viewModel.canBuyPowerUp(selectedPowerUp!!, powerUpPack)) {
+                            viewModel.buyPowerUp(selectedPowerUp!!, powerUpPack)
+                            context.toast(context.getString(R.string.purchase_successful))
+                        } else context.toast(context.getString(R.string.not_enough_coins))
+
                         dismissSheet()
                     },
                     modifier = Modifier
@@ -208,44 +243,52 @@ fun ShopScreenContent(
         }
 
         items(PowerUp.entries) { powerUp ->
+
             ShopItem(
                 powerUp = powerUp,
                 priceIndicators = {
-                    PriceIndicator(
-                        icon = {
-                            Image(
-                                painter = painterResource(R.drawable.ic_mb_coin),
-                                contentDescription = null
-                            )
-                        },
-                        price = {
-                            Text(
-                                text = powerUp.defaultPrice.toString(),
-                                style = MaterialTheme.typography.bodySmall,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    )
-
-                    if (powerUp == PowerUp.AdFreeTime) {
+                    if (powerUp == PowerUp.AdFreeTime && state.powerUpPreference.isAdFree) {
+                        AdFreeTimeCountdownIndicator(
+                            timeLeft = state.adFreeTimeLeft,
+                            fraction = {
+                                ShopViewModel.getFraction(
+                                    startTime = state.powerUpPreference.adFreeFrom,
+                                    currentTime = System.currentTimeMillis(),
+                                    expireTime = state.powerUpPreference.adFreeUntil
+                                ).coerceIn(0f, 1f)
+                            }
+                        )
+                    } else {
                         PriceIndicator(
                             icon = {
                                 Image(
-                                    painter = painterResource(R.drawable.ic_play_circle),
+                                    painter = painterResource(R.drawable.ic_mb_coin),
                                     contentDescription = null
                                 )
                             },
                             price = {
-                                Text(
-                                    text = stringResource(R.string.watch_ad),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    fontWeight = FontWeight.Bold
-                                )
+                                Text(powerUp.defaultPrice.toString())
                             }
                         )
+
+                        if (powerUp == PowerUp.AdFreeTime && state.powerUpPreference.ownedAdFreeTime <= 0) {
+                            PriceIndicator(
+                                icon = {
+                                    Image(
+                                        painter = painterResource(R.drawable.ic_play_circle),
+                                        contentDescription = null
+                                    )
+                                },
+                                price = {
+                                    Text(stringResource(R.string.watch_ad))
+                                }
+                            )
+                        }
                     }
                 },
                 onClick = {
+                    if (powerUp == PowerUp.AdFreeTime && state.powerUpPreference.isAdFree) return@ShopItem
+
                     onPowerUpClicked(powerUp)
                 },
                 modifier = Modifier
@@ -342,6 +385,9 @@ private fun BuyAdFreePowerUpSheet(
 private fun BuyPowerUpSheet(
     powerUp: PowerUp,
     owned: Int,
+    singlePowerUpPackDiscount: Int,
+    mediumPowerUpPackDiscount: Int,
+    largePowerUpPackDiscount: Int,
     modifier: Modifier = Modifier,
     onBuyClicked: (PowerUpPack) -> Unit,
     onDismissRequest: () -> Unit
@@ -447,7 +493,14 @@ private fun BuyPowerUpSheet(
                         )
 
                         Text(
-                            text = powerUp.defaultPrice.toString(),
+                            text = pack.calculatePrice(
+                                price = powerUp.defaultPrice,
+                                discount = when (pack) {
+                                    PowerUpPack.Single -> singlePowerUpPackDiscount
+                                    PowerUpPack.Medium -> mediumPowerUpPackDiscount
+                                    PowerUpPack.Large -> largePowerUpPackDiscount
+                                }
+                            ).toString(),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -502,6 +555,7 @@ private fun BuyPowerUpSheet(
 private fun ShopItem(
     powerUp: PowerUp,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     priceIndicators: @Composable FlowRowScope.() -> Unit = {
         PriceIndicator(
             icon = {
@@ -511,11 +565,7 @@ private fun ShopItem(
                 )
             },
             price = {
-                Text(
-                    text = powerUp.defaultPrice.toString(),
-                    style = MaterialTheme.typography.bodySmall,
-                    fontWeight = FontWeight.Bold
-                )
+                Text(powerUp.defaultPrice.toString())
             }
         )
     },
@@ -525,6 +575,7 @@ private fun ShopItem(
     Card(
         onClick = onClick,
         modifier = modifier,
+        enabled = enabled,
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
             containerColor = MbTheme.colorScheme.primaryContainer
@@ -575,6 +626,46 @@ private fun ShopItem(
     }
 }
 
+/**
+ * @param timeLeft The time left to countdown
+ * @param fraction The fraction of the time left
+ */
+@Composable
+fun AdFreeTimeCountdownIndicator(
+    timeLeft: Duration,
+    fraction: () -> Float,
+    modifier: Modifier = Modifier
+) {
+    val primary2 = MbTheme.colorScheme.primary2
+
+    PriceIndicator(
+        modifier = modifier,
+        icon = {
+            Canvas(
+                modifier = Modifier
+                    .size(24.dp)
+            ) {
+                drawArc(
+                    color = primary2,
+                    startAngle = 270f,
+                    sweepAngle = -360 * (1f - fraction()),
+                    useCenter = true,
+                    style = Fill
+                )
+            }
+        },
+        price = {
+            Text(
+                timeLeft.toComponents { hours, minutes, seconds, _ ->
+                    "${if (hours < 10) "0$hours" else hours}:" +
+                    "${if (minutes < 10) "0$minutes" else minutes}:" +
+                    "${if (seconds < 10) "0$seconds" else seconds}"
+                }
+            )
+        }
+    )
+}
+
 @Composable
 private fun PriceIndicator(
     modifier: Modifier = Modifier,
@@ -588,6 +679,11 @@ private fun PriceIndicator(
     ) {
         icon()
 
-        price()
+        ProvideTextStyle(
+            content = price,
+            value = MaterialTheme.typography.bodySmall.copy(
+                fontWeight = FontWeight.Bold
+            )
+        )
     }
 }

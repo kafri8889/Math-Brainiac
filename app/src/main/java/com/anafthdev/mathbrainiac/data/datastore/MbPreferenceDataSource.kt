@@ -15,12 +15,14 @@ class MbPreferenceDataSource @Inject constructor(
     private val userCredentialDataStore: DataStore<ProtoUserCredential>,
     private val settingPreferenceDataStore: DataStore<ProtoSettingPreference>,
     private val highScoreDataStore: DataStore<ProtoHighScore>,
+    private val ownedPowerUpDataStore: DataStore<ProtoPowerUpPreference>
 ) {
 
     val userPreference: Flow<ProtoUserPreference> = userPreferenceDataStore.data
     val userCredential: Flow<ProtoUserCredential> = userCredentialDataStore.data
     val settingPreference: Flow<ProtoSettingPreference> = settingPreferenceDataStore.data
     val highScore: Flow<ProtoHighScore> = highScoreDataStore.data
+    val ownedPowerUp: Flow<ProtoPowerUpPreference> = ownedPowerUpDataStore.data
 
     suspend fun setXp(xp: (ProtoUserPreference) -> Long) {
         userPreferenceDataStore.updateData {
@@ -187,6 +189,12 @@ class MbPreferenceDataSource @Inject constructor(
             it.copy(
                 styleMatrix = style(it).ordinal
             )
+        }
+    }
+
+    suspend fun setPowerUpPreference(powerUp: (ProtoPowerUpPreference) -> ProtoPowerUpPreference) {
+        ownedPowerUpDataStore.updateData {
+            powerUp(it)
         }
     }
 

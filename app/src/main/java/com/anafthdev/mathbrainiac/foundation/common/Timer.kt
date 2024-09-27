@@ -15,12 +15,21 @@ class Timer(
 	private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 ) {
 
-	private var isPaused: Boolean = false
+	private var isRunning: Boolean = false
 	private var timerType: TimerType = TimerType.CountDown
 	private var countUpData: CountUpData? = null
 	private var countDownData: CountDownData? = null
 	private var timeListener: TimeListener? = null
 	private var job: Job? = null
+
+	fun isRunning(): Boolean = isRunning
+
+	fun getElapsedTime(): Duration {
+		return when (timerType) {
+			TimerType.CountDown -> countDownData?.timeLeft ?: Duration.ZERO
+			TimerType.CountUp -> countUpData?.elapsed ?: Duration.ZERO
+		}
+	}
 
 	fun setTimeListener(listener: TimeListener) {
 		timeListener = listener
@@ -28,10 +37,12 @@ class Timer(
 
 	fun start() {
 		job?.start()
+		isRunning = true
 	}
 
 	fun stop() {
-		job?.cancel(CancellationException("Cancelled by user"))
+		job?.cancel(CancellationException("Cancelled or stopped by user"))
+		isRunning = false
 	}
 
 	/**
@@ -42,7 +53,7 @@ class Timer(
 		job = null
 		countDownData = null
 		countUpData = null
-		isPaused = false
+		isRunning = false
 		timerType = TimerType.CountDown
 	}
 
@@ -50,14 +61,14 @@ class Timer(
 		job?.cancel()
 		job = null
 
-		isPaused = true
+		isRunning = false
 	}
 
 	fun resume() {
-		Timber.d("Resume: $isPaused, $countDownData, $countUpData")
+		Timber.d("Resume: $isRunning, $countDownData, $countUpData")
 
-		if (isPaused && (countDownData != null || countUpData != null)) {
-			isPaused = false
+		if (!isRunning && (countDownData != null || countUpData != null)) {
+			isRunning = true
 			if (timerType == TimerType.CountDown) countDown(
 				countDownData!!.timeLeft,
 				countDownData!!.interval
@@ -68,22 +79,23 @@ class Timer(
 	fun countDown(future: Duration, interval: Duration) {
 		timerType = TimerType.CountDown
 
+		countDownData = CountDownData(
+			interval = interval,
+			timeLeft = future
+		)
+
 		job?.cancel()
 		job = null
 		job = scope.launch(
 			start = CoroutineStart.LAZY
 		) {
-			countDownData = CountDownData(
-                interval = interval,
-                timeLeft = future
-            )
-
 			while (true) {
                 delay(interval)
 				if (countDownData != null) {
 					countDownData!!.timeLeft -= interval
 					if (countDownData!!.timeLeft.isNegative()) {
 						timeListener?.onFinish()
+						stop()
 						break
 					} else timeListener?.onTick(countDownData!!.timeLeft)
 				}
@@ -92,16 +104,16 @@ class Timer(
 	}
 
 	fun countUp(interval: Duration) {
+		countUpData = CountUpData(
+			interval = interval,
+			elapsed = Duration.ZERO
+		)
+
 		job?.cancel()
 		job = null
 		job = scope.launch(
 			start = CoroutineStart.LAZY
 		) {
-			countUpData = CountUpData(
-                interval = interval,
-                elapsed = Duration.ZERO
-            )
-
 			while (true) {
                 delay(interval)
 				if (countUpData != null) {

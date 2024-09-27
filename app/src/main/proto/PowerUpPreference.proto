@@ -1,0 +1,13 @@
+syntax = "proto3";
+option java_package = "com.anafthdev.mathbrainiac.data.datastore";
+option java_generate_equals_and_hash = true;
+option java_multiple_files = true;
+
+message ProtoPowerUpPreference {
+  int32 ownedAdFreeTime = 1;
+  int32 ownedXpDoubler = 2;
+  int32 ownedExtraLife = 3;
+  int32 ownedTimeFreeze = 4;
+  int64 adFreeFrom = 5;
+  int64 adFreeUntil = 6;
+}

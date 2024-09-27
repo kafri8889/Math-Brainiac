@@ -6,7 +6,9 @@ import androidx.datastore.core.DataStoreFactory
 import androidx.datastore.dataStoreFile
 import com.anafthdev.mathbrainiac.data.datastore.HighScoreSerializer
 import com.anafthdev.mathbrainiac.data.datastore.MbPreferenceDataSource
+import com.anafthdev.mathbrainiac.data.datastore.PowerUpPreferenceSerializer
 import com.anafthdev.mathbrainiac.data.datastore.ProtoHighScore
+import com.anafthdev.mathbrainiac.data.datastore.ProtoPowerUpPreference
 import com.anafthdev.mathbrainiac.data.datastore.ProtoSettingPreference
 import com.anafthdev.mathbrainiac.data.datastore.ProtoUserCredential
 import com.anafthdev.mathbrainiac.data.datastore.ProtoUserPreference
@@ -66,16 +68,28 @@ class DatastoreModule {
 
     @Provides
     @Singleton
+    fun providePowerUpPreferenceDatastore(
+        @ApplicationContext context: Context,
+    ): DataStore<ProtoPowerUpPreference> = DataStoreFactory.create(
+        serializer = PowerUpPreferenceSerializer,
+        corruptionHandler = PowerUpPreferenceSerializer.corruptionHandler,
+        produceFile = { context.dataStoreFile("power_up_pref.pb") }
+    )
+
+    @Provides
+    @Singleton
     fun provideMbPreferenceDataSource(
         userPreferenceDataStore: DataStore<ProtoUserPreference>,
         userCredentialDataStore: DataStore<ProtoUserCredential>,
         settingPreferenceDataStore: DataStore<ProtoSettingPreference>,
-        highScoreDataStore: DataStore<ProtoHighScore>
+        highScoreDataStore: DataStore<ProtoHighScore>,
+        powerUpPreferenceDataStore: DataStore<ProtoPowerUpPreference>,
     ): MbPreferenceDataSource = MbPreferenceDataSource(
         userPreferenceDataStore,
         userCredentialDataStore,
         settingPreferenceDataStore,
-        highScoreDataStore
+        highScoreDataStore,
+        powerUpPreferenceDataStore
     )
 
 }
