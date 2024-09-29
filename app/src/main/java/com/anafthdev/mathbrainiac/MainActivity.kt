@@ -2,6 +2,7 @@ package com.anafthdev.mathbrainiac
 
 import android.annotation.SuppressLint
 import android.os.Bundle
+import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -33,6 +34,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavType
@@ -55,7 +57,6 @@ import com.anafthdev.mathbrainiac.feature.shop.ShopScreen
 import com.anafthdev.mathbrainiac.foundation.base.sharedHiltViewModel
 import com.anafthdev.mathbrainiac.foundation.common.GameCategory
 import com.anafthdev.mathbrainiac.foundation.extension.fadeMarquee
-import com.anafthdev.mathbrainiac.foundation.localized.LocalizedActivity
 import com.anafthdev.mathbrainiac.foundation.theme.MathBrainiacTheme
 import com.anafthdev.mathbrainiac.foundation.theme.MbTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -64,7 +65,7 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlin.reflect.typeOf
 
 @AndroidEntryPoint
-class MainActivity: LocalizedActivity() {
+class MainActivity: ComponentActivity() {
 
     private val viewModel: MainViewModel by viewModels()
 
@@ -80,6 +81,8 @@ class MainActivity: LocalizedActivity() {
             )
         )
         super.onCreate(savedInstanceState)
+
+        installSplashScreen()
 
         WindowCompat.setDecorFitsSystemWindows(window, false)
 

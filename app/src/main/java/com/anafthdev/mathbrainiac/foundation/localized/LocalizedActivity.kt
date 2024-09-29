@@ -1,5 +1,6 @@
 package com.anafthdev.mathbrainiac.foundation.localized
 
+import android.content.Context
 import android.content.res.Resources
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -19,7 +20,10 @@ abstract class LocalizedActivity: AppCompatActivity(), OnLocaleChangedListener {
 
 	private val viewModel: LocalizedViewModel by viewModels()
 	private var currentLocale: Locale? = null
-	private var listener: OnLocaleChangedListener? = null
+
+	private var _isLocalizationReady: Boolean = false
+	val isLocalizationReady: Boolean
+		get() = _isLocalizationReady
 
 	init {
 		lifecycleScope.launch {
@@ -30,7 +34,8 @@ abstract class LocalizedActivity: AppCompatActivity(), OnLocaleChangedListener {
 						val lang = checkLanguage(language)
 						val newLocale = Locale(lang.code)
 
-						Timber.d("Language changed from $language to $lang")
+						Timber.d("lengjue changed from $language to $lang when current is ${currentLocale?.language}")
+						Timber.d("lengjue lokel changed from ${currentLocale?.language} to ${newLocale.language}")
 
 						if (lang != language && lang != Language.Undefined) {
 							viewModel.setLanguage(lang)
@@ -38,12 +43,13 @@ abstract class LocalizedActivity: AppCompatActivity(), OnLocaleChangedListener {
 
 						if (newLocale.language != currentLocale?.language) {
 							currentLocale = newLocale
-							LocalizationUtil.applyLanguageContext(
+							val newContext = LocalizationUtil.applyLanguageContext(
 								context = this@LocalizedActivity,
 								locale = currentLocale
 							)
 
-							listener?.onLocaleChanged()
+							onLocaleChanged(newContext)
+							_isLocalizationReady = true
 						}
 					}
 			}
@@ -68,5 +74,5 @@ abstract class LocalizedActivity: AppCompatActivity(), OnLocaleChangedListener {
 		return language
 	}
 
-	override fun onLocaleChanged() {}
+	override fun onLocaleChanged(newContext: Context) {}
 }

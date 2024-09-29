@@ -24,7 +24,6 @@ import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -103,8 +102,6 @@ private fun HomeScreenContent(
     onCategoryClicked: (GameCategory) -> Unit,
     onShopClick: () -> Unit
 ) {
-    val context = LocalContext.current
-
     Column(modifier) {
         MbTopAppBar(
             title = {
@@ -149,24 +146,21 @@ private fun HomeScreenContent(
             }
         )
 
-        // Force lazy list to recompose when language changes
-        key(context.resources.configuration.locales[0].country) {
-            LazyVerticalStaggeredGrid(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalItemSpacing = 8.dp,
-                columns = StaggeredGridCells.Fixed(if (windowSizeClass.widthSizeClass == WindowWidthSizeClass.Expanded) 3 else 2),
-                contentPadding = PaddingValues(8.dp),
-                modifier = modifier
-            ) {
-                items(GameCategory.entries, key = { it.hashCode() }) { category ->
-                    Box(Modifier.fillMaxSize()) {
-                        GameCategoryItem(
-                            category = category,
-                            onClick = {
-                                onCategoryClicked(category)
-                            }
-                        )
-                    }
+        LazyVerticalStaggeredGrid(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalItemSpacing = 8.dp,
+            columns = StaggeredGridCells.Fixed(if (windowSizeClass.widthSizeClass == WindowWidthSizeClass.Expanded) 3 else 2),
+            contentPadding = PaddingValues(8.dp),
+            modifier = modifier
+        ) {
+            items(GameCategory.entries, key = { it.hashCode() }) { category ->
+                Box(Modifier.fillMaxSize()) {
+                    GameCategoryItem(
+                        category = category,
+                        onClick = {
+                            onCategoryClicked(category)
+                        }
+                    )
                 }
             }
         }

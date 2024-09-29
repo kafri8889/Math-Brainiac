@@ -2,10 +2,9 @@ package com.anafthdev.mathbrainiac.feature.home
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
-import com.anafthdev.mathbrainiac.data.datastore.MbPreferenceDataSource
+import com.anafthdev.mathbrainiac.data.repository.UserPreferenceRepository
 import com.anafthdev.mathbrainiac.foundation.base.BaseViewModel
 import com.anafthdev.mathbrainiac.model.UserCredential
-import com.anafthdev.mathbrainiac.model.UserPreference
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -13,7 +12,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-    private val mbPreferenceDataSource: MbPreferenceDataSource,
+    private val userPreferenceRepository: UserPreferenceRepository,
     savedStateHandle: SavedStateHandle
 ): BaseViewModel<HomeState>(
     defaultState = HomeState(),
@@ -31,13 +30,10 @@ class HomeViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
-            mbPreferenceDataSource.userPreference.collectLatest { protoUserPreference ->
+            userPreferenceRepository.userPreference.collectLatest { pref ->
                 updateState {
                     copy(
-                        userPreference = UserPreference(
-                            protoUserPreference.xp,
-                            protoUserPreference.coins
-                        )
+                        userPreference = pref
                     )
                 }
             }

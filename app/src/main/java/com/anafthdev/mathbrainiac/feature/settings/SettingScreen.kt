@@ -32,7 +32,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
@@ -337,23 +336,23 @@ private fun SettingScreenContent(
 			)
 		}
 
-		item {
-			BasicSettingItem(
-				title = stringResource(id = R.string.language),
-				summary = stringResource(state.settingPreference.language.localizedName),
-				modifier = Modifier
-					.fillParentMaxWidth()
-			) {
-				IconButton(
-					onClick = onLanguageClicked
-				) {
-					Icon(
-						painter = painterResource(id = R.drawable.ic_arrow_right_new),
-						contentDescription = null
-					)
-				}
-			}
-		}
+//		item {
+//			BasicSettingItem(
+//				title = stringResource(id = R.string.language),
+//				summary = stringResource(state.settingPreference.language.localizedName),
+//				modifier = Modifier
+//					.fillParentMaxWidth()
+//			) {
+//				IconButton(
+//					onClick = onLanguageClicked
+//				) {
+//					Icon(
+//						painter = painterResource(id = R.drawable.ic_arrow_right_new),
+//						contentDescription = null
+//					)
+//				}
+//			}
+//		}
 
 		item {
 			Text(

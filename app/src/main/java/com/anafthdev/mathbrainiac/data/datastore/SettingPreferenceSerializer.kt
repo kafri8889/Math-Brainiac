@@ -10,7 +10,9 @@ object SettingPreferenceSerializer: Serializer<ProtoSettingPreference> {
 	val corruptionHandler = ReplaceFileCorruptionHandler { defaultValue }
 
 	override val defaultValue: ProtoSettingPreference
-		get() = ProtoSettingPreference()
+		get() = ProtoSettingPreference(
+			vibrationEnabled = true
+		)
 
 	override suspend fun readFrom(input: InputStream): ProtoSettingPreference {
 		return ProtoSettingPreference.ADAPTER.decode(input)
