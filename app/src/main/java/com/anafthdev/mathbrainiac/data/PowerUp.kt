@@ -61,7 +61,7 @@ enum class PowerUp {
     val primaryColor: Color
         get() = when (this) {
             AdFreeTime -> Color(0xffEB5151)
-            XpDoubler -> Color(0xffFFB604)
+            XpDoubler -> Color(0xff435efa)
             ExtraLife -> Color(0xffF65252)
             TimeFreeze -> Color(0xffCD63FE)
         }
@@ -69,7 +69,7 @@ enum class PowerUp {
     val secondaryColor: Color
         get() = when (this) {
             AdFreeTime -> Color(0xffffa1a1)
-            XpDoubler -> Color(0xffFFCE46)
+            XpDoubler -> Color(0xffc7cde8)
             ExtraLife -> Color(0xffFFA798)
             TimeFreeze -> Color(0xffE7B5FF)
         }

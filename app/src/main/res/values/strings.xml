@@ -114,7 +114,7 @@ mathematics, as well as training the ability to make quick decisions.</string>
     <string name="style_modulo_summary">Select operator style for modulo</string>
     <string name="style_matrix_summary">Select matrix style</string>
     <string name="shop">Shop</string>
-    <string name="power_up_ad_free_time_desc">Remove ads from game for 6-24 hours.</string>
+    <string name="power_up_ad_free_time_desc">Remove ads from game for 8-24 hours.</string>
     <string name="power_up_xp_doubler_desc">Double the XP you get for 15 minutes.</string>
     <string name="power_up_extra_life_desc">Use Extra Life to continue the game in Endless mode when you fail to answer.</string>
     <string name="power_up_time_freeze_desc">Activate Time Freeze to freeze the remaining time, giving you more time to think about your answer.</string>
@@ -136,4 +136,6 @@ mathematics, as well as training the ability to make quick decisions.</string>
     <string name="use_extra_life_confirmation_text">Want to continue the game? Use an Extra Life to ignore this mistake and continue playing. Choose \"Yes\" to use it or \"No\" to end the game.</string>
     <string name="yes">Yes</string>
     <string name="no">No</string>
+    <string name="activate">Activate</string>
+    <string name="xp_doubler_active">XP doubler is active</string>
 </resources>

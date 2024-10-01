@@ -58,12 +58,14 @@ private fun MultipleChoicePadPreview() {
  *
  * @param answers The list of answers as LaTeX string
  * @param correctAnswer The correct answer of the question
+ * @param enableHighlight Whether to enable highlight for correct answer and wrong answer or not
  */
 @Composable
 fun MultipleChoicePad(
 	answers: ImmutableList<String>,
 	modifier: Modifier = Modifier,
 	correctAnswer: String? = null,
+	enableHighlight: Boolean = true,
 	enableClick: Boolean = true,
 	padHeight: Dp = ANSWER_PAD_MIN_HEIGHT,
 	onAnswerClicked: (String) -> Unit
@@ -107,8 +109,8 @@ fun MultipleChoicePad(
 					.clip(RoundedCornerShape(8.dp))
 					.background(
 						when {
-							isCorrect == false && answer == correctAnswer -> MbTheme.colorScheme.greenContainer
-							isCorrect == false && selectedAnswer == answer -> MbTheme.colorScheme.redContainer
+							isCorrect == false && answer == correctAnswer && enableHighlight -> MbTheme.colorScheme.greenContainer
+							isCorrect == false && selectedAnswer == answer && enableHighlight -> MbTheme.colorScheme.redContainer
 							else -> MbTheme.colorScheme.primary
 						}
 					)
@@ -116,16 +118,16 @@ fun MultipleChoicePad(
 						width = 1.dp,
 						shape = RoundedCornerShape(8.dp),
 						color = when {
-							isCorrect == false && answer == correctAnswer -> MbTheme.colorScheme.green
-							isCorrect == false && selectedAnswer == answer -> MbTheme.colorScheme.red
+							isCorrect == false && answer == correctAnswer && enableHighlight -> MbTheme.colorScheme.green
+							isCorrect == false && selectedAnswer == answer && enableHighlight -> MbTheme.colorScheme.red
 							else -> MbTheme.colorScheme.secondary
 						}
 					)
 			) {
 				MbMathView(
 					containerColor = when {
-						isCorrect == false && answer == correctAnswer -> MbTheme.colorScheme.greenContainer
-						isCorrect == false && selectedAnswer == answer -> MbTheme.colorScheme.redContainer
+						isCorrect == false && answer == correctAnswer && enableHighlight -> MbTheme.colorScheme.greenContainer
+						isCorrect == false && selectedAnswer == answer && enableHighlight -> MbTheme.colorScheme.redContainer
 						else -> MbTheme.colorScheme.primary
 					},
 					state = mathState,

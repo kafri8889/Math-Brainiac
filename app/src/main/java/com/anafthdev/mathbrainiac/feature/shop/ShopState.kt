@@ -13,6 +13,7 @@ data class ShopState(
     val coins: Int = 0,
     val powerUpPreference: PowerUpPreference = PowerUpPreference(),
     val adFreeTimeLeft: Duration = Duration.ZERO,
+    val xpDoublerTimeLeft: Duration = Duration.ZERO,
     val singlePowerUpPackDiscount: Int = PowerUpPack.Single.defaultDiscount,
     val mediumPowerUpPackDiscount: Int = PowerUpPack.Medium.defaultDiscount,
     val largePowerUpPackDiscount: Int = PowerUpPack.Large.defaultDiscount,

@@ -138,7 +138,7 @@ private fun HomeScreenContent(
 
                 MbTopAppBarAction(
                     text = stringResource(R.string.n_xp, state.userPreference.xp),
-                    icon = R.drawable.xp,
+                    icon = if (state.isXpDoublerActive) R.drawable.ic_xp_doubler else R.drawable.xp,
                     onClick = onShopClick
                 )
 

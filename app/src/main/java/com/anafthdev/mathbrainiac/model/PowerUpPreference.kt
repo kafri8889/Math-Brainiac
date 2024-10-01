@@ -18,7 +18,12 @@ data class PowerUpPreference(
     val ownedTimeFreeze: Int = 0,
     val adFreeFrom: Long = 0L,
     val adFreeUntil: Long = 0L,
+    val xpDoublerFrom: Long = 0L,
+    val xpDoublerUntil: Long = 0L
 ): Parcelable {
     val isAdFree: Boolean
         get() = ownedAdFreeTime > 0 && adFreeUntil > 0
+
+    val isXpDoublerActive: Boolean
+        get() = xpDoublerUntil > 0
 }

@@ -1,6 +1,15 @@
 package com.anafthdev.mathbrainiac.feature.game.game_result
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -29,8 +38,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -54,12 +65,14 @@ import com.airbnb.lottie.compose.LottieAnimation
 import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.anafthdev.mathbrainiac.R
+import com.anafthdev.mathbrainiac.data.PowerUp
 import com.anafthdev.mathbrainiac.feature.game.GameSessionState
 import com.anafthdev.mathbrainiac.feature.game.GameSessionViewModel
 import com.anafthdev.mathbrainiac.foundation.common.GameCategory
 import com.anafthdev.mathbrainiac.foundation.extension.fadeMarquee
 import com.anafthdev.mathbrainiac.foundation.theme.MathBrainiacTheme
 import com.anafthdev.mathbrainiac.foundation.theme.MbTheme
+import com.anafthdev.mathbrainiac.foundation.uicomponent.AnimatedTextByChar
 import com.anafthdev.mathbrainiac.foundation.uicomponent.MathView
 import com.anafthdev.mathbrainiac.foundation.uicomponent.MbButton
 import com.anafthdev.mathbrainiac.model.AnswerRecord
@@ -67,6 +80,8 @@ import com.anafthdev.mathbrainiac.model.Question
 import com.anafthdev.mathbrainiac.model.Session
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.seconds
 
 @Preview(showBackground = true)
 @Composable
@@ -154,6 +169,15 @@ private fun GameResultScreenContent(
     onHomeClick: () -> Unit
 ) {
 
+    var doubleXp by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(state.isXpDoublerActive) {
+        if (state.isXpDoublerActive) {
+            delay(2.seconds)
+            doubleXp = true
+        }
+    }
+
     LazyColumn(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -202,6 +226,12 @@ private fun GameResultScreenContent(
         }
 
         item {
+            val textColor by animateColorAsState(
+                targetValue = if (doubleXp) PowerUp.XpDoubler.primaryColor else MbTheme.colorScheme.textDark,
+                animationSpec = tween(256),
+                label = "score_text_color"
+            )
+
             Row(
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -221,19 +251,86 @@ private fun GameResultScreenContent(
 
                 Spacer(modifier = Modifier.width(16.dp))
 
-                Image(
-                    painter = painterResource(id = R.drawable.ic_xp),
-                    contentDescription = null
-                )
+                AnimatedContent(
+                    label = "doubleXp",
+                    targetState = doubleXp,
+                    transitionSpec = {
+                        fadeIn(
+                            animationSpec = tween(256)
+                        ) togetherWith fadeOut(
+                            animationSpec = tween(256)
+                        )
+                    }
+                ) { isDouble ->
+                    Image(
+                        painter = painterResource(
+                            id = if (isDouble) R.drawable.ic_xp_doubler else R.drawable.ic_xp
+                        ),
+                        contentDescription = null,
+                        modifier = Modifier
+                            .size(24.dp)
+                    )
+                }
 
                 Spacer(modifier = Modifier.width(8.dp))
 
                 Text(
-                    text = "+${session?.xp ?: 0} XP",
+                    text = "+",
                     style = MaterialTheme.typography.bodyMedium.copy(
-                        fontWeight = FontWeight.Medium
+                        fontWeight = FontWeight.Medium,
+                        color = textColor
                     )
                 )
+
+                AnimatedTextByChar(
+                    text = (session?.xp ?: 0).let {
+                        if (doubleXp) it * 2 else it
+                    }.toString(),
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        fontWeight = FontWeight.Medium,
+                        color = textColor
+                    )
+                )
+
+                Text(
+                    text = " XP",
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        fontWeight = FontWeight.Medium,
+                        color = textColor
+                    )
+                )
+
+                if (doubleXp) Spacer(Modifier.width(8.dp))
+
+                AnimatedVisibility(
+                    visible = doubleXp,
+                    label = "double_xp_text",
+                    enter = scaleIn(
+                        animationSpec = tween(256)
+                    ),
+                    exit = scaleOut(
+                        animationSpec = tween(256)
+                    )
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .border(
+                                width = 1.dp,
+                                color = PowerUp.XpDoubler.primaryColor,
+                                shape = RoundedCornerShape(8.dp)
+                            )
+                    ) {
+                        Text(
+                            text = "x2",
+                            style = MaterialTheme.typography.bodyMedium.copy(
+                                fontWeight = FontWeight.Medium,
+                                color = textColor
+                            ),
+                            modifier = Modifier
+                                .padding(8.dp)
+                        )
+                    }
+                }
             }
         }
 

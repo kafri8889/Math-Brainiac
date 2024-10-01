@@ -1,5 +1,6 @@
 package com.anafthdev.mathbrainiac.feature.game.game_overview
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -34,6 +36,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.anafthdev.mathbrainiac.R
+import com.anafthdev.mathbrainiac.data.PowerUp
 import com.anafthdev.mathbrainiac.feature.game.GameSessionViewModel
 import com.anafthdev.mathbrainiac.foundation.common.GameCategory
 import com.anafthdev.mathbrainiac.foundation.common.GameDifficulty
@@ -53,9 +56,7 @@ private fun GameOverviewScreenPreview() {
 
 	MathBrainiacTheme {
 		GameOverviewScreenContent(
-			isEndlessModeEnabled = false,
-			gameCategory = GameCategory.SequencePatterns,
-			highScore = 3000,
+			state = state,
 			onGameDifficultyChanged = { state = state.copy(gameDifficulty = it) },
 			onNavigationIconClicked = {},
 			onEndlessModeToggled = {},
@@ -76,9 +77,7 @@ fun GameOverviewScreen(
 	val state by viewModel.state.collectAsStateWithLifecycle()
 
 	GameOverviewScreenContent(
-		isEndlessModeEnabled = state.isEndlessModeEnabled,
-		gameCategory = state.gameCategory,
-		highScore = state.highScore,
+		state = state,
 		onGameDifficultyChanged = viewModel::setGameDifficulty,
 		onEndlessModeToggled = viewModel::toggleEndlessMode,
 		onNavigationIconClicked = onNavigationIconClicked,
@@ -105,9 +104,7 @@ fun GameOverviewScreen(
 
 @Composable
 private fun GameOverviewScreenContent(
-	gameCategory: GameCategory,
-	highScore: Int,
-	isEndlessModeEnabled: Boolean,
+	state: GameOverviewState,
 	modifier: Modifier = Modifier,
 	onGameDifficultyChanged: (GameDifficulty) -> Unit,
 	onEndlessModeToggled: (Boolean) -> Unit,
@@ -127,7 +124,7 @@ private fun GameOverviewScreenContent(
 			MbTopAppBar(
 				title = {
 					Text(
-						text = stringResource(gameCategory.localizedName),
+						text = stringResource(state.gameCategory.localizedName),
 						style = MaterialTheme.typography.titleMedium,
 						fontWeight = FontWeight.SemiBold
 					)
@@ -147,7 +144,7 @@ private fun GameOverviewScreenContent(
 
 		item {
 			Text(
-				text = stringResource(id = gameCategory.longDescription),
+				text = stringResource(id = state.gameCategory.longDescription),
 				style = MaterialTheme.typography.bodyMedium,
 				textAlign = TextAlign.Justify,
 				modifier = Modifier
@@ -177,7 +174,7 @@ private fun GameOverviewScreenContent(
 				)
 
 				Text(
-					text = "$highScore",
+					text = "${state.highScore}",
 					style = MaterialTheme.typography.bodyMedium,
 				)
 			}
@@ -236,7 +233,7 @@ private fun GameOverviewScreenContent(
 				)
 
 				MbSwitch(
-					checked = isEndlessModeEnabled,
+					checked = state.isEndlessModeEnabled,
 					onCheckedChange = { isChecked ->
 						onEndlessModeToggled(isChecked)
 					}
@@ -246,6 +243,34 @@ private fun GameOverviewScreenContent(
 
 		item {
 			Spacer(modifier = Modifier.height(16.dp))
+		}
+
+		if (state.isXpDoublerActive) {
+			item {
+				Row(
+					verticalAlignment = Alignment.CenterVertically,
+					horizontalArrangement = Arrangement.spacedBy(8.dp),
+					modifier = Modifier
+						.fillParentMaxWidth(0.92f)
+				) {
+					Image(
+						painter = painterResource(R.drawable.ic_xp_doubler),
+						contentDescription = null,
+						modifier = Modifier
+							.size(24.dp)
+					)
+
+					Text(
+						text = stringResource(R.string.xp_doubler_active),
+						style = MaterialTheme.typography.titleMedium,
+						color = PowerUp.XpDoubler.primaryColor
+					)
+				}
+			}
+
+			item {
+				Spacer(modifier = Modifier.height(16.dp))
+			}
 		}
 
 		item {

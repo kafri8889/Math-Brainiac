@@ -21,6 +21,8 @@ class PowerUpPreferenceRepositoryImpl @Inject constructor(
                 ownedTimeFreeze = it.ownedTimeFreeze,
                 adFreeUntil = it.adFreeUntil,
                 adFreeFrom = it.adFreeFrom,
+                xpDoublerFrom = it.xpDoublerFrom,
+                xpDoublerUntil = it.xpDoublerUntil
             )
         }
 
@@ -36,7 +38,9 @@ private fun ProtoPowerUpPreference.toPowerUpPreference(): PowerUpPreference {
         ownedExtraLife = ownedExtraLife,
         ownedTimeFreeze = ownedTimeFreeze,
         adFreeUntil = adFreeUntil,
-        adFreeFrom = adFreeFrom
+        adFreeFrom = adFreeFrom,
+        xpDoublerFrom = xpDoublerFrom,
+        xpDoublerUntil = xpDoublerUntil
     )
 }
 
@@ -47,6 +51,8 @@ private fun PowerUpPreference.toProtoPowerUpPreference(): ProtoPowerUpPreference
         ownedExtraLife = ownedExtraLife,
         ownedTimeFreeze = ownedTimeFreeze,
         adFreeUntil = adFreeUntil,
-        adFreeFrom = adFreeFrom
+        adFreeFrom = adFreeFrom,
+        xpDoublerFrom = xpDoublerFrom,
+        xpDoublerUntil = xpDoublerUntil
     )
 }

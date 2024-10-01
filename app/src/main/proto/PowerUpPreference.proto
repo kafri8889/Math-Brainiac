@@ -10,4 +10,6 @@ message ProtoPowerUpPreference {
   int32 ownedTimeFreeze = 4;
   int64 adFreeFrom = 5;
   int64 adFreeUntil = 6;
+  int64 xpDoublerFrom = 7;
+  int64 xpDoublerUntil = 8;
 }

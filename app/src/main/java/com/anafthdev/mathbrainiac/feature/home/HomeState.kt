@@ -10,5 +10,6 @@ import kotlinx.parcelize.Parcelize
 @Immutable
 data class HomeState(
     val userPreference: UserPreference = UserPreference(0, 0),
-    val userCredential: UserCredential = UserCredential("", "")
+    val userCredential: UserCredential = UserCredential("", ""),
+    val isXpDoublerActive: Boolean = false
 ): Parcelable

@@ -2,6 +2,7 @@ package com.anafthdev.mathbrainiac.feature.home
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import com.anafthdev.mathbrainiac.data.repository.PowerUpPreferenceRepository
 import com.anafthdev.mathbrainiac.data.repository.UserPreferenceRepository
 import com.anafthdev.mathbrainiac.foundation.base.BaseViewModel
 import com.anafthdev.mathbrainiac.model.UserCredential
@@ -12,6 +13,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
+    private val powerUpPreferenceRepository: PowerUpPreferenceRepository,
     private val userPreferenceRepository: UserPreferenceRepository,
     savedStateHandle: SavedStateHandle
 ): BaseViewModel<HomeState>(
@@ -34,6 +36,16 @@ class HomeViewModel @Inject constructor(
                 updateState {
                     copy(
                         userPreference = pref
+                    )
+                }
+            }
+        }
+
+        viewModelScope.launch {
+            powerUpPreferenceRepository.powerUpPreference.collectLatest { pref ->
+                updateState {
+                    copy(
+                        isXpDoublerActive = pref.isXpDoublerActive
                     )
                 }
             }

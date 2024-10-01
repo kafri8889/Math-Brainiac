@@ -411,6 +411,7 @@ private fun GameScreenInnerContent(
 			GamePad.MultipleChoice -> MultipleChoicePad(
 				answers = currentQuestion?.answers?.toImmutableList() ?: persistentListOf(),
 				enableClick = canAnswer,
+				enableHighlight = isEndlessMode,
 				onAnswerClicked = onAnswerClicked,
 				correctAnswer = if (isEndlessMode) currentQuestion?.correctAnswer ?: "" else null,
 				padHeight = if (gameCategory == GameCategory.Matrix) 96.dp

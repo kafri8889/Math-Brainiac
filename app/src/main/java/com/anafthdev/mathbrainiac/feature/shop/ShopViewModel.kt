@@ -16,6 +16,7 @@ import javax.inject.Inject
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.DurationUnit
 import kotlin.time.toDuration
@@ -30,7 +31,11 @@ class ShopViewModel @Inject constructor(
     defaultState = ShopState()
 ) {
 
-    private val timer = Timer().apply {
+    // TODO: pindah timer sama pengecekan power up ad free sama doubler ke application level.
+    //  Soalnya kalo ga gitu nanti pas waktunya habis efeknya bakal masih ada, baru ilang kalo
+    //  user ke shop screen.
+
+    private val timerAdFree = Timer().apply {
         setTimeListener(object : Timer.TimeListener {
             override fun onTick(time: Duration) {
                 updateState {
@@ -54,17 +59,51 @@ class ShopViewModel @Inject constructor(
         })
     }
 
+    private val timerXpDoubler = Timer().apply {
+        setTimeListener(object : Timer.TimeListener {
+            override fun onTick(time: Duration) {
+                updateState {
+                    copy(
+                        xpDoublerTimeLeft = time
+                    )
+                }
+            }
+
+            override fun onFinish() {
+                viewModelScope.launch {
+                    powerUpPreferenceRepository.setPowerUpPreference {
+                        it.copy(
+                            xpDoublerFrom = 0,
+                            xpDoublerUntil = 0
+                        )
+                    }
+                }
+            }
+        })
+    }
+
     init {
         viewModelScope.launch {
+            userPreferenceRepository.setCoins { 32322 }
             userPreferenceRepository.userPreference.combine(
                 powerUpPreferenceRepository.powerUpPreference
             ) { userPreference, ownedPowerUp ->
                 userPreference to ownedPowerUp
             }.collectLatest { (userPreference, powerUpPreference) ->
-                if (powerUpPreference.isAdFree && !timer.isRunning()) {
-                    timer.countDown(
+                if (powerUpPreference.isAdFree && !timerAdFree.isRunning()) {
+                    timerAdFree.countDown(
                         interval = 1.seconds,
                         future = powerUpPreference.adFreeUntil
+                            .minus(System.currentTimeMillis())
+                            .coerceAtLeast(0)
+                            .milliseconds
+                    )
+                }
+
+                if (powerUpPreference.isXpDoublerActive && !timerXpDoubler.isRunning()) {
+                    timerXpDoubler.countDown(
+                        interval = 1.seconds,
+                        future = powerUpPreference.xpDoublerUntil
                             .minus(System.currentTimeMillis())
                             .coerceAtLeast(0)
                             .milliseconds
@@ -81,6 +120,15 @@ class ShopViewModel @Inject constructor(
                     }
                 }
 
+                if (System.currentTimeMillis() >= powerUpPreference.xpDoublerUntil) {
+                    powerUpPreferenceRepository.setPowerUpPreference {
+                        it.copy(
+                            xpDoublerFrom = 0,
+                            xpDoublerUntil = 0
+                        )
+                    }
+                }
+
 //                timer.countDown(
 //                    interval = 1.seconds,
 //                    future = System.currentTimeMillis().milliseconds.plus(60.seconds).inWholeMilliseconds
@@ -92,7 +140,8 @@ class ShopViewModel @Inject constructor(
                 updateState {
                     copy(
                         coins = userPreference.coins,
-                        adFreeTimeLeft = timer.getElapsedTime(),
+                        adFreeTimeLeft = timerAdFree.getElapsedTime(),
+                        xpDoublerTimeLeft = timerXpDoubler.getElapsedTime(),
                         powerUpPreference = powerUpPreference,
                         // TODO: Remote config discount
                         singlePowerUpPackDiscount = PowerUpPack.Single.defaultDiscount,
@@ -101,7 +150,8 @@ class ShopViewModel @Inject constructor(
                     )
                 }
 
-                if (!timer.isRunning() && powerUpPreference.isAdFree) timer.start()
+                if (!timerAdFree.isRunning() && powerUpPreference.isAdFree) timerAdFree.start()
+                if (!timerXpDoubler.isRunning() && powerUpPreference.isXpDoublerActive) timerXpDoubler.start()
 
 //                updateState {
 //                    copy(
@@ -153,9 +203,29 @@ class ShopViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Activate power up like xp doubler
+     */
+    fun activatePowerUp(powerUp: PowerUp) {
+        viewModelScope.launch {
+            when (powerUp) {
+                PowerUp.XpDoubler -> {
+                    powerUpPreferenceRepository.setPowerUpPreference {
+                        it.copy(
+                            ownedXpDoubler = it.ownedXpDoubler - 1,
+                            xpDoublerFrom = System.currentTimeMillis(),
+                            xpDoublerUntil = System.currentTimeMillis().milliseconds.plus(15.minutes).inWholeMilliseconds,
+                        )
+                    }
+                }
+                else -> {}
+            }
+        }
+    }
+
     companion object {
         /**
-         * Get fraction for ad free time countdown indicator
+         * Get fraction for countdown indicator
          */
         fun getFraction(startTime: Long, currentTime: Long, expireTime: Long): Float {
             val totalDuration = (expireTime - startTime).toDuration(DurationUnit.MILLISECONDS)
