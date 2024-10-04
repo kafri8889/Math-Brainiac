@@ -197,7 +197,9 @@ fun GameScreen(
 	}
 
 	SideEffect {
-		if (gameSessionViewModel.isSessionRunning) {
+		// If session running and game countdown timer greater than 0, start count down timer and start game.
+		// Otherwise if game countdown timer less than 0, indicate the game has started.
+		if (gameSessionViewModel.isSessionRunning && state.gameCountDownTimer > 0) {
 			viewModel.startCountDownTimer(gameSessionViewModel::startTimer)
 		}
 	}

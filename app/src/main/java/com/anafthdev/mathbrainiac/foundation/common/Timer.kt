@@ -5,14 +5,15 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration
 
-class Timer(
-	private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+open class Timer(
+	protected val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 ) {
 
 	private var isRunning: Boolean = false
@@ -24,6 +25,9 @@ class Timer(
 
 	fun isRunning(): Boolean = isRunning
 
+	// TODO: Merge with isRunning
+	fun isActive(): Boolean = job?.isActive ?: false
+
 	fun getElapsedTime(): Duration {
 		return when (timerType) {
 			TimerType.CountDown -> countDownData?.timeLeft ?: Duration.ZERO
@@ -31,17 +35,19 @@ class Timer(
 		}
 	}
 
-	fun setTimeListener(listener: TimeListener) {
+	fun setTimeListener(listener: TimeListener?) {
 		timeListener = listener
 	}
 
 	fun start() {
-		job?.start()
+		val started = job?.start()
 		isRunning = true
+		Timber.d("timer started: ${job == null} | $started")
 	}
 
 	fun stop() {
 		job?.cancel(CancellationException("Cancelled or stopped by user"))
+		job = null
 		isRunning = false
 	}
 
@@ -49,16 +55,17 @@ class Timer(
 	 * Reset timer to default state
 	 */
 	fun reset() {
-		job?.cancel()
+		job?.cancelChildren()
 		job = null
 		countDownData = null
 		countUpData = null
 		isRunning = false
 		timerType = TimerType.CountDown
+		Timber.d("Timer rested: ${job == null}")
 	}
 
 	fun pause() {
-		job?.cancel()
+		job?.cancelChildren()
 		job = null
 
 		isRunning = false
@@ -84,7 +91,7 @@ class Timer(
 			timeLeft = future
 		)
 
-		job?.cancel()
+		job?.cancelChildren()
 		job = null
 		job = scope.launch(
 			start = CoroutineStart.LAZY
@@ -95,12 +102,13 @@ class Timer(
 					countDownData!!.timeLeft -= interval
 					if (countDownData!!.timeLeft.isNegative()) {
 						timeListener?.onFinish()
-						stop()
 						break
 					} else timeListener?.onTick(countDownData!!.timeLeft)
 				}
 			}
 		}
+
+		Timber.d("count down timer initialized: $countDownData")
 	}
 
 	fun countUp(interval: Duration) {
@@ -109,7 +117,7 @@ class Timer(
 			elapsed = Duration.ZERO
 		)
 
-		job?.cancel()
+		job?.cancelChildren()
 		job = null
 		job = scope.launch(
 			start = CoroutineStart.LAZY

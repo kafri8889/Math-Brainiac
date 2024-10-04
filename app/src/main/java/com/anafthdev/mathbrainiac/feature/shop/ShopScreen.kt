@@ -1,6 +1,7 @@
 package com.anafthdev.mathbrainiac.feature.shop
 
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -42,6 +43,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -681,6 +683,13 @@ fun TimeCountdownIndicator(
 ) {
     val primary2 = MbTheme.colorScheme.primary2
 
+    val frac by rememberUpdatedState(fraction)
+    val animatedFrac by animateFloatAsState(
+        animationSpec = tween(256),
+        targetValue = frac(),
+        label = "animated_fraction"
+    )
+
     PriceIndicator(
         modifier = modifier,
         icon = {
@@ -691,7 +700,7 @@ fun TimeCountdownIndicator(
                 drawArc(
                     color = primary2,
                     startAngle = 270f,
-                    sweepAngle = -360 * (1f - fraction()),
+                    sweepAngle = -360 * (1f - animatedFrac),
                     useCenter = true,
                     style = Fill
                 )

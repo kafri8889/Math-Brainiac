@@ -80,8 +80,6 @@ class GameSessionViewModel @Inject constructor(
             override fun onTick(time: Duration) {
                 sessionListener?.onTimeChanged(time)
 
-                Timber.d("millisUntilFinished: ${time.inWholeMilliseconds}")
-
                 viewModelScope.launch {
                     updateState {
                         copy(
@@ -292,10 +290,13 @@ class GameSessionViewModel @Inject constructor(
     }
 
     private fun nextQuestion() {
+        Timber.d("next question")
         stopTimer()
 
         timer.reset()
         timer.countDown(currentSession.value?.maxTime?.seconds ?: 0.seconds, 1.seconds)
+
+        Timber.d("timer: ${timer.isRunning()} | ${timer.getElapsedTime()}")
 
         viewModelScope.launch {
             val state = state.value
@@ -326,6 +327,7 @@ class GameSessionViewModel @Inject constructor(
             }
 
             startTimer()
+            Timber.d("timer: must be started ? ${timer.isActive()}")
         }
     }
 
@@ -457,7 +459,7 @@ class GameSessionViewModel @Inject constructor(
 
             if (currentSession.value?.isEndlessMode == true && !isCorrect) {
                 viewModelScope.launch {
-                    pauseTimer()
+                    timer.pause()
                     sendEvent(GameSessionEvent.GameFinished)
                 }
 
@@ -482,10 +484,6 @@ class GameSessionViewModel @Inject constructor(
 
     fun stopTimer() {
         timer.stop()
-    }
-
-    fun pauseTimer() {
-        timer.pause()
     }
 
     interface SessionListener {

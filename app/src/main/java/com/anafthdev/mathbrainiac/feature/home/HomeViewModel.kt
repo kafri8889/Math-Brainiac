@@ -43,9 +43,33 @@ class HomeViewModel @Inject constructor(
 
         viewModelScope.launch {
             powerUpPreferenceRepository.powerUpPreference.collectLatest { pref ->
+                var mutablePref = pref
+                var prefChanged = false
+
+                if (System.currentTimeMillis() >= mutablePref.adFreeUntil) {
+                    prefChanged = true
+                    mutablePref = mutablePref.copy(
+                        ownedAdFreeTime = 0,
+                        adFreeFrom = 0,
+                        adFreeUntil = 0
+                    )
+                }
+
+                if (System.currentTimeMillis() >= mutablePref.xpDoublerUntil) {
+                    prefChanged = true
+                    mutablePref = mutablePref.copy(
+                        xpDoublerFrom = 0,
+                        xpDoublerUntil = 0
+                    )
+                }
+
+                if (prefChanged) {
+                    powerUpPreferenceRepository.setPowerUpPreference { mutablePref }
+                }
+
                 updateState {
                     copy(
-                        isXpDoublerActive = pref.isXpDoublerActive
+                        isXpDoublerActive = mutablePref.isXpDoublerActive
                     )
                 }
             }
