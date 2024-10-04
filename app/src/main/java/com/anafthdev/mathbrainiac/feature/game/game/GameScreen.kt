@@ -2,6 +2,8 @@ package com.anafthdev.mathbrainiac.feature.game.game
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -315,6 +317,7 @@ private fun GameScreenContent(
 				GameScreenInnerContent(
 					timeLeft = gameSessionState.timeLeft,
 					maxTime = session?.maxTime ?: 0,
+					currentQuestionIndex = gameSessionState.currentQuestionIndex,
 					gamePad = state.gamePad,
 					canAnswer = state.canAnswer,
 					gameCategory = session?.gameCategory ?: GameCategory.FractionSimplification,
@@ -348,6 +351,7 @@ private fun GameScreenContent(
 private fun GameScreenInnerContent(
 	timeLeft: Int,
 	maxTime: Int,
+	currentQuestionIndex: Int,
 	gamePad: GamePad,
 	canAnswer: Boolean,
 	gameCategory: GameCategory,
@@ -379,11 +383,8 @@ private fun GameScreenInnerContent(
 		modifier = modifier
 	) {
 		GameProgressBar(
-			progress = {
-				(timeLeft.toFloat() / maxTime.coerceAtLeast(1)).let {
-					if (it.isNaN()) 0f else it
-				}
-			},
+			maxTime = maxTime,
+			currentQuestionIndex = currentQuestionIndex,
 			timeLeft = { timeLeft },
 			modifier = Modifier
 				.fillMaxWidth(0.92f)
@@ -597,17 +598,32 @@ private fun CountDownText(
 }
 
 /**
- * @param progress A function that returns the progress of the progress bar as a float between 0 and 1.
  * @param timeLeft A function that returns the time left in the current game session [GameSessionState.timeLeft].
  */
 @Composable
 private fun GameProgressBar(
-	progress: () -> Float,
 	timeLeft: () -> Int,
+	currentQuestionIndex: Int,
+	maxTime: Int,
 	modifier: Modifier = Modifier
 ) {
+
+	val progress = remember { Animatable(1f, 0.001f) }
+
+	LaunchedEffect(currentQuestionIndex) {
+		progress.snapTo(1f)
+		progress.animateTo(
+			targetValue = 0f,
+			animationSpec = tween(
+				durationMillis = (maxTime + 1) * 1000,
+				delayMillis = if (currentQuestionIndex == 0) GameViewModel.INTERVAL_BEFORE_GAME_START_IN_SECOND * 1000 else 0,
+				easing = LinearEasing
+			)
+		)
+	}
+
 	MbProgressBar(
-		progress = progress,
+		progress = { progress.value },
 		modifier = modifier
 	) {
 		Text(
