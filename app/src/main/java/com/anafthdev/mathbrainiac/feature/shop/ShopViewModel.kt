@@ -32,10 +32,6 @@ class ShopViewModel @Inject constructor(
     defaultState = ShopState()
 ) {
 
-    // TODO: pindah timer sama pengecekan power up ad free sama doubler ke application level.
-    //  Soalnya kalo ga gitu nanti pas waktunya habis efeknya bakal masih ada, baru ilang kalo
-    //  user ke shop screen.
-
     init {
         adFreeTimer.setOnTickListener { time ->
             updateState {

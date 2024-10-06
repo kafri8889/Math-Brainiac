@@ -76,25 +76,36 @@ fun GameOverviewScreen(
 
 	val state by viewModel.state.collectAsStateWithLifecycle()
 
+	var gameHasStarted by remember { mutableStateOf(false) }
+	var hasPopped by remember { mutableStateOf(false) }
+
 	GameOverviewScreenContent(
 		state = state,
 		onGameDifficultyChanged = viewModel::setGameDifficulty,
 		onEndlessModeToggled = viewModel::toggleEndlessMode,
-		onNavigationIconClicked = onNavigationIconClicked,
-		onStartClicked = {
-			// Beberapa kategori game ada model yang terlalu sulit atau terlalu mudah,
-			// jadi timer waktu bisa di kostumisasi
-			val timePerQuestion = when (state.gameCategory) {
-				GameCategory.BalancedEquations -> GameDifficulty.Easy.timePerQuestion.seconds
-				GameCategory.RapidCalculations -> GameDifficulty.Hard.timePerQuestion.seconds
-				GameCategory.SequencePatterns -> GameDifficulty.Easy.timePerQuestion.seconds
-				GameCategory.ModuloArithmetic -> GameDifficulty.Hard.timePerQuestion.seconds
-				GameCategory.Matrix -> GameDifficulty.Easy.timePerQuestion.seconds
-				else -> state.gameDifficulty.timePerQuestion.seconds
+		onNavigationIconClicked = {
+			if (!hasPopped) {
+				hasPopped = true
+				onNavigationIconClicked()
 			}
+		},
+		onStartClicked = {
+			if (!gameHasStarted) {
+				gameHasStarted = true
+				// Beberapa kategori game ada model yang terlalu sulit atau terlalu mudah,
+				// jadi timer waktu bisa di kostumisasi
+				val timePerQuestion = when (state.gameCategory) {
+					GameCategory.BalancedEquations -> GameDifficulty.Easy.timePerQuestion.seconds
+					GameCategory.RapidCalculations -> GameDifficulty.Hard.timePerQuestion.seconds
+					GameCategory.SequencePatterns -> GameDifficulty.Easy.timePerQuestion.seconds
+					GameCategory.ModuloArithmetic -> GameDifficulty.Hard.timePerQuestion.seconds
+					GameCategory.Matrix -> GameDifficulty.Easy.timePerQuestion.seconds
+					else -> state.gameDifficulty.timePerQuestion.seconds
+				}
 
-			gameSessionViewModel.startSession(state.gameDifficulty, state.gameCategory, timePerQuestion, state.isEndlessModeEnabled)
-			onStartClicked()
+				gameSessionViewModel.startSession(state.gameDifficulty, state.gameCategory, timePerQuestion, state.isEndlessModeEnabled)
+				onStartClicked()
+			}
 		},
 		modifier = modifier
 			.background(MaterialTheme.colorScheme.background)
@@ -227,7 +238,7 @@ private fun GameOverviewScreenContent(
 					.padding(8.dp)
 			) {
 				Text(
-					text = "Endless Mode",
+					text = stringResource(R.string.endless_mode),
 					style = MaterialTheme.typography.titleMedium,
 					modifier = Modifier.weight(1f)
 				)

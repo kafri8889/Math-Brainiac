@@ -273,7 +273,6 @@ private fun GameScreenContent(
 	}
 
 	LaunchedEffect(questions, gameSessionState.currentQuestionIndex) {
-		Timber.d("Curques le: ${gameSessionState.currentQuestionIndex}")
 		currentQuestion = questions.getOrNull(gameSessionState.currentQuestionIndex)
 	}
 
@@ -315,6 +314,7 @@ private fun GameScreenContent(
 		) {
 			if (currentQuestion != null) {
 				GameScreenInnerContent(
+					isGameStarted = state.gameCountDownTimer <= 0,
 					timeLeft = gameSessionState.timeLeft,
 					maxTime = session?.maxTime ?: 0,
 					currentQuestionIndex = gameSessionState.currentQuestionIndex,
@@ -346,9 +346,12 @@ private fun GameScreenContent(
 
 /**
  * Game screen content without top app bar
+ *
+ * @param isGameStarted Whether the game has started or not, true if [GameState.gameCountDownTimer] <= 0
  */
 @Composable
 private fun GameScreenInnerContent(
+	isGameStarted: Boolean,
 	timeLeft: Int,
 	maxTime: Int,
 	currentQuestionIndex: Int,
@@ -413,7 +416,7 @@ private fun GameScreenInnerContent(
 		when (gamePad) {
 			GamePad.MultipleChoice -> MultipleChoicePad(
 				answers = currentQuestion?.answers?.toImmutableList() ?: persistentListOf(),
-				enableClick = canAnswer,
+				enableClick = canAnswer && isGameStarted,
 				enableHighlight = isEndlessMode,
 				onAnswerClicked = onAnswerClicked,
 				correctAnswer = if (isEndlessMode) currentQuestion?.correctAnswer ?: "" else null,
@@ -424,7 +427,7 @@ private fun GameScreenInnerContent(
 			)
 			GamePad.TrueOrFalse -> TrueOrFalsePad(
 				isCorrect = isCorrect,
-				enableClick = canAnswer,
+				enableClick = canAnswer && isGameStarted,
 				correctAnswer = if (isEndlessMode) currentQuestion?.correctAnswer?.toBooleanStrictOrNull() else null,
 				onFalseClicked = {
 					if (false != currentQuestion?.correctAnswer?.toBooleanStrictOrNull()) isCorrect = false

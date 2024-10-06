@@ -116,7 +116,10 @@ fun GameResultScreen(
     val questions by gameSessionViewModel.questions.collectAsStateWithLifecycle()
     val answerRecords by gameSessionViewModel.answerRecords.collectAsStateWithLifecycle()
 
-    BackHandler {
+    var hasNavigate by rememberSaveable { mutableStateOf(false) }
+
+    BackHandler(!hasNavigate) {
+        hasNavigate = true
         onHomeClick()
     }
 
@@ -127,11 +130,21 @@ fun GameResultScreen(
             questions = questions,
             answerRecords = answerRecords,
             gameSessionState = gameSessionState,
-            onHomeClick = onHomeClick,
+            onHomeClick = {
+                if (!hasNavigate) {
+                    hasNavigate = true
+                    onHomeClick()
+                }
+            },
             onPlayAgainClick = {
-                gameSessionViewModel.stopSession {
-                    onPlayAgainClick(session?.gameCategory ?: GameCategory.FractionSimplification)
-                    this
+                if (!hasNavigate) {
+                    hasNavigate = true
+                    gameSessionViewModel.stopSession {
+                        onPlayAgainClick(
+                            session?.gameCategory ?: GameCategory.FractionSimplification
+                        )
+                        this
+                    }
                 }
             },
             modifier = Modifier

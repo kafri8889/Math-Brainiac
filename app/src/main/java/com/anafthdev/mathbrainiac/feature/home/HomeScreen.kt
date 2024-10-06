@@ -26,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
@@ -80,11 +81,23 @@ fun HomeScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val windowSizeClass = calculateWindowSizeClass(LocalContext.current as Activity)
 
+    var hasNavigate by remember { mutableStateOf(false) }
+
     HomeScreenContent(
         state = state,
         windowSizeClass = windowSizeClass,
-        onCategoryClicked = onCategoryClicked,
-        onShopClick = onShopClick,
+        onShopClick = {
+            if (!hasNavigate) {
+                hasNavigate = true
+                onShopClick()
+            }
+        },
+        onCategoryClicked = { category ->
+            if (!hasNavigate) {
+                hasNavigate = true
+                onCategoryClicked(category)
+            }
+        },
         modifier = modifier
             .background(MaterialTheme.colorScheme.background)
             .fillMaxSize()

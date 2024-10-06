@@ -174,9 +174,8 @@ private class FractionSimplificationQuestionGenerator(override val sessionId: In
 					denominator = fractions[0].denominator
 				).toReplaceableLatex()
 
-				val correctAnswer = LatexBuilder()
-					.appendFraction(simplifiedFractions[0].numerator, simplifiedFractions[0].denominator)
-					.toString()
+				val correctAnswer = Fraction(simplifiedFractions[0].numerator, simplifiedFractions[0].denominator)
+					.toLatex()
 
 				Question(
 					id = id,

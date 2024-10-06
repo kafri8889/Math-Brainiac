@@ -138,4 +138,5 @@ mathematics, as well as training the ability to make quick decisions.</string>
     <string name="no">No</string>
     <string name="activate">Activate</string>
     <string name="xp_doubler_active">XP doubler is active</string>
+    <string name="endless_mode">Endless mode</string>
 </resources>
