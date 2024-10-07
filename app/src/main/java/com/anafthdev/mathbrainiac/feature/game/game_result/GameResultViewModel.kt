@@ -2,7 +2,6 @@ package com.anafthdev.mathbrainiac.feature.game.game_result
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
-import com.anafthdev.mathbrainiac.data.repository.PowerUpPreferenceRepository
 import com.anafthdev.mathbrainiac.foundation.base.BaseViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
@@ -12,7 +11,6 @@ import javax.inject.Inject
 
 @HiltViewModel
 class GameResultViewModel @Inject constructor(
-    private val powerUpPreferenceRepository: PowerUpPreferenceRepository,
     savedStateHandle: SavedStateHandle
 ): BaseViewModel<GameResultState>(
     savedStateHandle = savedStateHandle,
@@ -38,16 +36,6 @@ class GameResultViewModel @Inject constructor(
                 updateState {
                     copy(
                         isGameValid = isGameValid
-                    )
-                }
-            }
-        }
-
-        viewModelScope.launch {
-            powerUpPreferenceRepository.powerUpPreference.collectLatest { pref ->
-                updateState {
-                    copy(
-                        isXpDoublerActive = pref.isXpDoublerActive
                     )
                 }
             }

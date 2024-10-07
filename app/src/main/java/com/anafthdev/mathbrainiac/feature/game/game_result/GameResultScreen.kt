@@ -120,6 +120,8 @@ fun GameResultScreen(
 
     BackHandler(!hasNavigate) {
         hasNavigate = true
+
+        gameSessionViewModel.stopSession()
         onHomeClick()
     }
 
@@ -131,6 +133,8 @@ fun GameResultScreen(
             answerRecords = answerRecords,
             gameSessionState = gameSessionState,
             onHomeClick = {
+                gameSessionViewModel.stopSession()
+
                 if (!hasNavigate) {
                     hasNavigate = true
                     onHomeClick()
@@ -184,9 +188,9 @@ private fun GameResultScreenContent(
 
     var doubleXp by rememberSaveable { mutableStateOf(false) }
 
-    LaunchedEffect(state.isXpDoublerActive) {
-        if (state.isXpDoublerActive) {
-            delay(2.seconds)
+    LaunchedEffect(gameSessionState.isXpDoublerActive) {
+        if (gameSessionState.isXpDoublerActive) {
+            delay(1.seconds)
             doubleXp = true
         }
     }

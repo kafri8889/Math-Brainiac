@@ -20,6 +20,7 @@ class AdFreeTimer @Inject constructor(
             }
 
             override fun onFinish() {
+                reset()
                 scope.launch {
                     powerUpPreferenceRepository.setPowerUpPreference {
                         it.copy(
@@ -66,6 +67,7 @@ class XpDoublerTimer @Inject constructor(
             }
 
             override fun onFinish() {
+                reset()
                 scope.launch {
                     powerUpPreferenceRepository.setPowerUpPreference {
                         it.copy(

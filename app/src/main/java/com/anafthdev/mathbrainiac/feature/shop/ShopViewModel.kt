@@ -16,7 +16,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.DurationUnit
 import kotlin.time.toDuration
 
@@ -138,7 +138,7 @@ class ShopViewModel @Inject constructor(
                         it.copy(
                             ownedXpDoubler = it.ownedXpDoubler - 1,
                             xpDoublerFrom = System.currentTimeMillis(),
-                            xpDoublerUntil = System.currentTimeMillis().milliseconds.plus(25.seconds).inWholeMilliseconds,
+                            xpDoublerUntil = System.currentTimeMillis().milliseconds.plus(15.minutes).inWholeMilliseconds,
                         )
                     }
                 }

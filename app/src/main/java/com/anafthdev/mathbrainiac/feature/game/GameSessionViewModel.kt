@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.anafthdev.mathbrainiac.data.datastore.MbPreferenceDataSource
 import com.anafthdev.mathbrainiac.data.repository.AnswerRecordRepository
+import com.anafthdev.mathbrainiac.data.repository.PowerUpPreferenceRepository
 import com.anafthdev.mathbrainiac.data.repository.QuestionRepository
 import com.anafthdev.mathbrainiac.data.repository.SessionRepository
 import com.anafthdev.mathbrainiac.foundation.base.BaseViewModel
@@ -24,6 +25,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
@@ -43,6 +45,7 @@ class GameSessionViewModel @Inject constructor(
     private val questionRepository: QuestionRepository,
     private val answerRecordRepository: AnswerRecordRepository,
     private val mbPreferenceDataSource: MbPreferenceDataSource,
+    private val powerUpPreferenceRepository: PowerUpPreferenceRepository,
     private val latexStyleManager: LatexStyleManager,
     savedStateHandle: SavedStateHandle
 ): BaseViewModel<GameSessionState>(
@@ -187,8 +190,12 @@ class GameSessionViewModel @Inject constructor(
 
                             // Save XP, Coin and Score
                             mbPreferenceDataSource.run {
+                                val xpGained = (currentSession.value?.xp ?: 0).let {
+                                    if (state.value.isXpDoublerActive) it * 2 else it
+                                }
+
                                 setCoins { it.coins + state.value.correctAnswerCount }
-                                setXp { it.xp + (currentSession.value?.xp ?: 0) }
+                                setXp { it.xp + xpGained }
 
                                 when (currentSession.value?.gameCategory ?: 0) {
                                     GameCategory.FractionSimplification -> setFractionSimplificationHighScore {
@@ -239,39 +246,6 @@ class GameSessionViewModel @Inject constructor(
                 }
             }
         )
-    }
-
-    /**
-     * Validate or manipulate answer before sending to game result screen.
-     */
-    private fun validateAnswer(): List<AnswerRecord> {
-        // TODO: remvove this function, move to fraction simplification generator
-        val records = answerRecords.value.toMutableList()
-//        when (state.value.gameCategory) {
-//            GameCategory.FractionSimplification -> {
-//                for (i in records.indices) {
-//                    LatexParser.parseFraction(records[i].answer)?.let {
-//                        val (numerator, denominator) = it
-//
-//                        if (denominator == 1) {
-//                            records[i] = records[i].copy(
-//                                answer = numerator.toString()
-//                            )
-//                        }
-//                    }
-//                }
-//            }
-//            GameCategory.BalancedEquations -> {}
-//            GameCategory.SequencePatterns -> {}
-//            GameCategory.RapidCalculations -> {}
-//            GameCategory.TrueOrFalse -> {}
-//            GameCategory.ModuloArithmetic -> {}
-//            GameCategory.Matrix -> {}
-//            GameCategory.Trigonometry -> {}
-//            GameCategory.Random -> {}
-//        }
-
-        return records
     }
 
     /**
@@ -366,6 +340,11 @@ class GameSessionViewModel @Inject constructor(
         isSessionRunning = true
 
         viewModelScope.launch {
+            val isXpDoublerActive = powerUpPreferenceRepository
+                .powerUpPreference
+                .firstOrNull()
+                ?.isXpDoublerActive == true
+
             val session = Session(
                 id = Random.nextInt(),
                 score = 0,
@@ -393,18 +372,20 @@ class GameSessionViewModel @Inject constructor(
             withContext(Dispatchers.IO) {
                 questionRepository.insertQuestion(*questions.toTypedArray())
             }
+
+            Timber.d("Generated questions for $gameCategory with difficulty $gameDifficulty: $questions")
+
+            timer.countDown(timePerQuestion, 1.seconds)
+
+            updateState {
+                copy(
+                    timeLeft = timePerQuestion.inWholeSeconds.toInt(),
+                    currentQuestionIndex = 0,
+                    isXpDoublerActive = isXpDoublerActive
+                ).also { Timber.d("session started: $it") }
+            }
         }
 
-        Timber.d("Generated questions for $gameCategory with difficulty $gameDifficulty: $questions")
-
-        timer.countDown(timePerQuestion, 1.seconds)
-
-        updateState {
-            copy(
-                timeLeft = timePerQuestion.inWholeSeconds.toInt(),
-                currentQuestionIndex = 0
-            ).also { Timber.d("session started: $it") }
-        }
     }
 
     /**
